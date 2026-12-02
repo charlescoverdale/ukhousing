@@ -51,7 +51,7 @@ try({
 #> ℹ Downloading pp-2022.csv from HM Land Registry...
 #> ℹ Downloading pp-2023.csv from HM Land Registry...
 #> ℹ Loading pp-2024.csv from cache.
-#> [1] 13833
+#> [1] 13838
 options(op)
 # }
 ```
