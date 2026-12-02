@@ -1,5 +1,14 @@
 # ukhousing (development version)
 
+* `ukh_hpi()` and `ukh_hpi_compare()` no longer return price, index and
+  percentage-change columns that are entirely `NA`. Land Registry
+  intermittently served the UK HPI download with Welsh column headers
+  ("Pris cyfartalog Pob math o eiddo") to requests that did not name a
+  language, about four in ten after a Welsh-language request, and those
+  headers matched none of the column patterns. Downloads now ask for English
+  explicitly, and Welsh headers already in the cache are translated, so
+  every user who hit this gets full data back without clearing the cache.
+
 * A failed download no longer leaves an error page in the cache.
   httr2 writes the response body to disk even on HTTP errors, so a 403 or 503
   from Land Registry used to leave a file that the next call read as data,

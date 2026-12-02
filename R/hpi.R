@@ -137,7 +137,10 @@ ukh_hpi_compare <- function(regions, measure = "avg_price",
 #' @noRd
 .hpi_csv_url <- function(slug, from = NULL, to = NULL) {
   loc <- paste0("http://landregistry.data.gov.uk/id/region/", slug)
-  params <- list(location = loc)
+  # Pin the language. Without `lang`, the download sometimes comes back with
+  # Welsh column headers ("Pris cyfartalog Pob math o eiddo") after someone
+  # else has requested the Welsh page, and every measure column then reads NA.
+  params <- list(location = loc, lang = "en")
   if (!is.null(from)) params$from <- from
   if (!is.null(to))   params$to <- to
   q <- paste(paste0(names(params), "=", vapply(params, utils::URLencode, character(1), reserved = TRUE)),
@@ -149,6 +152,7 @@ ukh_hpi_compare <- function(regions, measure = "avg_price",
 .hpi_tidy <- function(raw, slug) {
   # The download CSV has mixed column names across publications.
   # We standardise the subset we care about.
+  names(raw) <- .hpi_english_names(names(raw))
   n <- names(raw)
 
   pick <- function(patterns) {
@@ -268,4 +272,33 @@ ukh_hpi_compare <- function(regions, measure = "avg_price",
 ukh_transactions <- function(region, from = NULL, to = NULL, refresh = FALSE) {
   df <- ukh_hpi(region, from = from, to = to, refresh = refresh)
   df[, c("date", "region", "sales_volume"), drop = FALSE]
+}
+
+# Land Registry serves the same download with Welsh headers when the
+# request (or, intermittently, a request without `lang`) resolves to the
+# Welsh locale. Translate them so files already in the cache still parse.
+#' @noRd
+.hpi_english_names <- function(n) {
+  cy <- c(
+    "Newid canrannol \\(blynyddol\\)" = "Percentage change (yearly)",
+    "Newid canrannol \\(misol\\)" = "Percentage change (monthly)",
+    "Pris cyfartalog" = "Average price",
+    "Mynegai prisiau tai" = "House price index",
+    "Nifer y gwerthiannau" = "Sales volume",
+    "Pob math o eiddo" = "All property types",
+    "Tai ar wah\u00e2n" = "Detached houses",
+    "Tai p\u00e2r" = "Semi-detached houses",
+    "Tai teras" = "Terraced houses",
+    "Fflatiau a fflatiau deulawr" = "Flats and maisonettes",
+    "Prynwyr am y tro cyntaf" = "First-time buyers",
+    "Cyn berchen-feddianwyr" = "Former owner-occupiers",
+    "Pryniannau arian parod" = "Cash purchases",
+    "Pryniannau morgais" = "Mortgage purchases",
+    "Adeilad newydd" = "New build",
+    "Eiddo presennol" = "Existing properties"
+  )
+  for (i in seq_along(cy)) {
+    n <- gsub(names(cy)[i], cy[[i]], n, ignore.case = TRUE)
+  }
+  n
 }

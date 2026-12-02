@@ -60,3 +60,37 @@ test_that("ukh_hpi maps the current percentage-change and buyer columns", {
   expect_false(all(is.na(x$pct_change_annual)))
   expect_false(all(is.na(x$avg_price_first_time_buyer)))
 })
+
+test_that("the HPI download URL pins the English layout", {
+  u <- .hpi_csv_url("england", "2025-01-01", NULL)
+  expect_match(u, "lang=en", fixed = TRUE)
+})
+
+test_that("Welsh HPI headers are read as their English equivalents", {
+  # Land Registry intermittently serves the download with Welsh headers;
+  # these values are from the England file of 2026-12-02 (September 2026).
+  raw <- data.frame(
+    "Name" = "Lloegr",
+    "Period" = "2026-09",
+    "Sales volume" = NA,
+    "Pris cyfartalog Pob math o eiddo" = 292998,
+    "Newid canrannol (blynyddol) Pob math o eiddo" = 0.8,
+    "Newid canrannol (misol) Pob math o eiddo" = -0.4,
+    "Mynegai prisiau tai Pob math o eiddo" = 100.5,
+    "Pris cyfartalog Tai ar wahân" = 470000,
+    "Pris cyfartalog Prynwyr am y tro cyntaf" = 245052,
+    check.names = FALSE
+  )
+  x <- .hpi_tidy(raw, "england")
+  expect_equal(x$avg_price, 292998)
+  expect_equal(x$pct_change_annual, 0.8)
+  expect_equal(x$pct_change_monthly, -0.4)
+  expect_equal(x$hpi, 100.5)
+  expect_equal(x$avg_price_detached, 470000)
+  expect_equal(x$avg_price_first_time_buyer, 245052)
+})
+
+test_that("English HPI headers pass through unchanged", {
+  n <- c("Average price All property types", "Percentage change (yearly) Detached houses")
+  expect_identical(.hpi_english_names(n), n)
+})
