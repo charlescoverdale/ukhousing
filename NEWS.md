@@ -1,4 +1,4 @@
-# ukhousing (development version)
+# ukhousing 0.2.1
 
 * `ukh_hpi()` and `ukh_hpi_compare()` no longer return price, index and
   percentage-change columns that are entirely `NA`. Land Registry
