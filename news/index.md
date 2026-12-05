@@ -1,6 +1,6 @@
 # Changelog
 
-## ukhousing (development version)
+## ukhousing 0.2.1
 
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   and
