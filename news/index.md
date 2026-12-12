@@ -2,6 +2,8 @@
 
 ## ukhousing 0.2.1
 
+CRAN release: 2026-12-05
+
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   and
   [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)

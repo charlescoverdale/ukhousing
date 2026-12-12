@@ -72,7 +72,7 @@ try({
 #>                 themes entity.count paint.options      attribution
 #> 1       administrative            0                crown-copyright
 #> 2          environment          585   #00703c;0.2  natural-england
-#> 3          environment          498   #87823A;0.3            defra
+#> 3          environment          500   #87823A;0.3            defra
 #> 4          environment        44375   #00703c;0.2  natural-england
 #> 5          environment            2                natural-england
 #> 6 environment;heritage          851  #b54405;0.35 historic-england

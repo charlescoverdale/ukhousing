@@ -30,7 +30,7 @@ try({
   ukh_cache_info()
 })
 #> $dir
-#> [1] "/tmp/RtmpAlsUNV"
+#> [1] "/tmp/RtmpfDEQfz"
 #> 
 #> $n_files
 #> [1] 2
@@ -43,8 +43,8 @@ try({
 #> 
 #> $files
 #>                                     name size_bytes            modified
-#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-05 16:31:00
-#> 2                                downlit       4096 2026-12-05 16:31:02
+#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-12 15:52:12
+#> 2                                downlit       4096 2026-12-12 15:52:14
 #> 
 options(op)
 # }
