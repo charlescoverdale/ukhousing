@@ -2,7 +2,8 @@ Package: ukhousing
 Title: Access UK Housing Data from Land Registry, Planning, and 'ONS'
 Version: 0.2.1
 Authors@R:
-    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"))
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
 Description: Fetch UK housing data from official sources. Access the UK House
     Price Index and Price Paid Data from 'HM Land Registry'
     <https://landregistry.data.gov.uk/>, planning application, brownfield
