@@ -4,7 +4,7 @@
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ukhousing/main/llms-full.txt
 
-Version: 0.1.0. License: MIT.
+Version: 0.2.1. License: MIT.
 
 ## Functions
 
@@ -12,7 +12,7 @@ Version: 0.1.0. License: MIT.
 - [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.html): Clear the ukhousing cache
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.html): UK House Price Index
 - [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.html): Compare UK HPI across multiple regions
-- [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.html): ONS Index of Private Housing Rental Prices / Price Index of Private Rents
+- [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.html): ONS Price Index of Private Rents
 - [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.html): Query planning.data.gov.uk
 - [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.html): List available planning datasets
 - [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.html): Price Paid Data
