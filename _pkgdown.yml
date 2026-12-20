@@ -32,6 +32,13 @@ reference:
       - ukh_planning_datasets
       - ukh_pipr
 
+  - title: "Social and affordable housing"
+    desc: "MHCLG affordable supply, sales and demolitions (England)"
+    contents:
+      - ukh_affordable_supply
+      - ukh_social_sales
+      - ukh_social_net
+
   - title: "Utilities"
     desc: "Regions, SPARQL, and cache"
     contents:

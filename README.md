@@ -42,6 +42,7 @@ devtools::install_github("charlescoverdale/ukhousing")
 | [HM Land Registry](https://landregistry.data.gov.uk/) | UK HPI (405 areas) + Price Paid Data (28M+ transactions since 1995) |
 | [planning.data.gov.uk](https://www.planning.data.gov.uk/) | 200+ datasets: brownfield land, local plans, listed buildings, conservation areas, article 4 directions, flood risk zones (England) |
 | [ONS](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics) | Price Index of Private Rents and average rents (UK, countries, regions and about 350 local authorities, from January 2015) |
+| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92) and social housing sales and demolitions (from 1980-81), by local authority (England) |
 
 All sources are free and need no registration. A SPARQL escape hatch (`ukh_sparql()`) is provided for queries the dedicated helpers don't cover.
 
@@ -123,6 +124,32 @@ ca <- ukh_planning("conservation-area", la = "Westminster")
 bf <- ukh_planning("brownfield-land", la = "Manchester", format = "sf")
 ```
 
+## Social and affordable housing
+
+New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, and the net change in the social rented stock, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.
+
+```r
+# Social Rent completions in England, by year
+sr <- ukh_affordable_supply(from = "2015-16", tenure = "Social Rent")
+aggregate(units ~ year, sr, sum)
+
+# Starts funded by the Social and Affordable Homes Programme 2026-36
+starts <- ukh_affordable_supply(stage = "starts", from = "2025-26")
+starts[grepl("SAHP", starts$funding_stream), ]
+
+# Council homes sold under Right to Buy in Manchester
+rtb <- ukh_social_sales("Manchester", provider = "LA")
+
+# New low-cost rented homes minus sales and demolitions
+ukh_social_net(by = "england", from = 2015)
+#>       year additions sales_to_tenants other_sales demolitions   net
+#>    2015-16     23268            17572        4700        6546 -5550
+#>    ...
+#>    2024-25     40866            10058        5139        3265 22404
+```
+
+Local authorities are on current boundaries: homes reported by districts since abolished (Carlisle, Mendip, Harrogate) count towards the authority that covers the area now.
+
 
 
 ## Functions
@@ -154,6 +181,14 @@ bf <- ukh_planning("brownfield-land", la = "Manchester", format = "sf")
 |---|---|
 | `ukh_pipr()` | Price Index of Private Rents and average rents (monthly, UK, regions and local authorities, by bedrooms or property type) |
 
+### MHCLG (England)
+
+| Function | Description |
+|---|---|
+| `ukh_affordable_supply()` | Affordable housing completions and starts by local authority, tenure, provider and funding programme |
+| `ukh_social_sales()` | Right to Buy and other sales, and demolitions, of council and housing association homes |
+| `ukh_social_net()` | Net change in the social rented stock by local authority, region or England |
+
 ### Advanced
 
 | Function | Description |
@@ -171,7 +206,7 @@ bf <- ukh_planning("brownfield-land", la = "Manchester", format = "sf")
 
 ## Caching
 
-Downloads are cached to `tools::R_user_dir("ukhousing", "cache")` by default. Subsequent calls are instant. The monthly series (`ukh_hpi()`, `ukh_transactions()`, `ukh_pipr()`) are fetched again once the cached copy is more than 7 days old, so new monthly releases come through; change this with `options(ukhousing.cache_max_age = <days>)`. Price Paid files are checked against Land Registry once the cached copy is more than 7 days old and re-downloaded if Land Registry's copy has changed (it republishes every yearly file monthly as late registrations arrive); the complete 5.5 GB file is only re-fetched with `refresh = TRUE`. Override the location with `options(ukhousing.cache_dir = "/path/to/dir")`. Use `ukh_clear_cache()` to remove all cached files.
+Downloads are cached to `tools::R_user_dir("ukhousing", "cache")` by default. Subsequent calls are instant. The monthly series (`ukh_hpi()`, `ukh_transactions()`, `ukh_pipr()`) are fetched again once the cached copy is more than 7 days old, so new monthly releases come through; change this with `options(ukhousing.cache_max_age = <days>)`. The MHCLG files are checked on the same schedule and downloaded again only when GOV.UK lists a new release. Price Paid files are checked against Land Registry once the cached copy is more than 7 days old and re-downloaded if Land Registry's copy has changed (it republishes every yearly file monthly as late registrations arrive); the complete 5.5 GB file is only re-fetched with `refresh = TRUE`. Override the location with `options(ukhousing.cache_dir = "/path/to/dir")`. Use `ukh_clear_cache()` to remove all cached files.
 
 
 ## Data coverage

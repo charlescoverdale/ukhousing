@@ -76,4 +76,10 @@ rownames(hpi_regions) <- NULL
 legacy <- regions[regions$sparql_gss != "" & regions$sparql_gss != regions$gss_code, ]
 hpi_gss_aliases <- stats::setNames(legacy$slug, legacy$sparql_gss)
 
-usethis::use_data(hpi_regions, hpi_gss_aliases, internal = TRUE, overwrite = TRUE)
+# R/sysdata.rda holds every internal table; keep the ones other scripts in
+# data-raw/ built.
+sys <- new.env()
+if (file.exists("R/sysdata.rda")) load("R/sysdata.rda", envir = sys)
+assign("hpi_regions", hpi_regions, envir = sys)
+assign("hpi_gss_aliases", hpi_gss_aliases, envir = sys)
+save(list = ls(sys), envir = sys, file = "R/sysdata.rda", compress = "bzip2")

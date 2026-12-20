@@ -1,3 +1,27 @@
+# ukhousing (development version)
+
+## New: social and affordable housing (England)
+
+* `ukh_affordable_supply()` reads the MHCLG affordable housing supply
+  open data: completions from 1991-92 and starts from 2015-16, by local
+  authority, tenure, provider, new build or acquisition, section 106 and
+  funding programme. The funding stream identifies homes funded by the
+  Social and Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
+
+* `ukh_social_sales()` reads the MHCLG social housing sales and
+  demolitions open data from 1980-81: Right to Buy and other sales to
+  sitting tenants, other sales, fully staircased shared ownership sales
+  and demolitions, for council and housing association homes.
+
+* `ukh_social_net()` combines the two into the net change in the social
+  rented stock (new low-cost rented homes minus sales to tenants, other
+  sales and demolitions) by local authority, region or England.
+
+* All three put local authorities on current boundaries, so districts
+  abolished in 2009, 2019-21 and 2023 count towards their successors.
+  The files are found through the GOV.UK Content API and re-downloaded
+  only when GOV.UK lists a new release.
+
 # ukhousing 0.2.2
 
 ## Results that change
