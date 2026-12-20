@@ -37,8 +37,12 @@ test_that("the region table has the slugs the 0.2.1 table got wrong", {
   expect_equal(r$gss_code[r$slug == "west-midlands-region"], "E12000005")
 })
 
+# 405 requests in a row: fine from a home connection now and then, but on a
+# shared CI address every week it looks like scraping, and Land Registry
+# already refuses some runners. Run it locally only.
 test_that("every region in the table returns UK HPI data", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_offline()
   skip_if_not(nzchar(Sys.getenv("UKHOUSING_LIVE_TESTS")),
               "Set UKHOUSING_LIVE_TESTS=1 to check all 405 regions.")

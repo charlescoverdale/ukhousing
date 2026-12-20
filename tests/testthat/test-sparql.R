@@ -16,6 +16,7 @@ test_that("ukh_sparql accepts a full URL endpoint", {
 test_that("ukh_sparql returns a data frame for a simple query", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("sparql")
   q <- 'PREFIX ukhpi: <http://landregistry.data.gov.uk/def/ukhpi/>
         SELECT ?hpi ?avg WHERE {
           <http://landregistry.data.gov.uk/data/ukhpi/region/united-kingdom/month/2020-01>

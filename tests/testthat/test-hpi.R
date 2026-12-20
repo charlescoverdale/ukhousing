@@ -1,6 +1,7 @@
 test_that("ukh_hpi fetches data for united-kingdom", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
 
   df <- ukh_hpi("united-kingdom", from = "2020-01-01", to = "2020-12-01")
   expect_s3_class(df, "data.frame")
@@ -12,6 +13,7 @@ test_that("ukh_hpi fetches data for united-kingdom", {
 test_that("ukh_hpi accepts different case", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
 
   d1 <- ukh_hpi("England", from = "2020-01-01", to = "2020-06-01")
   d2 <- ukh_hpi("england", from = "2020-01-01", to = "2020-06-01")
@@ -22,6 +24,7 @@ test_that("ukh_hpi accepts different case", {
 test_that("ukh_hpi caches results", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
 
   d1 <- ukh_hpi("england", from = "2020-01-01", to = "2020-03-01")
   d2 <- ukh_hpi("england", from = "2020-01-01", to = "2020-03-01")
@@ -31,6 +34,7 @@ test_that("ukh_hpi caches results", {
 test_that("ukh_hpi_compare merges multiple regions", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
 
   df <- ukh_hpi_compare(
     c("england", "wales"),
@@ -53,6 +57,7 @@ test_that("ukh_hpi_compare validates regions arg", {
 test_that("ukh_hpi maps the current percentage-change and buyer columns", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
   x <- ukh_hpi("england", from = "2025-01-01")
   # Land Registry relabelled these "Percentage change (monthly/yearly) All
   # property types"; the old patterns left both columns entirely NA.
@@ -98,6 +103,7 @@ test_that("English HPI headers pass through unchanged", {
 test_that("ukh_hpi accepts a GSS code and an area name", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
   by_code <- ukh_hpi("E09000033", from = "2025-01-01", to = "2025-03-01")
   by_name <- ukh_hpi("Westminster", from = "2025-01-01", to = "2025-03-01")
   expect_equal(unique(by_code$region), "city-of-westminster")
@@ -108,5 +114,6 @@ test_that("ukh_hpi accepts a GSS code and an area name", {
 test_that("ukh_hpi suggests a region when Land Registry rejects one", {
   skip_on_cran()
   skip_if_offline()
+  skip_if_land_registry_refuses_ci("hpi")
   expect_error(ukh_hpi("Westminister"), "City of Westminster")
 })
