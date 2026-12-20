@@ -1,16 +1,19 @@
-# Live-data check, run by hand. Runs the full test suite, including the
-# tests that reach Land Registry, ONS and planning.data.gov.uk, on a fresh
+# Weekly live-data check. Runs the full test suite, including the tests
+# that reach Land Registry, ONS and planning.data.gov.uk, on a fresh
 # runner with an empty cache. CRAN skips those tests, so a source that
 # moves a file, renames a column or stops updating would otherwise
 # surface only in a user's session.
 #
-# No weekly schedule since 2026-12-20: Land Registry answers GitHub
-# Actions runners with HTTP 403 on every endpoint (UK HPI, SPARQL and
-# transaction records), so the scheduled run stayed red without telling
-# us anything. The nightly health check runs the same tests locally.
+# Land Registry intermittently answers GitHub Actions runners with HTTP
+# 403 (UK HPI, SPARQL and transaction records alike). The tests probe each
+# Land Registry service once per run and skip its tests only on a 403
+# (tests/testthat/helper-land-registry.R); any other failure still fails.
+# The nightly health check runs everything from a home connection.
 name: live-data
 
 on:
+  schedule:
+    - cron: "52 5 * * 1"
   workflow_dispatch:
 
 jobs:
