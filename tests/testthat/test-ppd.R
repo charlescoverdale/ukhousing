@@ -206,8 +206,13 @@ test_that("ukh_ppd_address validates and normalises the postcode", {
   expect_match(seen, "propertyAddress.postcode=E1%206AN", fixed = TRUE)
 })
 
+# Land Registry's transaction-record API answers GitHub Actions runners with
+# HTTP 403 (seen twice on 2026-12-20, while the same requests from a home
+# connection return 200). These two run locally, including in the nightly
+# health check, but not on CI.
 test_that("ukh_ppd_address returns priced transactions live", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_offline()
   df <- ukh_ppd_address("E1 6AN")
   expect_named(df, .ppd_cols)
@@ -218,6 +223,7 @@ test_that("ukh_ppd_address returns priced transactions live", {
 
 test_that("ukh_ppd_transaction returns one tidy row live", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_offline()
   df <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
   expect_equal(nrow(df), 1L)
