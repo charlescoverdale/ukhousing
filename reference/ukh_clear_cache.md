@@ -26,7 +26,7 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   ukh_clear_cache()
 })
-#> Removed 2 cached files from /tmp/Rtmp1LxTjF.
+#> Removed 2 cached files from /tmp/Rtmpl55lcs.
 options(op)
 # }
 ```

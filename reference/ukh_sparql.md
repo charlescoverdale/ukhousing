@@ -59,8 +59,9 @@ try({
   }'
   ukh_sparql(q)
 })
-#>     hpi avgPrice
-#> 1 87.50  1072220
+#> Error in value[[3L]](cond) : Failed to query SPARQL endpoint
+#> <http://landregistry.data.gov.uk/landregistry/query>.
+#> ✖ HTTP 403 Forbidden.
 options(op)
 # }
 ```

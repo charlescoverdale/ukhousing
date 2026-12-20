@@ -67,35 +67,9 @@ try({
   tail(london)
 })
 #> ℹ Downloading UK HPI for "united-kingdom"...
-#> ℹ Downloading UK HPI for "london"...
-#>           date region  hpi avg_price pct_change_monthly pct_change_annual
-#> 125 2026-05-01 london 96.3    549606               -0.5              -2.8
-#> 126 2026-06-01 london 97.0    553980                0.8              -2.5
-#> 127 2026-07-01 london 96.9    552902               -0.2              -2.8
-#> 128 2026-08-01 london 97.0    553650                0.1              -2.4
-#> 129 2026-09-01 london 95.6    545815               -1.4              -3.5
-#> 130 2026-10-01 london 93.9    536220               -1.8              -3.8
-#>     sales_volume avg_price_detached avg_price_semi avg_price_terraced
-#> 125         5291            1145628         717585             636649
-#> 126         5527            1158916         718255             643113
-#> 127         6195            1168539         727400             644927
-#> 128         4711            1160135         728180             646243
-#> 129           NA            1162960         718665             637398
-#> 130           NA            1128258         707489             624780
-#>     avg_price_flat avg_price_cash avg_price_mortgage avg_price_new_build
-#> 125         427393         583837             542602              505086
-#> 126         431042         591645             546137              488301
-#> 127         426818         589016             545440              491883
-#> 128         427604         583431             547768              491252
-#> 129         420666         575295             539985                  NA
-#> 130         413999         564405             530688                  NA
-#>     avg_price_existing avg_price_first_time_buyer avg_price_former_owner
-#> 125             551579                     468787                 688881
-#> 126             556941                     471362                 696084
-#> 127             555642                     469436                 696241
-#> 128             556456                     472787                 693132
-#> 129                 NA                     465793                 683771
-#> 130                 NA                     458859                 669894
+#> Error : Failed to download
+#> <https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?location=http%3A%2F%2Flandregistry.data.gov.uk%2Fid%2Fregion%2Funited-kingdom&lang=en>.
+#> ✖ HTTP 403 Forbidden.
 options(op)
 # }
 ```
