@@ -47,9 +47,13 @@ try({
   head(tx)
 })
 #> ℹ Downloading UK HPI for "england"...
-#> Error : Failed to download
-#> <https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?location=http%3A%2F%2Flandregistry.data.gov.uk%2Fid%2Fregion%2Fengland&lang=en&from=2020-01-01>.
-#> ✖ HTTP 403 Forbidden.
+#>         date  region sales_volume
+#> 1 2020-01-01 england        56603
+#> 2 2020-02-01 england        56568
+#> 3 2020-03-01 england        57626
+#> 4 2020-04-01 england        23673
+#> 5 2020-05-01 england        30798
+#> 6 2020-06-01 england        46664
 options(op)
 # }
 ```
