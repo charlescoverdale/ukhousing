@@ -7,8 +7,9 @@
 ukh_planning_datasets()
 }
 \value{
-A data frame with \code{slug}, \code{name}, \code{typology}, and
-\code{record_count}.
+A data frame with one row per dataset, including \code{dataset}
+(the slug to pass to \code{\link[=ukh_planning]{ukh_planning()}}), \code{name}, \code{typology},
+\code{entity.count} (records held) and \code{phase}.
 }
 \description{
 Returns a data frame of datasets hosted by planning.data.gov.uk,

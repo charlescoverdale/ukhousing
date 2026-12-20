@@ -8,6 +8,7 @@ ukh_ppd_summary(
   year = as.integer(format(Sys.Date(), "\%Y")),
   by = c("month", "property_type", "la"),
   la = NULL,
+  category = "A",
   refresh = FALSE
 )
 }
@@ -18,6 +19,11 @@ ukh_ppd_summary(
 \code{"property_type"}, or \code{"la"}. Default \code{"month"}.}
 
 \item{la}{Optional character. Restrict to one local authority.}
+
+\item{category}{Character or \code{NULL}. Price Paid category to include:
+\code{"A"} (default, standard market sales, as in Land Registry's House
+Price Index), \code{"B"} (additional price paid), or \code{NULL} for both. See
+\code{\link[=ukh_ppd]{ukh_ppd()}}.}
 
 \item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
 }

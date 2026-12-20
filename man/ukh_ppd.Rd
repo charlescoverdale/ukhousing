@@ -11,6 +11,7 @@ ukh_ppd(
   property_type = NULL,
   new_build = NULL,
   tenure = NULL,
+  category = NULL,
   from = NULL,
   to = NULL,
   refresh = FALSE
@@ -37,17 +38,30 @@ properties. If \code{FALSE}, only established properties.}
 
 \item{tenure}{Optional character. \code{"freehold"} or \code{"leasehold"}.}
 
+\item{category}{Optional character. \code{"A"} (standard price paid: a
+sale at full market value to a private individual) or \code{"B"}
+(additional price paid: repossessions, buy-to-let and other sales
+to companies, transfers under a power of sale, and every "other"
+property type). \code{"standard"} and \code{"additional"} also work. Default
+\code{NULL} keeps both. Land Registry's House Price Index uses category A
+only; category B was about 17\% of 2025 sales.}
+
 \item{from, to}{Optional character or Date. Date range within the
 year (YYYY-MM-DD).}
 
 \item{refresh}{Logical. Re-download the yearly file even if cached?
-Default \code{FALSE}.}
+Default \code{FALSE}. Land Registry republishes every yearly file each
+month as late registrations arrive; a cached copy more than
+\code{getOption("ukhousing.cache_max_age", 7)} days old is re-downloaded
+when the published file has changed.}
 }
 \value{
 A data frame of individual transactions with columns
 \code{transaction_id}, \code{price}, \code{date}, \code{postcode}, \code{property_type},
 \code{new_build}, \code{tenure}, \code{paon}, \code{saon}, \code{street}, \code{locality},
-\code{town}, \code{district}, \code{county}, \code{category}, \code{record_status}.
+\code{town}, \code{district}, \code{county}, \code{category}, \code{record_status}. Codes are
+as published: \code{property_type} D, S, T, F or O; \code{new_build} Y or N;
+\code{tenure} F or L; \code{category} A or B.
 }
 \description{
 Fetches individual property transaction records from the HM Land

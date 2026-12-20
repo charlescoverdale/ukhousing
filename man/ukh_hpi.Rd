@@ -7,9 +7,9 @@
 ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{region}{Character. Region slug, GSS code, or common name (e.g.
-\code{"westminster"}, \code{"Westminster"}, \code{"E09000033"}). See \code{\link[=ukh_regions]{ukh_regions()}}
-for common options.}
+\item{region}{Character. Region slug, GSS code, or area name (e.g.
+\code{"city-of-westminster"}, \code{"Westminster"}, \code{"E09000033"}). See
+\code{\link[=ukh_regions]{ukh_regions()}} for all 405 areas.}
 
 \item{from, to}{Optional character or Date. Start and end dates in
 ISO format (YYYY-MM-DD). Default returns the full available
@@ -25,7 +25,7 @@ buyer-type average prices.
 }
 \description{
 Fetches monthly UK House Price Index data for a region from the HM
-Land Registry linked data service. Coverage: 441+ areas (countries,
+Land Registry linked data service. Coverage: 405 areas (countries,
 regions, counties, local authorities) from January 1995 (England and
 Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
 }

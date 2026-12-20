@@ -7,7 +7,7 @@
 ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{region}{Character. Region slug, GSS code, or common name.}
+\item{region}{Character. Region slug, GSS code, or area name.}
 
 \item{from, to}{Optional. Date range (YYYY-MM-DD).}
 

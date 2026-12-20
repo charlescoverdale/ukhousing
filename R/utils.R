@@ -26,24 +26,62 @@ ukh_cache_stale <- function(path, refresh = FALSE) {
   as.numeric(age) >= max_age
 }
 
-# Normalise a region name, GSS code, or slug into the canonical slug
-# used by the UK HPI endpoint (lowercase, hyphenated).
+# Resolve a region given as a UK HPI slug, GSS code, area name or Land
+# Registry region URI to the slug the HPI download expects. Input that
+# matches nothing in the shipped table is passed through in slug form, so a
+# region Land Registry adds after this release still works; ukh_hpi() turns
+# a rejection of it into a "did you mean" error.
 ukh_region_slug <- function(region) {
   if (!is.character(region) || length(region) != 1L || is.na(region)) {
     cli_abort("{.arg region} must be a single character string.")
   }
-  s <- tolower(trimws(region))
-  # Strip any URL/URI wrapping
+  s <- trimws(region)
   s <- sub("^.*/region/", "", s)
   s <- sub("/.*$", "", s)
-  # Replace spaces with hyphens
-  s <- gsub("[[:space:]]+", "-", s)
-  # Remove anything that isn't alphanumeric or hyphen
-  s <- gsub("[^a-z0-9-]", "", s)
-  if (nchar(s) == 0L) {
+  if (!nzchar(s)) {
     cli_abort("{.arg region} is empty after normalisation.")
   }
-  s
+
+  low <- tolower(s)
+  if (low %in% hpi_regions$slug) return(low)
+
+  up <- toupper(s)
+  if (up %in% hpi_regions$gss_code) {
+    return(hpi_regions$slug[match(up, hpi_regions$gss_code)])
+  }
+  if (up %in% names(hpi_gss_aliases)) return(unname(hpi_gss_aliases[[up]]))
+
+  hit <- match(.region_key(s), .region_key(hpi_regions$name))
+  if (!is.na(hit)) return(hpi_regions$slug[hit])
+
+  slug <- gsub("[[:space:]]+", "-", low)
+  slug <- gsub("[^a-z0-9'-]", "", slug)
+  if (!nzchar(slug)) {
+    cli_abort("{.arg region} is empty after normalisation.")
+  }
+  slug
+}
+
+# Matching key for area names: case, punctuation and a leading "City of",
+# "The" or "County" are ignored, so "Westminster" finds "City of
+# Westminster" and "Kings Lynn" finds "King's Lynn". The City of London keeps
+# its prefix so that "London" stays the region.
+.region_key <- function(x) {
+  k <- tolower(trimws(x))
+  k <- gsub("&", " and ", k, fixed = TRUE)
+  k <- gsub("['\u2019]", "", k)
+  k <- gsub("[^a-z0-9]+", " ", k)
+  k <- trimws(k)
+  keep <- k == "city of london"
+  k[!keep] <- sub("^(city of|the|county) ", "", k[!keep])
+  k[!keep] <- sub(" (city of|city)$", "", k[!keep])
+  k
+}
+
+# Area names close to `x`, for error messages.
+.region_suggest <- function(x) {
+  near <- agrepl(x, hpi_regions$name, ignore.case = TRUE, max.distance = 0.2)
+  utils::head(hpi_regions$name[near], 5L)
 }
 
 # Normalise and validate a date range; returns ISO date strings or NULL
@@ -90,7 +128,7 @@ ukh_download <- function(url, dest, progress = TRUE) {
       cli_abort(c(
         "Failed to download {.url {url}}.",
         "x" = conditionMessage(e)
-      ))
+      ), call = NULL)
     }
   )
   status <- httr2::resp_status(resp)

@@ -1,7 +1,7 @@
 #' UK House Price Index
 #'
 #' Fetches monthly UK House Price Index data for a region from the HM
-#' Land Registry linked data service. Coverage: 441+ areas (countries,
+#' Land Registry linked data service. Coverage: 405 areas (countries,
 #' regions, counties, local authorities) from January 1995 (England and
 #' Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
 #'
@@ -14,9 +14,9 @@
 #' Sales volumes lag the headline index by approximately five months
 #' because the Land Registry needs the full transaction set to settle.
 #'
-#' @param region Character. Region slug, GSS code, or common name (e.g.
-#'   `"westminster"`, `"Westminster"`, `"E09000033"`). See [ukh_regions()]
-#'   for common options.
+#' @param region Character. Region slug, GSS code, or area name (e.g.
+#'   `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See
+#'   [ukh_regions()] for all 405 areas.
 #' @param from,to Optional character or Date. Start and end dates in
 #'   ISO format (YYYY-MM-DD). Default returns the full available
 #'   history.
@@ -58,7 +58,16 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
   if (ukh_cache_stale(cache_path, refresh)) {
     cli_inform(c("i" = "Downloading UK HPI for {.val {slug}}..."))
     url <- .hpi_csv_url(slug, dr$from, dr$to)
-    ukh_download(url, cache_path)
+    tryCatch(ukh_download(url, cache_path), error = function(e) {
+      # Land Registry answers an unknown region with HTTP 400.
+      if (slug %in% hpi_regions$slug) stop(e)
+      near <- .region_suggest(region)
+      cli_abort(c(
+        "Land Registry does not recognise the UK HPI region {.val {region}}.",
+        "i" = if (length(near)) "Did you mean {.val {near}}?",
+        "i" = "Pass a slug, GSS code or area name from {.fn ukh_regions}."
+      ), parent = e)
+    })
   } else {
     cli_inform(c("i" = "Loading from cache. Use {.code refresh = TRUE} to re-download."))
   }
@@ -67,8 +76,7 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
   if (nrow(raw) == 0L) {
     cli_warn(c(
       "!" = "UK HPI returned no data for region {.val {slug}}.",
-      "i" = "Check the slug is valid. See {.fn ukh_regions} for common slugs.",
-      "i" = "Try {.val city-of-westminster} (not {.val westminster})."
+      "i" = "Check the date range; see {.fn ukh_regions} for valid regions."
     ))
     return(data.frame(date = as.Date(character(0)), region = character(0),
                       stringsAsFactors = FALSE))
@@ -83,6 +91,7 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
 #' change) as a column per region. Useful for regional comparison charts.
 #'
 #' @param regions Character vector of region slugs, GSS codes, or names.
+#'   Columns of the result are named by slug.
 #' @param measure Character. Which measure to return. One of
 #'   `"avg_price"`, `"hpi"`, `"pct_change_annual"`, `"pct_change_monthly"`,
 #'   or `"sales_volume"`. Default `"avg_price"`.
@@ -252,7 +261,7 @@ ukh_hpi_compare <- function(regions, measure = "avg_price",
 #' headline index by approximately five months because the Land
 #' Registry needs the full transaction set to settle.
 #'
-#' @param region Character. Region slug, GSS code, or common name.
+#' @param region Character. Region slug, GSS code, or area name.
 #' @param from,to Optional. Date range (YYYY-MM-DD).
 #' @param refresh Logical. Re-download? Default `FALSE`.
 #'

@@ -2,28 +2,29 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_address}
 \alias{ukh_ppd_address}
-\title{Look up Price Paid transactions by postcode address}
+\title{Look up Price Paid transactions by postcode}
 \usage{
 ukh_ppd_address(postcode)
 }
 \arguments{
-\item{postcode}{Character. Full UK postcode (e.g. \code{"SW1A 1AA"}).}
+\item{postcode}{Character. Full UK postcode (e.g. \code{"SW1A 1AA"}); the
+space is optional.}
 }
 \value{
-A data frame of transactions at addresses matching the
-postcode.
+A data frame with the same columns as \code{\link[=ukh_ppd]{ukh_ppd()}}, one row
+per transaction, oldest first. Zero rows if none are recorded.
 }
 \description{
-Uses the Land Registry linked data address lookup to find all
-transactions at a given postcode. Faster than downloading the
-yearly bulk file when you only want a single postcode.
+Fetches every Price Paid transaction recorded at a postcode from the
+Land Registry linked data service, back to 1995. Faster than
+downloading the yearly bulk file when you only want one postcode.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_address("SW1A 1AA")
-  head(tx)
+  tx <- ukh_ppd_address("E1 6AN")
+  tx[, c("date", "price", "paon", "street", "category")]
 })
 options(op)
 }

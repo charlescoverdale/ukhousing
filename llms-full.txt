@@ -2,7 +2,7 @@
 
 > Fetch UK housing data from official sources.
 
-- Version: 0.2.1
+- Version: 0.2.2
 - Install: `install.packages("ukhousing")`
 - CRAN: https://CRAN.R-project.org/package=ukhousing
 - GitHub: https://github.com/charlescoverdale/ukhousing
@@ -73,7 +73,7 @@ options(op)
 
 **UK House Price Index**
 
-Fetches monthly UK House Price Index data for a region from the HM Land Registry linked data service. Coverage: 441+ areas (countries, regions, counties, local authorities) from January 1995 (England and Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
+Fetches monthly UK House Price Index data for a region from the HM Land Registry linked data service. Coverage: 405 areas (countries, regions, counties, local authorities) from January 1995 (England and Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
 
 **Usage**
 
@@ -83,7 +83,7 @@ ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `region`: Character. Region slug, GSS code, or common name (e.g. `"westminster"`, `"Westminster"`, `"E09000033"`). See `ukh_regions()` for common options.
+- `region`: Character. Region slug, GSS code, or area name (e.g. `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See `ukh_regions()` for all 405 areas.
 - `from, to`: Optional character or Date. Start and end dates in ISO format (YYYY-MM-DD). Default returns the full available history.
 - `refresh`: Logical. Re-download even if cached? Default `FALSE`.
 
@@ -129,7 +129,7 @@ ukh_hpi_compare(
 
 **Arguments**
 
-- `regions`: Character vector of region slugs, GSS codes, or names.
+- `regions`: Character vector of region slugs, GSS codes, or names. Columns of the result are named by slug.
 - `measure`: Character. Which measure to return. One of `"avg_price"`, `"hpi"`, `"pct_change_annual"`, `"pct_change_monthly"`, or `"sales_volume"`. Default `"avg_price"`.
 - `from, to`: Optional character or Date. Date range.
 - `refresh`: Logical. Re-download even if cached? Default `FALSE`.
@@ -194,7 +194,7 @@ options(op)
 
 **Query planning.data.gov.uk**
 
-Fetches records from the Digital Land planning data platform, which hosts over 100 datasets on planning applications, brownfield land, local plans, conservation areas, listed buildings, flood risk zones, and more.
+Fetches records from the Digital Land planning data platform, which hosts over 100 datasets on brownfield land, local plans, conservation areas, listed buildings, flood risk zones, article 4 directions, tree preservation zones and more.
 
 **Usage**
 
@@ -209,14 +209,14 @@ ukh_planning(
 
 **Arguments**
 
-- `dataset`: Character. Dataset slug. Common values: `"planning-application"`, `"brownfield-land"`, `"local-plan"`, `"conservation-area"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"`, `"flood-risk-zone"`. See `ukh_planning_datasets()` for the full list.
-- `la`: Optional character. Local authority name (matched case-insensitively against the `organisation` field).
+- `dataset`: Character. Dataset slug. Common values: `"brownfield-land"`, `"local-plan"`, `"conservation-area"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"`, `"flood-risk-zone"`. See `ukh_planning_datasets()` for the full list.
+- `la`: Optional. The local planning authority: its name (e.g. `"Westminster"`, `"Manchester City Council"`), its GSS code (e.g. `"E09000033"`), or its planning.data.gov.uk organisation entity number. England only.
 - `limit`: Integer. Maximum records to return. Default `1000`.
-- `format`: Character. Response format. `"data.frame"` (default) returns tidy data. `"raw"` returns the parsed JSON list.
+- `format`: Character. Response format. `"data.frame"` (default) returns tidy data. `"raw"` returns the parsed JSON records as a list. `"sf"` returns an sf object with geometries.
 
 **Returns**
 
-A data frame (or list if `format = "raw"`).
+A data frame (or list if `format = "raw"`, or sf object if `format = "sf"`).
 
 **Example**
 
@@ -225,6 +225,10 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   bf <- ukh_planning("brownfield-land", limit = 100)
   head(bf)
+
+  # Conservation areas in Westminster
+  ca <- ukh_planning("conservation-area", la = "Westminster")
+  nrow(ca)
 })
 options(op)
 ```
@@ -245,7 +249,7 @@ ukh_planning_datasets()
 
 **Returns**
 
-A data frame with `slug`, `name`, `typology`, and `record_count`.
+A data frame with one row per dataset, including `dataset` (the slug to pass to `ukh_planning()`), `name`, `typology`, `entity.count` (records held) and `phase`.
 
 **Example**
 
@@ -276,6 +280,7 @@ ukh_ppd(
   property_type = NULL,
   new_build = NULL,
   tenure = NULL,
+  category = NULL,
   from = NULL,
   to = NULL,
   refresh = FALSE
@@ -290,12 +295,13 @@ ukh_ppd(
 - `property_type`: Optional character. One of `"detached"`, `"semi"`, `"terraced"`, `"flat"`, or `"other"`. Also accepts the single-letter codes `"D"`, `"S"`, `"T"`, `"F"`, `"O"`.
 - `new_build`: Optional logical. If `TRUE`, only newly built properties. If `FALSE`, only established properties.
 - `tenure`: Optional character. `"freehold"` or `"leasehold"`.
+- `category`: Optional character. `"A"` (standard price paid: a sale at full market value to a private individual) or `"B"` (additional price paid: repossessions, buy-to-let and other sales to companies, transfers under a power of sale, and every "other" property type). `"standard"` and `"additional"` also work. Default `NULL` keeps both. Land Registry's House Price Index uses category A only; category B was about 17% of 2025 sales.
 - `from, to`: Optional character or Date. Date range within the year (YYYY-MM-DD).
-- `refresh`: Logical. Re-download the yearly file even if cached? Default `FALSE`.
+- `refresh`: Logical. Re-download the yearly file even if cached? Default `FALSE`. Land Registry republishes every yearly file each month as late registrations arrive; a cached copy more than `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded when the published file has changed.
 
 **Returns**
 
-A data frame of individual transactions with columns `transaction_id`, `price`, `date`, `postcode`, `property_type`, `new_build`, `tenure`, `paon`, `saon`, `street`, `locality`, `town`, `district`, `county`, `category`, `record_status`.
+A data frame of individual transactions with columns `transaction_id`, `price`, `date`, `postcode`, `property_type`, `new_build`, `tenure`, `paon`, `saon`, `street`, `locality`, `town`, `district`, `county`, `category`, `record_status`. Codes are as published: `property_type` D, S, T, F or O; `new_build` Y or N; `tenure` F or L; `category` A or B.
 
 **Example**
 
@@ -313,9 +319,9 @@ options(op)
 
 ## `ukh_ppd_address()`
 
-**Look up Price Paid transactions by postcode address**
+**Look up Price Paid transactions by postcode**
 
-Uses the Land Registry linked data address lookup to find all transactions at a given postcode. Faster than downloading the yearly bulk file when you only want a single postcode.
+Fetches every Price Paid transaction recorded at a postcode from the Land Registry linked data service, back to 1995. Faster than downloading the yearly bulk file when you only want one postcode.
 
 **Usage**
 
@@ -325,19 +331,19 @@ ukh_ppd_address(postcode)
 
 **Arguments**
 
-- `postcode`: Character. Full UK postcode (e.g. `"SW1A 1AA"`).
+- `postcode`: Character. Full UK postcode (e.g. `"SW1A 1AA"`); the space is optional.
 
 **Returns**
 
-A data frame of transactions at addresses matching the postcode.
+A data frame with the same columns as `ukh_ppd()`, one row per transaction, oldest first. Zero rows if none are recorded.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_address("SW1A 1AA")
-  head(tx)
+  tx <- ukh_ppd_address("E1 6AN")
+  tx[, c("date", "price", "paon", "street", "category")]
 })
 options(op)
 ```
@@ -364,7 +370,7 @@ ukh_ppd_bulk(
 
 - `year`: Integer. Year to download. Ignored when `full = TRUE`. Defaults to the current year.
 - `full`: Logical. If `TRUE`, download the complete file (`pp-complete.csv`, ~5.3 GB) instead of a single year. Default `FALSE`.
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`.
+- `refresh`: Logical. Re-download even if cached? Default `FALSE`. A cached yearly file more than `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded when Land Registry's copy has changed size; for the complete file you are warned instead.
 
 **Returns**
 
@@ -395,6 +401,7 @@ ukh_ppd_summary(
   year = as.integer(format(Sys.Date(), "%Y")),
   by = c("month", "property_type", "la"),
   la = NULL,
+  category = "A",
   refresh = FALSE
 )
 ```
@@ -404,6 +411,7 @@ ukh_ppd_summary(
 - `year`: Integer. Year to summarise.
 - `by`: Character. Aggregation dimension: `"month"`, `"property_type"`, or `"la"`. Default `"month"`.
 - `la`: Optional character. Restrict to one local authority.
+- `category`: Character or `NULL`. Price Paid category to include: `"A"` (default, standard market sales, as in Land Registry's House Price Index), `"B"` (additional price paid), or `NULL` for both. See `ukh_ppd()`.
 - `refresh`: Logical. Re-download even if cached? Default `FALSE`.
 
 **Returns**
@@ -428,7 +436,7 @@ options(op)
 
 **Look up a single Price Paid transaction by ID**
 
-Fetches the full metadata for one transaction from the Land Registry linked data service by its transaction unique identifier.
+Fetches one transaction from the Land Registry linked data service by its transaction unique identifier, as found in the `transaction_id` column of `ukh_ppd()`.
 
 **Usage**
 
@@ -442,14 +450,14 @@ ukh_ppd_transaction(id)
 
 **Returns**
 
-A one-row data frame with the transaction fields, or an empty data frame if the transaction is not found.
+A one-row data frame with the same columns as `ukh_ppd()`, or a zero-row data frame if the transaction is not found.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_transaction("{A4C5B0C6-4D5D-47E2-E053-6C04A8C07E7C}")
+  tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
   tx
 })
 options(op)
@@ -494,9 +502,9 @@ options(op)
 
 ## `ukh_regions()`
 
-**List valid UK HPI region slugs**
+**List UK HPI regions**
 
-Returns a data frame of common UK HPI region slugs with their names, GSS codes, and tier (country, region, county, or local authority). Useful for looking up the slug to pass to `ukh_hpi()`.
+Returns every area the UK House Price Index publishes: the UK and its countries, the English regions, counties, metropolitan counties, Inner and Outer London, and local authorities, with the slug Land Registry uses, the area name and the GSS code. Any of the three can be passed to `ukh_hpi()`.
 
 **Usage**
 
@@ -506,7 +514,7 @@ ukh_regions(tier = c("all", "country", "region", "county", "la"))
 
 **Arguments**
 
-- `tier`: Character. Filter by tier: `"all"` (default), `"country"`, `"region"`, `"county"`, or `"la"`.
+- `tier`: Character. Filter by tier: `"all"` (default), `"country"`, `"region"` (the nine English regions), `"county"` (shire and metropolitan counties, Inner and Outer London), or `"la"` (local authorities).
 
 **Returns**
 
@@ -583,7 +591,7 @@ ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `region`: Character. Region slug, GSS code, or common name.
+- `region`: Character. Region slug, GSS code, or area name.
 - `from, to`: Optional. Date range (YYYY-MM-DD).
 - `refresh`: Logical. Re-download? Default `FALSE`.
 

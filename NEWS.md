@@ -1,3 +1,84 @@
+# ukhousing 0.2.2
+
+## Results that change
+
+* `ukh_planning(la = )` returned records from every authority. The
+  filter was sent as `organisation-entity`, a parameter the service
+  ignores, so `la = "Westminster"` came back with St Albans conservation
+  areas. `la` now takes a name (`"Westminster"`, `"Manchester City
+  Council"`), a GSS code or an organisation entity number, is resolved
+  through the planning.data.gov.uk organisation register, and is sent as
+  `organisation_entity`. A name that matches no authority is an error
+  with suggestions.
+
+* `ukh_ppd_summary()` now counts standard (category A) sales only by
+  default, as Land Registry's House Price Index does. It used to mix in
+  category B sales (repossessions, buy-to-let and other sales to
+  companies, and every "other" property type), about 17% of 2025 sales,
+  which pulled medians down: in 2025, GBP 299,999 for category A against
+  GBP 215,000 for category B. Pass `category = NULL` for the old
+  behaviour. `ukh_ppd()` gains the same `category` argument, defaulting
+  to both.
+
+* `ukh_ppd_address()` returned addresses with no price or date. It now
+  returns every transaction at the postcode, with the same columns as
+  `ukh_ppd()`, from Land Registry's transaction-record API. The postcode
+  must be a full postcode; the space is optional.
+
+* `ukh_ppd_transaction()` returned two rows of linked-data URIs joined
+  with semicolons. It now returns one row with the same columns and
+  codes as `ukh_ppd()`. The example ID, which did not exist, is replaced.
+
+* `"west-midlands"` in `ukh_regions()` was labelled as the English
+  region (E12000005) but is the metropolitan county (E11000005). The
+  region is `"west-midlands-region"`.
+
+## Fixes
+
+* `ukh_planning()` failed with HTTP 422 at its default `limit = 1000`:
+  the service accepts at most 500 records a request. It now pages through
+  results 500 at a time, up to the 10,000 records the service lets the API
+  browse, and warns at that cap with the URL of the bulk download.
+
+* `ukh_planning()` returned an empty data frame, with no warning, when
+  the service reported an error with HTTP 200 (for example "This search
+  took too long to complete"). Errors from the service are now errors,
+  and a query that finds nothing warns. The `planning-application`
+  dataset, which the docs used to list first, holds no records.
+
+* `ukh_hpi()` and `ukh_hpi_compare()` accept GSS codes and area names
+  as documented. Both failed with HTTP 400 before; only slugs worked.
+  `ukh_regions()` now lists all 405 UK HPI areas with their slug, name
+  and current GSS code, built from Land Registry's own data. GSS codes
+  retired in recent boundary changes (Sheffield E08000019 and eight
+  others) still resolve.
+
+* Five slugs in the old `ukh_regions()` table returned nothing:
+  `"bristol-city-of"`, `"nottingham"`, `"plymouth"`, `"edinburgh"` and
+  `"glasgow-city"`. The names resolve again (`"Bristol"` gives
+  `"city-of-bristol"`), and so does `"King's Lynn and West Norfolk"`,
+  whose apostrophe the slug normaliser used to strip.
+
+* A region Land Registry does not recognise now fails with "did you
+  mean" suggestions instead of a bare HTTP 400.
+
+* Price Paid files no longer go stale in the cache. Land Registry
+  republishes every yearly file each month as late registrations arrive
+  (the 2025 file is still growing), but a cached file was used for
+  ever. A cached yearly file more than `ukhousing.cache_max_age` days
+  old (default 7) is now checked against Land Registry's copy and
+  downloaded again when the size differs. For the 5.5 GB complete file
+  you get a warning instead.
+
+* `ukh_ppd()` keeps a parsed copy of each yearly file beside the CSV, so
+  repeat calls take about 2.5 seconds instead of about 10. All text
+  columns are now character even when a column is entirely empty.
+  `ukh_ppd_summary()` groups much faster.
+
+* The README and DESCRIPTION no longer describe the rents index as coming
+  from the ONS Beta API, list planning applications among the planning
+  data, or claim 441 local authorities.
+
 # ukhousing 0.2.1
 
 * `ukh_hpi()` and `ukh_hpi_compare()` no longer return price, index and

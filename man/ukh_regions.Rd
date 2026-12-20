@@ -2,27 +2,32 @@
 % Please edit documentation in R/regions.R
 \name{ukh_regions}
 \alias{ukh_regions}
-\title{List valid UK HPI region slugs}
+\title{List UK HPI regions}
 \usage{
 ukh_regions(tier = c("all", "country", "region", "county", "la"))
 }
 \arguments{
 \item{tier}{Character. Filter by tier: \code{"all"} (default), \code{"country"},
-\code{"region"}, \code{"county"}, or \code{"la"}.}
+\code{"region"} (the nine English regions), \code{"county"} (shire and
+metropolitan counties, Inner and Outer London), or \code{"la"} (local
+authorities).}
 }
 \value{
 A data frame with columns \code{slug}, \code{name}, \code{gss_code}, and
 \code{tier}.
 }
 \description{
-Returns a data frame of common UK HPI region slugs with their names,
-GSS codes, and tier (country, region, county, or local authority).
-Useful for looking up the slug to pass to \code{\link[=ukh_hpi]{ukh_hpi()}}.
+Returns every area the UK House Price Index publishes: the UK and its
+countries, the English regions, counties, metropolitan counties, Inner
+and Outer London, and local authorities, with the slug Land Registry
+uses, the area name and the GSS code. Any of the three can be passed to
+\code{\link[=ukh_hpi]{ukh_hpi()}}.
 }
 \details{
-This is a selection of the most commonly used regions, not an
-exhaustive list. The UK HPI covers 441+ areas total; any valid slug
-can be passed to \code{\link[=ukh_hpi]{ukh_hpi()}} directly.
+The table was built from the Land Registry linked data service and the
+UK HPI full file by \code{data-raw/hpi_regions.R} in the GitHub repository.
+Note that \code{"west-midlands"} is the metropolitan county; the English
+region is \code{"west-midlands-region"}.
 }
 \examples{
 # All regions

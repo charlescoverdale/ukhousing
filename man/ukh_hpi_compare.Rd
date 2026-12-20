@@ -13,7 +13,8 @@ ukh_hpi_compare(
 )
 }
 \arguments{
-\item{regions}{Character vector of region slugs, GSS codes, or names.}
+\item{regions}{Character vector of region slugs, GSS codes, or names.
+Columns of the result are named by slug.}
 
 \item{measure}{Character. Which measure to return. One of
 \code{"avg_price"}, \code{"hpi"}, \code{"pct_change_annual"}, \code{"pct_change_monthly"},

@@ -18,7 +18,9 @@ Defaults to the current year.}
 (\code{pp-complete.csv}, ~5.3 GB) instead of a single year. Default
 \code{FALSE}.}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
+\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.
+A cached yearly file more than \code{getOption("ukhousing.cache_max_age", 7)} days old is re-downloaded when Land Registry's copy has changed
+size; for the complete file you are warned instead.}
 }
 \value{
 Character. The path to the cached CSV file.

@@ -44,15 +44,27 @@
 #' @param new_build Optional logical. If `TRUE`, only newly built
 #'   properties. If `FALSE`, only established properties.
 #' @param tenure Optional character. `"freehold"` or `"leasehold"`.
+#' @param category Optional character. `"A"` (standard price paid: a
+#'   sale at full market value to a private individual) or `"B"`
+#'   (additional price paid: repossessions, buy-to-let and other sales
+#'   to companies, transfers under a power of sale, and every "other"
+#'   property type). `"standard"` and `"additional"` also work. Default
+#'   `NULL` keeps both. Land Registry's House Price Index uses category A
+#'   only; category B was about 17% of 2025 sales.
 #' @param from,to Optional character or Date. Date range within the
 #'   year (YYYY-MM-DD).
 #' @param refresh Logical. Re-download the yearly file even if cached?
-#'   Default `FALSE`.
+#'   Default `FALSE`. Land Registry republishes every yearly file each
+#'   month as late registrations arrive; a cached copy more than
+#'   `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded
+#'   when the published file has changed.
 #'
 #' @return A data frame of individual transactions with columns
 #'   `transaction_id`, `price`, `date`, `postcode`, `property_type`,
 #'   `new_build`, `tenure`, `paon`, `saon`, `street`, `locality`,
-#'   `town`, `district`, `county`, `category`, `record_status`.
+#'   `town`, `district`, `county`, `category`, `record_status`. Codes are
+#'   as published: `property_type` D, S, T, F or O; `new_build` Y or N;
+#'   `tenure` F or L; `category` A or B.
 #'
 #' @family price paid data
 #' @export
@@ -68,7 +80,7 @@
 #' }
 ukh_ppd <- function(year = as.integer(format(Sys.Date(), "%Y")),
                    la = NULL, postcode = NULL, property_type = NULL,
-                   new_build = NULL, tenure = NULL,
+                   new_build = NULL, tenure = NULL, category = NULL,
                    from = NULL, to = NULL, refresh = FALSE) {
   if (!is.numeric(year) || length(year) != 1L || year < 1995L ||
       year > as.integer(format(Sys.Date(), "%Y"))) {
@@ -77,16 +89,13 @@ ukh_ppd <- function(year = as.integer(format(Sys.Date(), "%Y")),
   year <- as.integer(year)
 
   path <- ukh_ppd_bulk(year = year, refresh = refresh)
-  df <- utils::read.csv(path, header = FALSE, stringsAsFactors = FALSE,
-                        col.names = .ppd_cols, quote = "\"", na.strings = "")
-
-  # Parse date
-  df$date <- as.Date(substr(df$date, 1L, 10L))
-  df$price <- as.numeric(df$price)
+  df <- .ppd_read(path)
 
   # Apply filters
   if (!is.null(la)) {
-    hit <- .ppd_district_key(df$district) %in% .ppd_district_key(la)
+    districts <- unique(df$district)
+    wanted <- districts[.ppd_district_key(districts) %in% .ppd_district_key(la)]
+    hit <- df$district %in% wanted
     if (!any(hit)) {
       near <- unique(df$district[agrepl(toupper(trimws(la[1L])), df$district,
                                          max.distance = 0.2)])
@@ -118,6 +127,9 @@ ukh_ppd <- function(year = as.integer(format(Sys.Date(), "%Y")),
     code <- if (tenure == "freehold") "F" else "L"
     df <- df[df$tenure == code, , drop = FALSE]
   }
+  if (!is.null(category)) {
+    df <- df[df$category == .ppd_category_code(category), , drop = FALSE]
+  }
   dr <- ukh_date_range(from, to)
   if (!is.null(dr$from)) df <- df[df$date >= as.Date(dr$from), , drop = FALSE]
   if (!is.null(dr$to))   df <- df[df$date <= as.Date(dr$to), , drop = FALSE]
@@ -139,6 +151,9 @@ ukh_ppd <- function(year = as.integer(format(Sys.Date(), "%Y")),
 #'   (`pp-complete.csv`, ~5.3 GB) instead of a single year. Default
 #'   `FALSE`.
 #' @param refresh Logical. Re-download even if cached? Default `FALSE`.
+#'   A cached yearly file more than `getOption("ukhousing.cache_max_age",
+#'   7)` days old is re-downloaded when Land Registry's copy has changed
+#'   size; for the complete file you are warned instead.
 #'
 #' @return Character. The path to the cached CSV file.
 #'
@@ -163,12 +178,22 @@ ukh_ppd_bulk <- function(year = as.integer(format(Sys.Date(), "%Y")),
     filename <- sprintf("pp-%d.csv", as.integer(year))
   }
   cache_path <- file.path(ukh_cache_dir(), filename)
+  url <- paste0("https://price-paid-data.publicdata.landregistry.gov.uk/", filename)
   if (file.exists(cache_path) && !refresh) {
-    cli_inform(c("i" = "Loading {.file {filename}} from cache."))
-    return(cache_path)
+    if (!.ppd_cache_outdated(url, cache_path)) {
+      cli_inform(c("i" = "Loading {.file {filename}} from cache."))
+      return(cache_path)
+    }
+    if (isTRUE(full)) {
+      cli_warn(c(
+        "!" = "Land Registry has published a newer complete Price Paid file.",
+        "i" = "Using the cached copy. Download the new one (~5.5 GB) with {.code refresh = TRUE}."
+      ))
+      return(cache_path)
+    }
+    cli_inform(c("i" = "Land Registry has updated {.file {filename}}; downloading the new version."))
   }
 
-  url <- paste0("https://price-paid-data.publicdata.landregistry.gov.uk/", filename)
   if (isTRUE(full)) {
     cli_warn(c(
       "!" = "Downloading the complete Price Paid file (~5.3 GB).",
@@ -230,6 +255,10 @@ ukh_ppd_bulk <- function(year = as.integer(format(Sys.Date(), "%Y")),
 #' @param by Character. Aggregation dimension: `"month"`,
 #'   `"property_type"`, or `"la"`. Default `"month"`.
 #' @param la Optional character. Restrict to one local authority.
+#' @param category Character or `NULL`. Price Paid category to include:
+#'   `"A"` (default, standard market sales, as in Land Registry's House
+#'   Price Index), `"B"` (additional price paid), or `NULL` for both. See
+#'   [ukh_ppd()].
 #' @param refresh Logical. Re-download even if cached? Default `FALSE`.
 #'
 #' @return A data frame with one row per group and columns `n`,
@@ -249,9 +278,9 @@ ukh_ppd_bulk <- function(year = as.integer(format(Sys.Date(), "%Y")),
 #' }
 ukh_ppd_summary <- function(year = as.integer(format(Sys.Date(), "%Y")),
                            by = c("month", "property_type", "la"),
-                           la = NULL, refresh = FALSE) {
+                           la = NULL, category = "A", refresh = FALSE) {
   by <- match.arg(by)
-  df <- ukh_ppd(year = year, la = la, refresh = refresh)
+  df <- ukh_ppd(year = year, la = la, category = category, refresh = refresh)
   if (nrow(df) == 0L) {
     return(data.frame(group = character(0L), n = integer(0L),
                       median_price = numeric(0L), mean_price = numeric(0L),
@@ -294,37 +323,30 @@ ukh_ppd_summary <- function(year = as.integer(format(Sys.Date(), "%Y")),
 
 #' @noRd
 .summarise_by <- function(price, key, by_label) {
-  groups <- sort(unique(key))
-  n <- length(groups)
+  groups <- split(price, key)
   out <- data.frame(
-    group = groups,
-    n = integer(n),
-    median_price = numeric(n),
-    mean_price = numeric(n),
-    total_value = numeric(n),
+    group = names(groups),
+    n = vapply(groups, length, integer(1L), USE.NAMES = FALSE),
+    median_price = vapply(groups, stats::median, numeric(1L), na.rm = TRUE, USE.NAMES = FALSE),
+    mean_price = vapply(groups, mean, numeric(1L), na.rm = TRUE, USE.NAMES = FALSE),
+    total_value = vapply(groups, sum, numeric(1L), na.rm = TRUE, USE.NAMES = FALSE),
     stringsAsFactors = FALSE
   )
-  for (i in seq_len(n)) {
-    subset <- price[key == groups[i]]
-    out$n[i] <- length(subset)
-    out$median_price[i] <- stats::median(subset, na.rm = TRUE)
-    out$mean_price[i] <- mean(subset, na.rm = TRUE)
-    out$total_value[i] <- sum(subset, na.rm = TRUE)
-  }
   names(out)[1L] <- by_label
   out
 }
 
 #' Look up a single Price Paid transaction by ID
 #'
-#' Fetches the full metadata for one transaction from the Land
-#' Registry linked data service by its transaction unique identifier.
+#' Fetches one transaction from the Land Registry linked data service by
+#' its transaction unique identifier, as found in the `transaction_id`
+#' column of [ukh_ppd()].
 #'
 #' @param id Character. A transaction unique identifier (GUID,
 #'   with or without curly braces).
 #'
-#' @return A one-row data frame with the transaction fields, or an
-#'   empty data frame if the transaction is not found.
+#' @return A one-row data frame with the same columns as [ukh_ppd()], or
+#'   a zero-row data frame if the transaction is not found.
 #'
 #' @family price paid data
 #' @export
@@ -332,43 +354,30 @@ ukh_ppd_summary <- function(year = as.integer(format(Sys.Date(), "%Y")),
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   tx <- ukh_ppd_transaction("{A4C5B0C6-4D5D-47E2-E053-6C04A8C07E7C}")
+#'   tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
 #'   tx
 #' })
 #' options(op)
 #' }
 ukh_ppd_transaction <- function(id) {
-  if (!is.character(id) || length(id) != 1L || !nzchar(id)) {
+  if (!is.character(id) || length(id) != 1L || is.na(id) || !nzchar(id)) {
     cli_abort("{.arg id} must be a non-empty character string.")
   }
-  clean <- gsub("[{}]", "", id)
-  url <- paste0("http://landregistry.data.gov.uk/data/ppi/transaction/",
-                utils::URLencode(clean, reserved = TRUE), ".json")
-  req <- ukh_request(url)
-  req <- httr2::req_headers(req, Accept = "application/json")
-  resp <- tryCatch(httr2::req_perform(req), error = function(e) {
-    cli_abort(c("Failed to query the Land Registry API.",
-                "x" = conditionMessage(e)))
-  })
-  if (httr2::resp_status(resp) == 404L) return(data.frame())
-  if (httr2::resp_status(resp) >= 400L) {
-    cli_abort("Land Registry API returned HTTP {httr2::resp_status(resp)}.")
-  }
-  body <- httr2::resp_body_json(resp)
-  items <- body$result$items %||% body$items %||% list(body$result %||% body)
-  ukh_list_to_df(items)
+  clean <- toupper(gsub("[{}[:space:]]", "", id))
+  .ppd_api_records(list(transactionId = clean))
 }
 
-#' Look up Price Paid transactions by postcode address
+#' Look up Price Paid transactions by postcode
 #'
-#' Uses the Land Registry linked data address lookup to find all
-#' transactions at a given postcode. Faster than downloading the
-#' yearly bulk file when you only want a single postcode.
+#' Fetches every Price Paid transaction recorded at a postcode from the
+#' Land Registry linked data service, back to 1995. Faster than
+#' downloading the yearly bulk file when you only want one postcode.
 #'
-#' @param postcode Character. Full UK postcode (e.g. `"SW1A 1AA"`).
+#' @param postcode Character. Full UK postcode (e.g. `"SW1A 1AA"`); the
+#'   space is optional.
 #'
-#' @return A data frame of transactions at addresses matching the
-#'   postcode.
+#' @return A data frame with the same columns as [ukh_ppd()], one row
+#'   per transaction, oldest first. Zero rows if none are recorded.
 #'
 #' @family price paid data
 #' @export
@@ -376,31 +385,111 @@ ukh_ppd_transaction <- function(id) {
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   tx <- ukh_ppd_address("SW1A 1AA")
-#'   head(tx)
+#'   tx <- ukh_ppd_address("E1 6AN")
+#'   tx[, c("date", "price", "paon", "street", "category")]
 #' })
 #' options(op)
 #' }
 ukh_ppd_address <- function(postcode) {
-  if (!is.character(postcode) || length(postcode) != 1L || !nzchar(postcode)) {
+  if (!is.character(postcode) || length(postcode) != 1L || is.na(postcode) ||
+      !nzchar(trimws(postcode))) {
     cli_abort("{.arg postcode} must be a non-empty character string.")
   }
-  pc <- toupper(gsub("[[:space:]]+", " ", trimws(postcode)))
-  pc_enc <- utils::URLencode(pc, reserved = TRUE)
-  url <- paste0("http://landregistry.data.gov.uk/data/ppi/address.json?postcode=", pc_enc)
-  req <- ukh_request(url)
-  req <- httr2::req_headers(req, Accept = "application/json")
-  resp <- tryCatch(httr2::req_perform(req), error = function(e) {
-    cli_abort(c("Failed to query the Land Registry API.",
-                "x" = conditionMessage(e)))
-  })
-  if (httr2::resp_status(resp) == 404L) return(data.frame())
-  if (httr2::resp_status(resp) >= 400L) {
-    cli_abort("Land Registry API returned HTTP {httr2::resp_status(resp)}.")
+  pc <- toupper(gsub("[[:space:]]+", "", postcode))
+  if (!grepl("^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$", pc)) {
+    cli_abort(c(
+      "{.val {postcode}} is not a full UK postcode.",
+      "i" = "For a postcode district or sector, use {.code ukh_ppd(postcode = )}."
+    ))
   }
-  body <- httr2::resp_body_json(resp)
-  items <- body$result$items %||% body$items %||% list()
-  ukh_list_to_df(items)
+  pc <- sub("([0-9][A-Z]{2})$", " \\1", pc)
+  out <- .ppd_api_records(list(`propertyAddress.postcode` = pc))
+  out <- out[order(out$date), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+# Query the Land Registry transaction-record API and return rows shaped
+# like the bulk file. Pages through the results 200 at a time.
+.ppd_api_records <- function(query, page_size = 200L) {
+  url <- "https://landregistry.data.gov.uk/data/ppi/transaction-record.json"
+  items <- list()
+  page <- 0L
+  repeat {
+    req <- ukh_request(url)
+    req <- httr2::req_url_query(req, !!!query, `_pageSize` = page_size, `_page` = page)
+    req <- httr2::req_headers(req, Accept = "application/json")
+    resp <- tryCatch(httr2::req_perform(req), error = function(e) {
+      cli_abort(c("Failed to query the Land Registry API.",
+                  "x" = conditionMessage(e)), call = NULL)
+    })
+    batch <- httr2::resp_body_json(resp)$result$items %||% list()
+    items <- c(items, batch)
+    if (length(batch) < page_size) break
+    page <- page + 1L
+  }
+  .ppd_from_api(items)
+}
+
+# Convert transaction-record items to the bulk file's columns and codes.
+.ppd_from_api <- function(items) {
+  if (length(items) == 0L) return(.ppd_empty())
+  str <- function(x) if (is.null(x) || length(x) == 0L) NA_character_ else as.character(x[[1L]])
+  rows <- lapply(items, function(it) {
+    a <- it$propertyAddress %||% list()
+    id <- str(it$transactionId)
+    data.frame(
+      transaction_id = if (is.na(id)) NA_character_ else paste0("{", id, "}"),
+      price = as.numeric(str(it$pricePaid)),
+      date = .ppd_api_date(str(it$transactionDate)),
+      postcode = str(a$postcode),
+      property_type = .ppd_uri_code(it$propertyType, c(
+        detached = "D", semi = "S", terraced = "T", flat = "F", other = "O")),
+      new_build = if (is.null(it$newBuild)) NA_character_ else if (isTRUE(it$newBuild)) "Y" else "N",
+      tenure = .ppd_uri_code(it$estateType, c(freehold = "F", leasehold = "L")),
+      paon = str(a$paon),
+      saon = str(a$saon),
+      street = str(a$street),
+      locality = str(a$locality),
+      town = str(a$town),
+      district = str(a$district),
+      county = str(a$county),
+      category = .ppd_uri_code(it$transactionCategory, c(standard = "A", additional = "B")),
+      record_status = .ppd_uri_code(it$recordStatus, c(add = "A", change = "C", delete = "D")),
+      stringsAsFactors = FALSE
+    )
+  })
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# Map a linked-data term ({"_about": ".../def/common/semi-detached", ...})
+# to a bulk-file code by the start of its last path segment.
+.ppd_uri_code <- function(term, map) {
+  about <- if (is.list(term)) term[["_about"]] else term
+  if (is.null(about) || length(about) == 0L) return(NA_character_)
+  last <- tolower(sub(".*/", "", about[[1L]]))
+  hit <- names(map)[startsWith(last, names(map))]
+  if (length(hit)) unname(map[[hit[1L]]]) else NA_character_
+}
+
+# "Thu, 12 Jan 2017" -> Date, without depending on the locale.
+.ppd_api_date <- function(x) {
+  if (is.na(x)) return(as.Date(NA))
+  parts <- strsplit(trimws(sub("^[A-Za-z]+,", "", x)), "[[:space:]]+")[[1L]]
+  if (length(parts) != 3L) return(as.Date(NA))
+  m <- match(tolower(parts[2L]), tolower(month.abb))
+  as.Date(sprintf("%s-%02d-%02d", parts[3L], m, as.integer(parts[1L])))
+}
+
+.ppd_empty <- function() {
+  out <- as.data.frame(stats::setNames(
+    replicate(length(.ppd_cols), character(0L), simplify = FALSE), .ppd_cols),
+    stringsAsFactors = FALSE)
+  out$price <- numeric(0L)
+  out$date <- as.Date(character(0L))
+  out
 }
 
 #' Price Paid Data across multiple years
@@ -456,4 +545,71 @@ ukh_ppd_years <- function(years, ...) {
   strip <- k != "CITY OF LONDON"
   k[strip] <- sub("^(CITY OF|THE) ", "", k[strip])
   k
+}
+
+#' @noRd
+.ppd_category_code <- function(category) {
+  if (!is.character(category) || length(category) != 1L || is.na(category)) {
+    cli_abort("{.arg category} must be {.val A} or {.val B}.")
+  }
+  code <- switch(tolower(trimws(category)),
+    a = , standard = "A",
+    b = , additional = "B",
+    NA_character_
+  )
+  if (is.na(code)) {
+    cli_abort("{.arg category} must be {.val A} (standard) or {.val B} (additional), not {.val {category}}.")
+  }
+  code
+}
+
+# Read a Price Paid CSV, keeping a parsed copy (gzip level 1, about a fifth
+# of the CSV's size) beside it. Reading that copy takes about 2.5 s for a
+# yearly file against about 5.5 s for the CSV. The copy is rebuilt
+# whenever the CSV is newer.
+#' @noRd
+.ppd_read <- function(path) {
+  rds <- sub("\\.csv$", ".rds", path)
+  if (file.exists(rds) && file.mtime(rds) >= file.mtime(path)) {
+    df <- tryCatch(readRDS(rds), error = function(e) NULL)
+    if (is.data.frame(df) && identical(names(df), .ppd_cols)) return(df)
+  }
+  df <- utils::read.csv(path, header = FALSE, stringsAsFactors = FALSE,
+                        col.names = .ppd_cols,
+                        colClasses = rep("character", length(.ppd_cols)),
+                        quote = "\"", na.strings = "", comment.char = "")
+  # About 365 distinct dates a year: parse each once.
+  d <- substr(df$date, 1L, 10L)
+  u <- unique(d)
+  df$date <- as.Date(u)[match(d, u)]
+  df$price <- as.numeric(df$price)
+  ok <- tryCatch({
+    .ppd_save_parsed(df, rds)
+    TRUE
+  }, error = function(e) FALSE)
+  if (!ok) unlink(rds)
+  df
+}
+
+#' @noRd
+.ppd_save_parsed <- function(df, rds) {
+  con <- gzfile(rds, "wb", compression = 1L)
+  on.exit(close(con))
+  saveRDS(df, con)
+}
+
+# TRUE when a cached Price Paid file is older than the cache age limit and
+# Land Registry's copy has a different size. Land Registry regenerates
+# every yearly file monthly, so its Last-Modified date changes even when the
+# contents do not; the size changes when registrations are added. Any
+# failure to reach the server keeps the cached copy.
+#' @noRd
+.ppd_cache_outdated <- function(url, path) {
+  if (!ukh_cache_stale(path)) return(FALSE)
+  req <- httr2::req_method(ukh_request(url), "HEAD")
+  resp <- tryCatch(httr2::req_perform(req), error = function(e) NULL)
+  if (is.null(resp)) return(FALSE)
+  len <- suppressWarnings(as.numeric(httr2::resp_header(resp, "content-length")))
+  if (length(len) != 1L || is.na(len)) return(FALSE)
+  len != file.size(path)
 }

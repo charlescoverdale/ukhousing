@@ -1,18 +1,43 @@
-test_that("ukh_region_slug normalises names", {
-  expect_equal(ukh_region_slug("Westminster"), "westminster")
+test_that("ukh_region_slug resolves slugs, names and GSS codes", {
+  expect_equal(ukh_region_slug("Westminster"), "city-of-westminster")
+  expect_equal(ukh_region_slug("City of Westminster"), "city-of-westminster")
+  expect_equal(ukh_region_slug("E09000033"), "city-of-westminster")
+  expect_equal(ukh_region_slug("e09000033"), "city-of-westminster")
   expect_equal(ukh_region_slug("City of London"), "city-of-london")
   expect_equal(ukh_region_slug("  LONDON  "), "london")
   expect_equal(ukh_region_slug("newcastle-upon-tyne"), "newcastle-upon-tyne")
+  expect_equal(ukh_region_slug("Bristol"), "city-of-bristol")
+  expect_equal(ukh_region_slug("Glasgow City"), "city-of-glasgow")
+  expect_equal(ukh_region_slug("Kings Lynn and West Norfolk"),
+               "king's-lynn-and-west-norfolk")
+  expect_equal(ukh_region_slug("Folkestone and Hythe"), "shepway")
+  expect_equal(ukh_region_slug("Durham"), "county-durham")
+})
+
+test_that("ukh_region_slug keeps the region and the metropolitan county apart", {
+  expect_equal(ukh_region_slug("West Midlands"), "west-midlands")
+  expect_equal(ukh_region_slug("E11000005"), "west-midlands")
+  expect_equal(ukh_region_slug("West Midlands Region"), "west-midlands-region")
+  expect_equal(ukh_region_slug("E12000005"), "west-midlands-region")
+})
+
+test_that("ukh_region_slug accepts GSS codes retired in boundary changes", {
+  expect_equal(ukh_region_slug("E08000019"), "sheffield")
+  expect_equal(ukh_region_slug("E08000039"), "sheffield")
+})
+
+test_that("ukh_region_slug passes unknown input through as a slug", {
+  expect_equal(ukh_region_slug("Somewhere New"), "somewhere-new")
 })
 
 test_that("ukh_region_slug strips URL wrapping", {
   expect_equal(
     ukh_region_slug("http://landregistry.data.gov.uk/id/region/westminster"),
-    "westminster"
+    "city-of-westminster"
   )
   expect_equal(
-    ukh_region_slug("http://landregistry.data.gov.uk/id/region/westminster/"),
-    "westminster"
+    ukh_region_slug("http://landregistry.data.gov.uk/id/region/camden/"),
+    "camden"
   )
 })
 
@@ -22,7 +47,6 @@ test_that("ukh_region_slug rejects invalid input", {
   expect_error(ukh_region_slug(123))
   expect_error(ukh_region_slug(c("london", "manchester")))
 })
-
 test_that("ukh_date_range parses dates", {
   dr <- ukh_date_range("2020-01-01", "2020-12-31")
   expect_equal(dr$from, "2020-01-01")

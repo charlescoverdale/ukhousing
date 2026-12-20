@@ -94,3 +94,19 @@ test_that("English HPI headers pass through unchanged", {
   n <- c("Average price All property types", "Percentage change (yearly) Detached houses")
   expect_identical(.hpi_english_names(n), n)
 })
+
+test_that("ukh_hpi accepts a GSS code and an area name", {
+  skip_on_cran()
+  skip_if_offline()
+  by_code <- ukh_hpi("E09000033", from = "2025-01-01", to = "2025-03-01")
+  by_name <- ukh_hpi("Westminster", from = "2025-01-01", to = "2025-03-01")
+  expect_equal(unique(by_code$region), "city-of-westminster")
+  expect_equal(by_code$avg_price, by_name$avg_price)
+  expect_false(anyNA(by_code$avg_price))
+})
+
+test_that("ukh_hpi suggests a region when Land Registry rejects one", {
+  skip_on_cran()
+  skip_if_offline()
+  expect_error(ukh_hpi("Westminister"), "City of Westminster")
+})

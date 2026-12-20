@@ -13,28 +13,41 @@ ukh_planning(
 }
 \arguments{
 \item{dataset}{Character. Dataset slug. Common values:
-\code{"planning-application"}, \code{"brownfield-land"}, \code{"local-plan"},
-\code{"conservation-area"}, \code{"listed-building"},
-\code{"article-4-direction-area"}, \code{"tree-preservation-zone"},
-\code{"flood-risk-zone"}. See \code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}} for the full
-list.}
+\code{"brownfield-land"}, \code{"local-plan"}, \code{"conservation-area"},
+\code{"listed-building"}, \code{"article-4-direction-area"},
+\code{"tree-preservation-zone"}, \code{"flood-risk-zone"}. See
+\code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}} for the full list.}
 
-\item{la}{Optional character. Local authority name (matched
-case-insensitively against the \code{organisation} field).}
+\item{la}{Optional. The local planning authority: its name (e.g.
+\code{"Westminster"}, \code{"Manchester City Council"}), its GSS code (e.g.
+\code{"E09000033"}), or its planning.data.gov.uk organisation entity
+number. England only.}
 
 \item{limit}{Integer. Maximum records to return. Default \code{1000}.}
 
 \item{format}{Character. Response format. \code{"data.frame"} (default)
-returns tidy data. \code{"raw"} returns the parsed JSON list.}
+returns tidy data. \code{"raw"} returns the parsed JSON records as a list.
+\code{"sf"} returns an \pkg{sf} object with geometries.}
 }
 \value{
-A data frame (or list if \code{format = "raw"}).
+A data frame (or list if \code{format = "raw"}, or sf object if
+\code{format = "sf"}).
 }
 \description{
 Fetches records from the Digital Land planning data platform,
-which hosts over 100 datasets on planning applications, brownfield
-land, local plans, conservation areas, listed buildings, flood risk
-zones, and more.
+which hosts over 100 datasets on brownfield land, local plans,
+conservation areas, listed buildings, flood risk zones, article 4
+directions, tree preservation zones and more.
+}
+\details{
+Records are fetched 500 at a time. The service lets the API page through
+the first 10,000 records of a search only; for more, filter by \code{la} or
+download the whole dataset from
+\verb{https://files.planning.data.gov.uk/dataset/<dataset>.csv}.
+
+Some datasets are listed but hold few or no records yet; in particular
+\code{"planning-application"} is empty. A query that finds nothing returns
+an empty data frame with a warning.
 }
 \examples{
 \donttest{
@@ -42,6 +55,10 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   bf <- ukh_planning("brownfield-land", limit = 100)
   head(bf)
+
+  # Conservation areas in Westminster
+  ca <- ukh_planning("conservation-area", la = "Westminster")
+  nrow(ca)
 })
 options(op)
 }
