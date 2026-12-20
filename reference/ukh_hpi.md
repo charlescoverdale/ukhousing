@@ -1,7 +1,7 @@
 # UK House Price Index
 
 Fetches monthly UK House Price Index data for a region from the HM Land
-Registry linked data service. Coverage: 441+ areas (countries, regions,
+Registry linked data service. Coverage: 405 areas (countries, regions,
 counties, local authorities) from January 1995 (England and Wales),
 January 2004 (Scotland), January 2005 (Northern Ireland).
 
@@ -15,10 +15,10 @@ ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 
 - region:
 
-  Character. Region slug, GSS code, or common name (e.g.
-  `"westminster"`, `"Westminster"`, `"E09000033"`). See
+  Character. Region slug, GSS code, or area name (e.g.
+  `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See
   [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
-  for common options.
+  for all 405 areas.
 
 - from, to:
 
@@ -69,33 +69,33 @@ try({
 #> ℹ Downloading UK HPI for "united-kingdom"...
 #> ℹ Downloading UK HPI for "london"...
 #>           date region  hpi avg_price pct_change_monthly pct_change_annual
-#> 124 2026-04-01 london 96.8    552735                1.3              -2.1
-#> 125 2026-05-01 london 96.5    550801               -0.3              -2.6
-#> 126 2026-06-01 london 97.2    554693                0.7              -2.4
-#> 127 2026-07-01 london 96.5    550749               -0.7              -3.2
-#> 128 2026-08-01 london 96.9    553359                0.5              -2.4
-#> 129 2026-09-01 london 95.6    545579               -1.4              -3.5
+#> 125 2026-05-01 london 96.3    549606               -0.5              -2.8
+#> 126 2026-06-01 london 97.0    553980                0.8              -2.5
+#> 127 2026-07-01 london 96.9    552902               -0.2              -2.8
+#> 128 2026-08-01 london 97.0    553650                0.1              -2.4
+#> 129 2026-09-01 london 95.6    545815               -1.4              -3.5
+#> 130 2026-10-01 london 93.9    536220               -1.8              -3.8
 #>     sales_volume avg_price_detached avg_price_semi avg_price_terraced
-#> 124         5133            1146650         713664             637495
-#> 125         5210            1146591         718181             637726
-#> 126         5123            1164839         719457             644200
-#> 127         5191            1166293         726741             643692
-#> 128           NA            1156717         727262             645701
-#> 129           NA            1152601         717223             637130
+#> 125         5291            1145628         717585             636649
+#> 126         5527            1158916         718255             643113
+#> 127         6195            1168539         727400             644927
+#> 128         4711            1160135         728180             646243
+#> 129           NA            1162960         718665             637398
+#> 130           NA            1128258         707489             624780
 #>     avg_price_flat avg_price_cash avg_price_mortgage avg_price_new_build
-#> 124         432457         591126             544747              500155
-#> 125         428638         586201             543546              502211
-#> 126         431280         592982             546735              477881
-#> 127         424217         585132             543746              473161
-#> 128         427619         582533             547664                  NA
-#> 129         420985         574859             539835                  NA
+#> 125         427393         583837             542602              505086
+#> 126         431042         591645             546137              488301
+#> 127         426818         589016             545440              491883
+#> 128         427604         583431             547768              491252
+#> 129         420666         575295             539985                  NA
+#> 130         413999         564405             530688                  NA
 #>     avg_price_existing avg_price_first_time_buyer avg_price_former_owner
-#> 124             555108                     470246                 695309
-#> 125             552989                     469242                 691917
-#> 126             558221                     471398                 698540
-#> 127             554318                     467974                 693683
-#> 128                 NA                     472545                 693457
-#> 129                 NA                     465648                 684084
+#> 125             551579                     468787                 688881
+#> 126             556941                     471362                 696084
+#> 127             555642                     469436                 696241
+#> 128             556456                     472787                 693132
+#> 129                 NA                     465793                 683771
+#> 130                 NA                     458859                 669894
 options(op)
 # }
 ```

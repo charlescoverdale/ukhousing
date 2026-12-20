@@ -13,7 +13,7 @@ approximately 5.3 GB."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,9 @@ Defaults to the current year.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
-<dd><p>Logical. Re-download even if cached? Default <code>FALSE</code>.</p></dd>
+<dd><p>Logical. Re-download even if cached? Default <code>FALSE</code>.
+A cached yearly file more than <code>getOption("ukhousing.cache_max_age", 7)</code> days old is re-downloaded when Land Registry's copy has changed
+size; for the complete file you are warned instead.</p></dd>
 
 </dl></div>
     <div class="section level2">

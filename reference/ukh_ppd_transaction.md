@@ -1,7 +1,9 @@
 # Look up a single Price Paid transaction by ID
 
-Fetches the full metadata for one transaction from the Land Registry
-linked data service by its transaction unique identifier.
+Fetches one transaction from the Land Registry linked data service by
+its transaction unique identifier, as found in the `transaction_id`
+column of
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 ## Usage
 
@@ -18,8 +20,9 @@ ukh_ppd_transaction(id)
 
 ## Value
 
-A one-row data frame with the transaction fields, or an empty data frame
-if the transaction is not found.
+A one-row data frame with the same columns as
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
+or a zero-row data frame if the transaction is not found.
 
 ## See also
 
@@ -36,11 +39,10 @@ Other price paid data:
 # \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_transaction("{A4C5B0C6-4D5D-47E2-E053-6C04A8C07E7C}")
+  tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
   tx
 })
-#> Error in value[[3L]](cond) : 
-#>   Failed to query the Land Registry API.
+#> Error : Failed to query the Land Registry API.
 #> ✖ HTTP 403 Forbidden.
 options(op)
 # }

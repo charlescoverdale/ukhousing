@@ -11,13 +11,13 @@ Source:
 [`DESCRIPTION`](https://github.com/charlescoverdale/ukhousing/blob/main/DESCRIPTION)
 
 Coverdale C (2026). *ukhousing: Access UK Housing Data from Land
-Registry, Planning, and 'ONS'*. R package version 0.2.1,
+Registry, Planning, and 'ONS'*. R package version 0.2.2,
 <https://charlescoverdale.github.io/ukhousing/>.
 
     @Manual{,
       title = {ukhousing: Access UK Housing Data from Land Registry, Planning, and 'ONS'},
       author = {Charles Coverdale},
       year = {2026},
-      note = {R package version 0.2.1},
+      note = {R package version 0.2.2},
       url = {https://charlescoverdale.github.io/ukhousing/},
     }

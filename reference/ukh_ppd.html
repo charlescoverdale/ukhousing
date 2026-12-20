@@ -11,7 +11,7 @@ property type, and other criteria."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@ property type, and other criteria.</p>
 <span>  property_type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  new_build <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  tenure <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  category <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  from <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  to <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  refresh <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -94,6 +95,16 @@ properties. If <code>FALSE</code>, only established properties.</p></dd>
 <dd><p>Optional character. <code>"freehold"</code> or <code>"leasehold"</code>.</p></dd>
 
 
+<dt id="arg-category">category<a class="anchor" aria-label="anchor" href="#arg-category"></a></dt>
+<dd><p>Optional character. <code>"A"</code> (standard price paid: a
+sale at full market value to a private individual) or <code>"B"</code>
+(additional price paid: repossessions, buy-to-let and other sales
+to companies, transfers under a power of sale, and every "other"
+property type). <code>"standard"</code> and <code>"additional"</code> also work. Default
+<code>NULL</code> keeps both. Land Registry's House Price Index uses category A
+only; category B was about 17% of 2025 sales.</p></dd>
+
+
 <dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
 <dd><p>Optional character or Date. Date range within the
 year (YYYY-MM-DD).</p></dd>
@@ -101,7 +112,10 @@ year (YYYY-MM-DD).</p></dd>
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
 <dd><p>Logical. Re-download the yearly file even if cached?
-Default <code>FALSE</code>.</p></dd>
+Default <code>FALSE</code>. Land Registry republishes every yearly file each
+month as late registrations arrive; a cached copy more than
+<code>getOption("ukhousing.cache_max_age", 7)</code> days old is re-downloaded
+when the published file has changed.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,7 +123,9 @@ Default <code>FALSE</code>.</p></dd>
     <p>A data frame of individual transactions with columns
 <code>transaction_id</code>, <code>price</code>, <code>date</code>, <code>postcode</code>, <code>property_type</code>,
 <code>new_build</code>, <code>tenure</code>, <code>paon</code>, <code>saon</code>, <code>street</code>, <code>locality</code>,
-<code>town</code>, <code>district</code>, <code>county</code>, <code>category</code>, <code>record_status</code>.</p>
+<code>town</code>, <code>district</code>, <code>county</code>, <code>category</code>, <code>record_status</code>. Codes are
+as published: <code>property_type</code> D, S, T, F or O; <code>new_build</code> Y or N;
+<code>tenure</code> F or L; <code>category</code> A or B.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

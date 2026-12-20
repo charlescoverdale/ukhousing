@@ -14,6 +14,7 @@ ukh_ppd(
   property_type = NULL,
   new_build = NULL,
   tenure = NULL,
+  category = NULL,
   from = NULL,
   to = NULL,
   refresh = FALSE
@@ -54,6 +55,16 @@ ukh_ppd(
 
   Optional character. `"freehold"` or `"leasehold"`.
 
+- category:
+
+  Optional character. `"A"` (standard price paid: a sale at full market
+  value to a private individual) or `"B"` (additional price paid:
+  repossessions, buy-to-let and other sales to companies, transfers
+  under a power of sale, and every "other" property type). `"standard"`
+  and `"additional"` also work. Default `NULL` keeps both. Land
+  Registry's House Price Index uses category A only; category B was
+  about 17% of 2025 sales.
+
 - from, to:
 
   Optional character or Date. Date range within the year (YYYY-MM-DD).
@@ -61,13 +72,18 @@ ukh_ppd(
 - refresh:
 
   Logical. Re-download the yearly file even if cached? Default `FALSE`.
+  Land Registry republishes every yearly file each month as late
+  registrations arrive; a cached copy more than
+  `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded
+  when the published file has changed.
 
 ## Value
 
 A data frame of individual transactions with columns `transaction_id`,
 `price`, `date`, `postcode`, `property_type`, `new_build`, `tenure`,
 `paon`, `saon`, `street`, `locality`, `town`, `district`, `county`,
-`category`, `record_status`.
+`category`, `record_status`. Codes are as published: `property_type` D,
+S, T, F or O; `new_build` Y or N; `tenure` F or L; `category` A or B.
 
 ## Details
 

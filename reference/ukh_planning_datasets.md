@@ -11,7 +11,10 @@ ukh_planning_datasets()
 
 ## Value
 
-A data frame with `slug`, `name`, `typology`, and `record_count`.
+A data frame with one row per dataset, including `dataset` (the slug to
+pass to
+[`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)),
+`name`, `typology`, `entity.count` (records held) and `phase`.
 
 ## See also
 

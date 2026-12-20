@@ -29,7 +29,10 @@ ukh_ppd_bulk(
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`.
+  Logical. Re-download even if cached? Default `FALSE`. A cached yearly
+  file more than `getOption("ukhousing.cache_max_age", 7)` days old is
+  re-downloaded when Land Registry's copy has changed size; for the
+  complete file you are warned instead.
 
 ## Value
 

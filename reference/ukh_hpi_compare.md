@@ -20,7 +20,8 @@ ukh_hpi_compare(
 
 - regions:
 
-  Character vector of region slugs, GSS codes, or names.
+  Character vector of region slugs, GSS codes, or names. Columns of the
+  result are named by slug.
 
 - measure:
 

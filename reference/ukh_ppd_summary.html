@@ -13,7 +13,7 @@ individual transactions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@ individual transactions.</p>
 <span>  year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.time.html" class="external-link">Sys.Date</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"%Y"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"month"</span>, <span class="st">"property_type"</span>, <span class="st">"la"</span><span class="op">)</span>,</span>
 <span>  la <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  category <span class="op">=</span> <span class="st">"A"</span>,</span>
 <span>  refresh <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -71,6 +72,13 @@ individual transactions.</p>
 
 <dt id="arg-la">la<a class="anchor" aria-label="anchor" href="#arg-la"></a></dt>
 <dd><p>Optional character. Restrict to one local authority.</p></dd>
+
+
+<dt id="arg-category">category<a class="anchor" aria-label="anchor" href="#arg-category"></a></dt>
+<dd><p>Character or <code>NULL</code>. Price Paid category to include:
+<code>"A"</code> (default, standard market sales, as in Land Registry's House
+Price Index), <code>"B"</code> (additional price paid), or <code>NULL</code> for both. See
+<code><a href="ukh_ppd.html">ukh_ppd()</a></code>.</p></dd>
 
 
 <dt id="arg-refresh">refresh<a class="anchor" aria-label="anchor" href="#arg-refresh"></a></dt>
@@ -103,12 +111,12 @@ individual transactions.</p>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Loading <span style="color: #0000BB;">pp-2025.csv</span> from cache.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     month      n median_price mean_price total_value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2025-01  69584       285000   408264.0 28408645318</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2025-02  78107       285000   394811.2 30837521196</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2025-03 145343       315000   397849.6 57824660036</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2025-04  44769       245000   373167.7 16706343776</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2025-05  66352       265000   371901.6 24676415280</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2025-06  79352       280000   393043.2 31188761911</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2025-01  57483       299950   377396.6 21693889214</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2025-02  65606       300000   368903.7 24202297535</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2025-03 123861       326000   387690.5 48019735882</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2025-04  34052       252000   337649.4 11497638519</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2025-05  53938       275000   352551.6 19015930724</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2025-06  64529       290000   362070.9 23364075063</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

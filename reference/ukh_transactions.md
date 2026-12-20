@@ -17,7 +17,7 @@ ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 
 - region:
 
-  Character. Region slug, GSS code, or common name.
+  Character. Region slug, GSS code, or area name.
 
 - from, to:
 

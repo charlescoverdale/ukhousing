@@ -18,7 +18,7 @@ Individual property transactions
 - [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.md)
   : Download a Price Paid Data bulk file
 - [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
-  : Look up Price Paid transactions by postcode address
+  : Look up Price Paid transactions by postcode
 - [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
   : Look up a single Price Paid transaction by ID
 - [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
@@ -42,7 +42,7 @@ Planning decisions and private rented sector
 Regions, SPARQL, and cache
 
 - [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
-  : List valid UK HPI region slugs
+  : List UK HPI regions
 - [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.md)
   : Run a SPARQL query
 - [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)

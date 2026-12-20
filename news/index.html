@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,28 @@
       <small>Source: <a href="https://github.com/charlescoverdale/ukhousing/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="ukhousing-022">ukhousing 0.2.2<a class="anchor" aria-label="anchor" href="#ukhousing-022"></a></h2>
+<div class="section level3">
+<h3 id="results-that-change-0-2-2">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-0-2-2"></a></h3>
+<ul><li><p><code>ukh_planning(la = )</code> returned records from every authority. The filter was sent as <code>organisation-entity</code>, a parameter the service ignores, so <code>la = "Westminster"</code> came back with St Albans conservation areas. <code>la</code> now takes a name (<code>"Westminster"</code>, <code>"Manchester City Council"</code>), a GSS code or an organisation entity number, is resolved through the planning.data.gov.uk organisation register, and is sent as <code>organisation_entity</code>. A name that matches no authority is an error with suggestions.</p></li>
+<li><p><code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> now counts standard (category A) sales only by default, as Land Registry’s House Price Index does. It used to mix in category B sales (repossessions, buy-to-let and other sales to companies, and every “other” property type), about 17% of 2025 sales, which pulled medians down: in 2025, GBP 299,999 for category A against GBP 215,000 for category B. Pass <code>category = NULL</code> for the old behaviour. <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> gains the same <code>category</code> argument, defaulting to both.</p></li>
+<li><p><code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> returned addresses with no price or date. It now returns every transaction at the postcode, with the same columns as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>, from Land Registry’s transaction-record API. The postcode must be a full postcode; the space is optional.</p></li>
+<li><p><code><a href="../reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code> returned two rows of linked-data URIs joined with semicolons. It now returns one row with the same columns and codes as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>. The example ID, which did not exist, is replaced.</p></li>
+<li><p><code>"west-midlands"</code> in <code><a href="../reference/ukh_regions.html">ukh_regions()</a></code> was labelled as the English region (E12000005) but is the metropolitan county (E11000005). The region is <code>"west-midlands-region"</code>.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-2-2">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-2-2"></a></h3>
+<ul><li><p><code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> failed with HTTP 422 at its default <code>limit = 1000</code>: the service accepts at most 500 records a request. It now pages through results 500 at a time, up to the 10,000 records the service lets the API browse, and warns at that cap with the URL of the bulk download.</p></li>
+<li><p><code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> returned an empty data frame, with no warning, when the service reported an error with HTTP 200 (for example “This search took too long to complete”). Errors from the service are now errors, and a query that finds nothing warns. The <code>planning-application</code> dataset, which the docs used to list first, holds no records.</p></li>
+<li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> and <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> accept GSS codes and area names as documented. Both failed with HTTP 400 before; only slugs worked. <code><a href="../reference/ukh_regions.html">ukh_regions()</a></code> now lists all 405 UK HPI areas with their slug, name and current GSS code, built from Land Registry’s own data. GSS codes retired in recent boundary changes (Sheffield E08000019 and eight others) still resolve.</p></li>
+<li><p>Five slugs in the old <code><a href="../reference/ukh_regions.html">ukh_regions()</a></code> table returned nothing: <code>"bristol-city-of"</code>, <code>"nottingham"</code>, <code>"plymouth"</code>, <code>"edinburgh"</code> and <code>"glasgow-city"</code>. The names resolve again (<code>"Bristol"</code> gives <code>"city-of-bristol"</code>), and so does <code>"King's Lynn and West Norfolk"</code>, whose apostrophe the slug normaliser used to strip.</p></li>
+<li><p>A region Land Registry does not recognise now fails with “did you mean” suggestions instead of a bare HTTP 400.</p></li>
+<li><p>Price Paid files no longer go stale in the cache. Land Registry republishes every yearly file each month as late registrations arrive (the 2025 file is still growing), but a cached file was used for ever. A cached yearly file more than <code>ukhousing.cache_max_age</code> days old (default 7) is now checked against Land Registry’s copy and downloaded again when the size differs. For the 5.5 GB complete file you get a warning instead.</p></li>
+<li><p><code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> keeps a parsed copy of each yearly file beside the CSV, so repeat calls take about 2.5 seconds instead of about 10. All text columns are now character even when a column is entirely empty. <code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> groups much faster.</p></li>
+<li><p>The README and DESCRIPTION no longer describe the rents index as coming from the ONS Beta API, list planning applications among the planning data, or claim 441 local authorities.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="ukhousing-021">ukhousing 0.2.1<a class="anchor" aria-label="anchor" href="#ukhousing-021"></a></h2><p class="text-muted">CRAN release: 2026-12-05</p>
 <ul><li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> and <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> no longer return price, index and percentage-change columns that are entirely <code>NA</code>. Land Registry intermittently served the UK HPI download with Welsh column headers (“Pris cyfartalog Pob math o eiddo”) to requests that did not name a language, about four in ten after a Welsh-language request, and those headers matched none of the column patterns. Downloads now ask for English explicitly, and Welsh headers already in the cache are translated, so every user who hit this gets full data back without clearing the cache.</p></li>

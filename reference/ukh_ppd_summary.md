@@ -12,6 +12,7 @@ ukh_ppd_summary(
   year = as.integer(format(Sys.Date(), "%Y")),
   by = c("month", "property_type", "la"),
   la = NULL,
+  category = "A",
   refresh = FALSE
 )
 ```
@@ -30,6 +31,13 @@ ukh_ppd_summary(
 - la:
 
   Optional character. Restrict to one local authority.
+
+- category:
+
+  Character or `NULL`. Price Paid category to include: `"A"` (default,
+  standard market sales, as in Land Registry's House Price Index), `"B"`
+  (additional price paid), or `NULL` for both. See
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 - refresh:
 
@@ -61,12 +69,12 @@ try({
 })
 #> ℹ Loading pp-2025.csv from cache.
 #>     month      n median_price mean_price total_value
-#> 1 2025-01  69584       285000   408264.0 28408645318
-#> 2 2025-02  78107       285000   394811.2 30837521196
-#> 3 2025-03 145343       315000   397849.6 57824660036
-#> 4 2025-04  44769       245000   373167.7 16706343776
-#> 5 2025-05  66352       265000   371901.6 24676415280
-#> 6 2025-06  79352       280000   393043.2 31188761911
+#> 1 2025-01  57483       299950   377396.6 21693889214
+#> 2 2025-02  65606       300000   368903.7 24202297535
+#> 3 2025-03 123861       326000   387690.5 48019735882
+#> 4 2025-04  34052       252000   337649.4 11497638519
+#> 5 2025-05  53938       275000   352551.6 19015930724
+#> 6 2025-06  64529       290000   362070.9 23364075063
 options(op)
 # }
 ```
