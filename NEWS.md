@@ -8,6 +8,14 @@
   funding programme. The funding stream identifies homes funded by the
   Social and Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
 
+* `ukh_affordable_programme()` reads MHCLG Live Table 1012: starts and
+  completions funded by Homes England and the GLA, by tenure, for the
+  Social and Affordable Homes Programme 2026-36 (including bridge
+  funding), the Affordable Homes Programme 2021-26, or all programmes
+  since 2009-10. Yearly or half-yearly, plus the quarterly management
+  information published between releases (`period = "quarter"`). Needs
+  the readODS package.
+
 * `ukh_social_sales()` reads the MHCLG social housing sales and
   demolitions open data from 1980-81: Right to Buy and other sales to
   sitting tenants, other sales, fully staircased shared ownership sales

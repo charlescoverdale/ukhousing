@@ -255,6 +255,177 @@ ukh_social_net <- function(area = NULL, from = NULL, to = NULL,
   out
 }
 
+#' Affordable homes funded by Homes England and the GLA, by programme
+#'
+#' Starts and completions of affordable homes funded by Homes England and
+#' the Greater London Authority, England, by tenure, from MHCLG Live Table
+#' 1012. Separates the Social and Affordable Homes Programme 2026-36
+#' (including its bridge funding) and the Affordable Homes Programme
+#' 2021-26 from all programmes together. Table 1012 is published twice a
+#' year with half-year figures; MHCLG also publishes the April to June and
+#' October to December quarters in between, as management information.
+#'
+#' Table 1012 is England-wide and comes out sooner than the local authority
+#' figures in [ukh_affordable_supply()], which count all affordable homes,
+#' including those built without grant through planning obligations.
+#'
+#' @param programme `"sahp"` (default, the Social and Affordable Homes
+#'   Programme 2026-36, including bridge funding), `"ahp"` (Affordable
+#'   Homes Programme 2021-26) or `"all"` (every Homes England and GLA
+#'   programme, from 2009-10).
+#' @param period `"year"` (default, financial-year totals; the current
+#'   year appears once it is complete), `"half"` (April to September and
+#'   October to March; for all programmes from 2022-23) or `"quarter"`
+#'   (April to June and October to December, from the management
+#'   information, from 2025-26).
+#' @param refresh Logical. Look for a new release even if the cached copy
+#'   is recent? Default `FALSE`.
+#'
+#' @return A data frame with columns `programme`, `year` (financial year,
+#'   `"2025-26"`), `period` (`"year"`, `"Apr-Sep"`, `"Oct-Mar"`,
+#'   `"Apr-Jun"` or `"Oct-Dec"`), `stage` (`"start"` or `"completion"`),
+#'   `tenure`, `units` and `status` (`"official statistics"` or
+#'   `"management information"`). Starts whose tenure Strategic Partners
+#'   have not yet confirmed are counted as `"Unknown"`. Requires the
+#'   \pkg{readODS} package.
+#'
+#' @source Ministry of Housing, Communities and Local Government, Live
+#'   Table 1012 and the accompanying management information, from Homes
+#'   England and the Greater London Authority.
+#'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply}
+#'
+#' @family social housing
+#' @export
+#' @examples
+#' \donttest{
+#' op <- options(ukhousing.cache_dir = tempdir())
+#' try({
+#'   # Social and Affordable Homes Programme starts, by half year
+#'   sahp <- ukh_affordable_programme(period = "half")
+#'   sahp[sahp$stage == "start", ]
+#'
+#'   # Social Rent starts across all programmes since 2009-10
+#'   all <- ukh_affordable_programme("all")
+#'   all[all$stage == "start" & all$tenure == "Social Rent", ]
+#' })
+#' options(op)
+#' }
+ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
+                                     period = c("year", "half", "quarter"),
+                                     refresh = FALSE) {
+  programme <- match.arg(programme)
+  period <- match.arg(period)
+  if (!requireNamespace("readODS", quietly = TRUE)) {
+    cli_abort("The {.pkg readODS} package is required to read MHCLG's Table 1012.", call = NULL)
+  }
+  d <- if (period == "quarter") {
+    .govuk_cached("social_programme_mi", .ahs_page, .t1012_mi_title,
+                  .t1012_tidy, refresh = refresh, ext = ".ods")
+  } else {
+    .govuk_cached("social_programme", .ahs_page, .t1012_title,
+                  .t1012_tidy, refresh = refresh, ext = ".ods")
+  }
+  d <- d[d$programme == .t1012_programmes[[programme]], , drop = FALSE]
+  keep <- switch(period,
+    year = d$period == "year",
+    half = d$period %in% c("Apr-Sep", "Oct-Mar"),
+    quarter = d$period %in% c("Apr-Jun", "Oct-Dec")
+  )
+  d <- d[keep, , drop = FALSE]
+  rownames(d) <- NULL
+  d
+}
+
+.t1012_title <- "^Table 1012:"
+.t1012_mi_title <- "^Affordable housing starts and completions delivered by Homes England and the GLA management information"
+.t1012_programmes <- c(
+  sahp = "SAHP 26-36",
+  ahp = "AHP 21-26",
+  all = "All programmes"
+)
+
+# Read every data sheet of Table 1012 or its management information. Each
+# sheet has a title in row 1 naming the programme, a header row starting
+# "Type", then one row per stage and tenure with a column per period.
+.t1012_tidy <- function(path) {
+  sheets <- readODS::list_ods_sheets(path)
+  out <- list()
+  for (sh in sheets) {
+    x <- suppressMessages(readODS::read_ods(
+      path, sheet = sh, col_names = FALSE, col_types = NA, as_tibble = FALSE
+    ))
+    x[] <- lapply(x, as.character)
+    head_row <- which(trimws(x[[1]]) == "Type")
+    if (length(head_row) != 1L) next
+    title <- x[[1]][1]
+    programme <- if (grepl("Social and Affordable Homes Programme|SAHP", title)) {
+      "SAHP 26-36"
+    } else if (grepl("Affordable Homes Programme", title)) {
+      "AHP 21-26"
+    } else {
+      "All programmes"
+    }
+    hdr <- trimws(gsub("\\[note [0-9]+\\]", "", unname(unlist(x[head_row, ]))))
+    cols <- which(grepl("^[0-9]{4}-[0-9]{2}", hdr))
+    body <- x[seq.int(head_row + 1L, nrow(x)), , drop = FALSE]
+    body <- body[!is.na(body[[1]]) & body[[1]] %in% c("Starts", "Completions"), , drop = FALSE]
+    if (!nrow(body) || !length(cols)) next
+    .t1012_check_totals(body, cols, sh)
+    body <- body[!grepl("^All ", body[[2]]), , drop = FALSE]
+    inside <- sub("^[^(]*\\(?([^)]*)\\)?.*$", "\\1", hdr[cols])
+    per <- ifelse(grepl("\\(", hdr[cols]) & inside != "year total", inside, "year")
+    for (j in seq_along(cols)) {
+      out[[length(out) + 1L]] <- data.frame(
+        programme = programme,
+        year = substr(hdr[cols[j]], 1L, 7L),
+        period = per[j],
+        stage = ifelse(body[[1]] == "Starts", "start", "completion"),
+        tenure = trimws(body[[2]]),
+        units = suppressWarnings(as.numeric(body[[cols[j]]])),
+        status = if (grepl("^MI", sh) || grepl("^Management Information", title)) {
+          "management information"
+        } else {
+          "official statistics"
+        },
+        stringsAsFactors = FALSE
+      )
+    }
+  }
+  if (!length(out)) {
+    cli_abort(c(
+      "Found no data sheets in MHCLG's Table 1012 file.",
+      "i" = "Its layout may have changed. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
+    ), call = NULL)
+  }
+  d <- do.call(rbind, out)
+  d <- d[!is.na(d$units), , drop = FALSE]
+  d <- d[order(d$programme, d$year, d$period, d$stage), , drop = FALSE]
+  rownames(d) <- NULL
+  d
+}
+
+# The "All Starts" and "All Completions" rows are dropped so that tenures
+# can be summed; warn if they no longer equal the sum of the tenure rows,
+# which would mean a tenure row the parser does not see.
+.t1012_check_totals <- function(body, cols, sheet) {
+  num <- function(v) suppressWarnings(as.numeric(v))
+  for (stage in c("Starts", "Completions")) {
+    rows <- body[body[[1]] == stage, , drop = FALSE]
+    total <- rows[grepl("^All ", rows[[2]]), , drop = FALSE]
+    parts <- rows[!grepl("^All ", rows[[2]]), , drop = FALSE]
+    if (nrow(total) != 1L) next
+    for (j in cols) {
+      t <- num(total[[j]])
+      if (is.na(t)) next
+      if (abs(sum(num(parts[[j]]), na.rm = TRUE) - t) > 0.5) {
+        cli_warn("In MHCLG's Table 1012 ({sheet}), {tolower(stage)} by tenure do not add up to the total; the layout may have changed.")
+        return(invisible(FALSE))
+      }
+    }
+  }
+  invisible(TRUE)
+}
+
 # --- tidying --------------------------------------------------------------
 
 # Columns whose names carry a boundary vintage (LAD25CD, RGN24NM, ...).

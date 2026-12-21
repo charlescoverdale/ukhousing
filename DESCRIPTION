@@ -28,6 +28,7 @@ Imports:
     tools,
     utils
 Suggests:
+    readODS,
     readxl,
     sf,
     testthat (>= 3.0.0),

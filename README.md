@@ -42,7 +42,7 @@ devtools::install_github("charlescoverdale/ukhousing")
 | [HM Land Registry](https://landregistry.data.gov.uk/) | UK HPI (405 areas) + Price Paid Data (28M+ transactions since 1995) |
 | [planning.data.gov.uk](https://www.planning.data.gov.uk/) | 200+ datasets: brownfield land, local plans, listed buildings, conservation areas, article 4 directions, flood risk zones (England) |
 | [ONS](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics) | Price Index of Private Rents and average rents (UK, countries, regions and about 350 local authorities, from January 2015) |
-| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92) and social housing sales and demolitions (from 1980-81), by local authority (England) |
+| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92) and social housing sales and demolitions (from 1980-81), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England) |
 
 All sources are free and need no registration. A SPARQL escape hatch (`ukh_sparql()`) is provided for queries the dedicated helpers don't cover.
 
@@ -133,7 +133,9 @@ New affordable homes by tenure and funding programme, Right to Buy and other sal
 sr <- ukh_affordable_supply(from = "2015-16", tenure = "Social Rent")
 aggregate(units ~ year, sr, sum)
 
-# Starts funded by the Social and Affordable Homes Programme 2026-36
+# Social and Affordable Homes Programme 2026-36: starts and completions
+# by tenure, half-yearly (Live Table 1012), or by local authority
+sahp <- ukh_affordable_programme(period = "half")
 starts <- ukh_affordable_supply(stage = "starts", from = "2025-26")
 starts[grepl("SAHP", starts$funding_stream), ]
 
@@ -186,6 +188,7 @@ Local authorities are on current boundaries: homes reported by districts since a
 | Function | Description |
 |---|---|
 | `ukh_affordable_supply()` | Affordable housing completions and starts by local authority, tenure, provider and funding programme |
+| `ukh_affordable_programme()` | Homes England and GLA starts and completions by programme (SAHP 2026-36, AHP 2021-26, all) and tenure, yearly, half-yearly or quarterly (Live Table 1012) |
 | `ukh_social_sales()` | Right to Buy and other sales, and demolitions, of council and housing association homes |
 | `ukh_social_net()` | Net change in the social rented stock by local authority, region or England |
 

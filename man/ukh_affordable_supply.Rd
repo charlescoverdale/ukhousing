@@ -81,6 +81,7 @@ options(op)
 \code{\link[=ukh_social_net]{ukh_social_net()}} for the net change.
 
 Other social housing:
+\code{\link[=ukh_affordable_programme]{ukh_affordable_programme()}},
 \code{\link[=ukh_social_net]{ukh_social_net()}},
 \code{\link[=ukh_social_sales]{ukh_social_sales()}}
 }

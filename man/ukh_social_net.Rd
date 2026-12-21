@@ -72,6 +72,7 @@ options(op)
 }
 \seealso{
 Other social housing:
+\code{\link[=ukh_affordable_programme]{ukh_affordable_programme()}},
 \code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}},
 \code{\link[=ukh_social_sales]{ukh_social_sales()}}
 }

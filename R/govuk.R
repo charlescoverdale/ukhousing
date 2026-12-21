@@ -34,13 +34,13 @@
   attachments[[hit]]$url
 }
 
-# Fetch a GOV.UK open-data CSV, tidy it with `tidy` and cache the result as
-# .rds. Once the cache is older than ukhousing.cache_max_age, look the
+# Fetch a GOV.UK attachment, tidy it with `tidy` (which gets the downloaded
+# file's path) and cache the result as .rds. Once the cache is older than ukhousing.cache_max_age, look the
 # attachment up again: when its URL is unchanged the cache is still current
 # and only its timestamp is renewed, so an annual release is downloaded
 # once a year rather than once a week. When GOV.UK cannot be reached, an
 # existing cache is used with a warning.
-.govuk_cached <- function(key, path, pattern, tidy, refresh = FALSE) {
+.govuk_cached <- function(key, path, pattern, tidy, refresh = FALSE, ext = ".csv") {
   rds <- file.path(ukh_cache_dir(), paste0(key, ".rds"))
   have <- file.exists(rds)
   if (have && !ukh_cache_stale(rds, refresh)) {
@@ -68,10 +68,10 @@
   }
 
   cli_inform(c("i" = "Downloading {.file {basename(url)}} from GOV.UK..."))
-  csv <- tempfile(pattern = paste0(key, "_"), tmpdir = ukh_cache_dir(), fileext = ".csv")
-  on.exit(unlink(csv), add = TRUE)
-  ukh_download(url, csv)
-  out <- tidy(csv)
+  file <- tempfile(pattern = paste0(key, "_"), tmpdir = ukh_cache_dir(), fileext = ext)
+  on.exit(unlink(file), add = TRUE)
+  ukh_download(url, file)
+  out <- tidy(file)
   attr(out, "source_url") <- url
   saveRDS(out, rds)
   out

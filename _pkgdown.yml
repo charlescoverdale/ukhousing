@@ -33,9 +33,10 @@ reference:
       - ukh_pipr
 
   - title: "Social and affordable housing"
-    desc: "MHCLG affordable supply, sales and demolitions (England)"
+    desc: "MHCLG affordable supply, programme delivery, sales and demolitions (England)"
     contents:
       - ukh_affordable_supply
+      - ukh_affordable_programme
       - ukh_social_sales
       - ukh_social_net
 

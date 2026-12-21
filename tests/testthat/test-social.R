@@ -173,3 +173,138 @@ test_that("ukh_affordable_supply and ukh_social_net work live", {
   expect_true(all(eng$additions > 0))
   expect_equal(eng$net, eng$additions - eng$sales_to_tenants - eng$other_sales - eng$demolitions)
 })
+
+# --- Table 1012 --------------------------------------------------------------
+
+# Write sheets in Table 1012's layout: title, two text rows, a header row
+# starting "Type", then one row per stage and tenure.
+t1012_sheet <- function(title, periods, starts, completions) {
+  tenures <- c("Social Rent", "Affordable Rent", "Unknown")
+  num <- function(v) suppressWarnings(as.numeric(v))
+  total <- function(m) apply(m, 2, function(v) {
+    if (all(is.na(num(v)))) "[z]" else as.character(sum(num(v), na.rm = TRUE))
+  })
+  rows <- rbind(
+    cbind("Starts", tenures, "", starts),
+    cbind("Starts", "All Starts", "[note 9]", t(total(starts))),
+    cbind("Completions", tenures, "", completions),
+    cbind("Completions", "All Completions", "", t(total(completions)))
+  )
+  top <- matrix("", nrow = 4, ncol = ncol(rows))
+  top[1, 1] <- title
+  top[2, 1] <- "This worksheet contains one table."
+  top[3, 1] <- "This table contains notes."
+  top[4, ] <- c("Type", "Tenure", "Notes", periods)
+  as.data.frame(rbind(top, rows), stringsAsFactors = FALSE)
+}
+
+t1012_file <- function(dir, mi = FALSE) {
+  path <- file.path(dir, if (mi) "mi.ods" else "t1012.ods")
+  m <- function(...) matrix(as.character(c(...)), nrow = 3, byrow = TRUE)
+  if (!mi) {
+    all <- t1012_sheet(
+      "Table 1012: Affordable Housing Starts and Completions funded by Homes England and the Greater London Authority",
+      c("2009-10", "2025-26 (Apr-Sep)", "2025-26 (Oct-Mar)", "2025-26 (year total)", "2026-27 (Apr-Sep)", "2026-27 (year total)"),
+      m(100, 10, 20, 30, 40, "[z]", "[z]", 5, 5, 10, 6, "[z]", 0, 1, 2, 3, 4, "[z]"),
+      m(90, 8, 12, 20, 9, "[z]", "[z]", 1, 1, 2, 2, "[z]", 0, 0, 0, 0, 0, "[z]")
+    )
+    sahp <- t1012_sheet(
+      "Table 1012: ... (2026-36 Social and Affordable Homes Programme only, including Bridge Funding)",
+      c("2025-26 (Apr-Sep)", "2025-26 (Oct-Mar)", "2025-26 (year total)", "2026-27 (Apr-Sep) [note 15]", "2026-27 (year total)"),
+      m(0, 7, 7, 11, "[z]", 0, 1, 1, 2, "[z]", 3, 4, 7, 5, "[z]"),
+      m(0, 0, 0, 1, "[z]", 0, 0, 0, 0, "[z]", 0, 0, 0, 0, "[z]")
+    )
+    readODS::write_ods(data.frame(x = "Cover"), path, sheet = "Cover", col_names = FALSE)
+    readODS::write_ods(all, path, sheet = "Live_Table_1012", col_names = FALSE, append = TRUE)
+    readODS::write_ods(sahp, path, sheet = "Live_Table_1012_SAHP_only", col_names = FALSE, append = TRUE)
+  } else {
+    q <- t1012_sheet(
+      "Management Information: ... (SAHP Inc Bridge Funding) [note 15]",
+      "2026-27 (Apr-Jun) [note 15]",
+      m(6, 1, 2), m(1, 0, 0)
+    )
+    readODS::write_ods(q, path, sheet = "MI_1012_(SAHP_inc_Bridge)_Q1", col_names = FALSE)
+  }
+  path
+}
+
+test_that(".t1012_tidy reads programmes, periods and tenures", {
+  skip_if_not_installed("readODS")
+  d <- .t1012_tidy(t1012_file(withr::local_tempdir()))
+  expect_setequal(unique(d$programme), c("All programmes", "SAHP 26-36"))
+  expect_false(any(grepl("^All ", d$tenure)))
+  expect_false(anyNA(d$units))
+  expect_equal(unique(d$status), "official statistics")
+
+  a <- d[d$programme == "All programmes", ]
+  expect_setequal(unique(a$year), c("2009-10", "2025-26", "2026-27"))
+  expect_equal(a$period[a$year == "2009-10"][1], "year")
+  expect_setequal(unique(a$period[a$year == "2025-26"]), c("Apr-Sep", "Oct-Mar", "year"))
+  expect_false("year" %in% a$period[a$year == "2026-27"])
+  expect_equal(sum(a$units[a$year == "2025-26" & a$period == "year" & a$stage == "start"]), 30 + 10 + 3)
+
+  s <- d[d$programme == "SAHP 26-36", ]
+  expect_equal(sum(s$units[s$year == "2026-27" & s$stage == "start"]), 11 + 2 + 5)
+})
+
+test_that(".t1012_tidy marks management information", {
+  skip_if_not_installed("readODS")
+  d <- .t1012_tidy(t1012_file(withr::local_tempdir(), mi = TRUE))
+  expect_equal(unique(d$status), "management information")
+  expect_equal(unique(d$period), "Apr-Jun")
+  expect_equal(unique(d$programme), "SAHP 26-36")
+})
+
+test_that(".t1012_check_totals warns when tenures stop adding up", {
+  body <- data.frame(
+    a = c("Starts", "Starts", "Starts"),
+    b = c("Social Rent", "Affordable Rent", "All Starts"),
+    c = "",
+    d = c("1", "2", "4"),
+    stringsAsFactors = FALSE
+  )
+  expect_warning(.t1012_check_totals(body, 4L, "x"), "do not add up")
+  body$d[3] <- "3"
+  expect_silent(.t1012_check_totals(body, 4L, "x"))
+})
+
+test_that("ukh_affordable_programme filters by programme and period", {
+  skip_if_not_installed("readODS")
+  dir <- withr::local_tempdir()
+  withr::local_options(ukhousing.cache_dir = dir)
+  official <- .t1012_tidy(t1012_file(dir))
+  mi <- .t1012_tidy(t1012_file(dir, mi = TRUE))
+  local_mocked_bindings(
+    .govuk_cached = function(key, ...) if (key == "social_programme_mi") mi else official
+  )
+  y <- ukh_affordable_programme()
+  expect_equal(unique(y$programme), "SAHP 26-36")
+  expect_equal(unique(y$period), "year")
+  expect_equal(unique(y$year), "2025-26")
+  h <- ukh_affordable_programme("all", "half")
+  expect_setequal(unique(h$period), c("Apr-Sep", "Oct-Mar"))
+  q <- ukh_affordable_programme(period = "quarter")
+  expect_equal(unique(q$status), "management information")
+  expect_equal(nrow(ukh_affordable_programme("ahp")), 0L)
+  expect_error(ukh_affordable_programme("council"))
+})
+
+test_that("ukh_affordable_programme works live", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("readODS")
+  s <- expect_silent(suppressMessages(ukh_affordable_programme(period = "half")))
+  expect_gt(sum(s$units[s$stage == "start"]), 4000)
+  a <- suppressMessages(ukh_affordable_programme("all"))
+  expect_true("2009-10" %in% a$year)
+  expect_true(all(c("Social Rent", "Affordable Rent") %in% a$tenure))
+  # The SAHP year total matches the affordable housing supply open data.
+  ahs <- suppressMessages(ukh_affordable_supply(stage = "starts", from = "2025-26", to = "2025-26"))
+  sahp_year <- suppressMessages(ukh_affordable_programme())
+  expect_equal(
+    sum(sahp_year$units[sahp_year$year == "2025-26" & sahp_year$stage == "start"]),
+    sum(ahs$units[grepl("SAHP", ahs$funding_stream)])
+  )
+  q <- suppressMessages(ukh_affordable_programme("all", "quarter"))
+  expect_gt(nrow(q), 0L)
+})
