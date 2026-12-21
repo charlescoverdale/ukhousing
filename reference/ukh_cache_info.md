@@ -30,21 +30,23 @@ try({
   ukh_cache_info()
 })
 #> $dir
-#> [1] "/tmp/RtmpzRrwTT"
+#> [1] "/tmp/RtmpE03GSF"
 #> 
 #> $n_files
-#> [1] 2
+#> [1] 4
 #> 
 #> $size_bytes
-#> [1] 8192
+#> [1] 529565
 #> 
 #> $size_human
-#> [1] "8.0 KB"
+#> [1] "517.2 KB"
 #> 
 #> $files
 #>                                     name size_bytes            modified
-#> 1 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-20 19:16:57
-#> 2                                downlit       4096 2026-12-20 19:16:59
+#> 1           social_affordable_supply.rds     518819 2026-12-21 18:20:54
+#> 2 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-21 18:20:49
+#> 3                                downlit       4096 2026-12-21 18:20:51
+#> 4                   social_programme.rds       2554 2026-12-21 18:20:52
 #> 
 options(op)
 # }

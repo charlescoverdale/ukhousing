@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access UK Housing Data from Land Registry, Planning, and ONS">
-<meta name="description" content="Fetch UK housing data from official sources. Access the UK House Price Index and Price Paid Data from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, brownfield land, local plan, conservation area and other planning data from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, and the Price Index of Private Rents from the Office for National Statistics. The House Price Index covers 405 UK areas, from countries to local authorities, from 1995 to the present. Functions accept flexible filters (postcode, local authority, property type, date range) and return tidy data frames. Downloaded data is cached locally for subsequent calls.">
-<meta property="og:description" content="Fetch UK housing data from official sources. Access the UK House Price Index and Price Paid Data from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, brownfield land, local plan, conservation area and other planning data from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, and the Price Index of Private Rents from the Office for National Statistics. The House Price Index covers 405 UK areas, from countries to local authorities, from 1995 to the present. Functions accept flexible filters (postcode, local authority, property type, date range) and return tidy data frames. Downloaded data is cached locally for subsequent calls.">
+<meta name="description" content="Fetch UK housing data from official sources. Access the UK House Price Index and Price Paid Data from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, brownfield land, local plan, conservation area and other planning data from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics, and affordable housing supply, social housing sales and demolitions, Right to Buy replacements, dwelling stock by tenure, housing waiting lists and statutory homelessness for England from the Ministry of Housing, Communities and Local Government. The House Price Index covers 405 UK areas, from countries to local authorities, from 1995 to the present. Functions accept flexible filters (postcode, local authority, property type, date range) and return tidy data frames. Downloaded data is cached locally for subsequent calls.">
+<meta property="og:description" content="Fetch UK housing data from official sources. Access the UK House Price Index and Price Paid Data from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, brownfield land, local plan, conservation area and other planning data from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics, and affordable housing supply, social housing sales and demolitions, Right to Buy replacements, dwelling stock by tenure, housing waiting lists and statutory homelessness for England from the Ministry of Housing, Communities and Local Government. The House Price Index covers 405 UK areas, from countries to local authorities, from 1995 to the present. Functions accept flexible filters (postcode, local authority, property type, date range) and return tidy data frames. Downloaded data is cached locally for subsequent calls.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,6 +109,10 @@
 <td><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" class="external-link">ONS</a></td>
 <td>Price Index of Private Rents and average rents (UK, countries, regions and about 350 local authorities, from January 2015)</td>
 </tr>
+<tr>
+<td><a href="https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply" class="external-link">MHCLG</a></td>
+<td>Affordable housing supply (from 1991-92), social housing sales and demolitions (from 1980-81) and Right to Buy sales and replacements (from 2012-13), dwelling stock by tenure (from 2010), housing waiting lists (from 1987) and statutory homelessness (quarterly from 2019; temporary accommodation in England from 1998), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England)</td>
+</tr>
 </tbody>
 </table>
 <p>All sources are free and need no registration. A SPARQL escape hatch (<code><a href="reference/ukh_sparql.html">ukh_sparql()</a></code>) is provided for queries the dedicated helpers don’t cover.</p>
@@ -182,6 +186,61 @@
 <span></span>
 <span><span class="co"># Brownfield register sites in Manchester, as an sf object</span></span>
 <span><span class="va">bf</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_planning.html">ukh_planning</a></span><span class="op">(</span><span class="st">"brownfield-land"</span>, la <span class="op">=</span> <span class="st">"Manchester"</span>, format <span class="op">=</span> <span class="st">"sf"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="social-and-affordable-housing">Social and affordable housing<a class="anchor" aria-label="anchor" href="#social-and-affordable-housing"></a>
+</h2>
+<p>New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, the net change in the social rented stock, the homes funded from Right to Buy receipts, the dwelling stock by tenure, the households on waiting lists, and statutory homelessness, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Social Rent completions in England, by year</span></span>
+<span><span class="va">sr</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_affordable_supply.html">ukh_affordable_supply</a></span><span class="op">(</span>from <span class="op">=</span> <span class="st">"2015-16"</span>, tenure <span class="op">=</span> <span class="st">"Social Rent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">units</span> <span class="op">~</span> <span class="va">year</span>, <span class="va">sr</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Social and Affordable Homes Programme 2026-36: starts and completions</span></span>
+<span><span class="co"># by tenure, half-yearly (Live Table 1012), or by local authority</span></span>
+<span><span class="va">sahp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_affordable_programme.html">ukh_affordable_programme</a></span><span class="op">(</span>period <span class="op">=</span> <span class="st">"half"</span><span class="op">)</span></span>
+<span><span class="va">starts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_affordable_supply.html">ukh_affordable_supply</a></span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"starts"</span>, from <span class="op">=</span> <span class="st">"2025-26"</span><span class="op">)</span></span>
+<span><span class="va">starts</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"SAHP"</span>, <span class="va">starts</span><span class="op">$</span><span class="va">funding_stream</span><span class="op">)</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="co"># Council homes sold under Right to Buy in Manchester</span></span>
+<span><span class="va">rtb</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_social_sales.html">ukh_social_sales</a></span><span class="op">(</span><span class="st">"Manchester"</span>, provider <span class="op">=</span> <span class="st">"LA"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># New low-cost rented homes minus sales and demolitions</span></span>
+<span><span class="fu"><a href="reference/ukh_social_net.html">ukh_social_net</a></span><span class="op">(</span>by <span class="op">=</span> <span class="st">"england"</span>, from <span class="op">=</span> <span class="fl">2015</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       year additions sales_to_tenants other_sales demolitions   net</span></span>
+<span><span class="co">#&gt;    2015-16     23268            17572        4700        6546 -5550</span></span>
+<span><span class="co">#&gt;    ...</span></span>
+<span><span class="co">#&gt;    2024-25     40866            10058        5139        3265 22404</span></span>
+<span></span>
+<span><span class="co"># Right to Buy sales against the replacements funded from their receipts</span></span>
+<span><span class="fu"><a href="reference/ukh_rtb_ratio.html">ukh_rtb_ratio</a></span><span class="op">(</span>by <span class="op">=</span> <span class="st">"england"</span>, from <span class="op">=</span> <span class="fl">2021</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      year eligible_sales replacements completions replacements_per_sale</span></span>
+<span><span class="co">#&gt;   2021-22          10967         5116        3167                 0.47</span></span>
+<span><span class="co">#&gt;   2022-23          11111         3598        3203                 0.32</span></span>
+<span><span class="co">#&gt;   2023-24           7016         3445        2263                 0.49</span></span>
+<span><span class="co">#&gt;   2024-25           7553         3702        2066                 0.49</span></span>
+<span><span class="co">#&gt;   2025-26          14275         3452        2597                 0.24</span></span>
+<span></span>
+<span><span class="co"># Households on waiting lists per 100 social homes, 31 March 2025</span></span>
+<span><span class="va">stock</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_dwelling_stock.html">ukh_dwelling_stock</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">2025</span>, to <span class="op">=</span> <span class="fl">2025</span>,</span>
+<span>                            tenure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Local authority"</span>, <span class="st">"Private registered provider"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">social</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate</a></span><span class="op">(</span><span class="va">dwellings</span> <span class="op">~</span> <span class="va">gss_code</span> <span class="op">+</span> <span class="va">la_name</span>, <span class="va">stock</span>, <span class="va">sum</span><span class="op">)</span></span>
+<span><span class="va">waiting</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_waiting_list.html">ukh_waiting_list</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fl">2025</span>, to <span class="op">=</span> <span class="fl">2025</span><span class="op">)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">social</span>, <span class="va">waiting</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gss_code"</span>, <span class="st">"households"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">households</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">dwellings</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 31.4</span></span>
+<span></span>
+<span><span class="co"># Households in temporary accommodation: England since 1998, and the</span></span>
+<span><span class="co"># latest quarter by council, per 1,000 households</span></span>
+<span><span class="va">eng</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_homelessness.html">ukh_homelessness</a></span><span class="op">(</span>by <span class="op">=</span> <span class="st">"england"</span>, from <span class="op">=</span> <span class="fl">1998</span><span class="op">)</span></span>
+<span><span class="va">la</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_homelessness.html">ukh_homelessness</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">la</span><span class="op">$</span><span class="va">ta_per_1000</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">la</span><span class="op">$</span><span class="va">ta_households</span> <span class="op">/</span> <span class="va">la</span><span class="op">$</span><span class="va">area_households</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">la</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">la</span><span class="op">$</span><span class="va">ta_per_1000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"la_name"</span>, <span class="st">"ta_households"</span>, <span class="st">"ta_per_1000"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      la_name ta_households ta_per_1000</span></span>
+<span><span class="co">#&gt;       Newham          7774        61.5</span></span>
+<span><span class="co">#&gt;  Westminster          5240        50.7</span></span>
+<span><span class="co">#&gt;      Hackney          3645        32.4</span></span></code></pre></div>
+<p>Local authorities are on current boundaries: homes reported by districts since abolished (Carlisle, Mendip, Harrogate) count towards the authority that covers the area now.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -277,6 +336,58 @@
 </table>
 </div>
 <div class="section level3">
+<h3 id="mhclg-england">MHCLG (England)<a class="anchor" aria-label="anchor" href="#mhclg-england"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/ukh_affordable_supply.html">ukh_affordable_supply()</a></code></td>
+<td>Affordable housing completions and starts by local authority, tenure, provider and funding programme</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_affordable_programme.html">ukh_affordable_programme()</a></code></td>
+<td>Homes England and GLA starts and completions by programme (SAHP 2026-36, AHP 2021-26, all) and tenure, yearly, half-yearly or quarterly (Live Table 1012)</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_social_sales.html">ukh_social_sales()</a></code></td>
+<td>Right to Buy and other sales, and demolitions, of council and housing association homes</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_social_net.html">ukh_social_net()</a></code></td>
+<td>Net change in the social rented stock by local authority, region or England</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_rtb_replacements.html">ukh_rtb_replacements()</a></code></td>
+<td>Homes started, bought and completed with Right to Buy receipts, by local authority and provider</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_rtb_ratio.html">ukh_rtb_ratio()</a></code></td>
+<td>Right to Buy sales against replacements, by local authority, region or England</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_dwelling_stock.html">ukh_dwelling_stock()</a></code></td>
+<td>Dwellings by tenure (council, housing association, other public, private) on 31 March, by local authority (Live Table 100)</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_waiting_list.html">ukh_waiting_list()</a></code></td>
+<td>Households on council housing registers on 31 March, by local authority, from 1987 (Live Table 600)</td>
+</tr>
+<tr>
+<td><code><a href="reference/ukh_homelessness.html">ukh_homelessness()</a></code></td>
+<td>Homelessness assessments and households in temporary accommodation, quarterly, by local authority, region or England (H-CLIC)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
 <h3 id="advanced">Advanced<a class="anchor" aria-label="anchor" href="#advanced"></a>
 </h3>
 <table class="table">
@@ -322,7 +433,7 @@
 <div class="section level2">
 <h2 id="caching">Caching<a class="anchor" aria-label="anchor" href="#caching"></a>
 </h2>
-<p>Downloads are cached to <code>tools::R_user_dir("ukhousing", "cache")</code> by default. Subsequent calls are instant. The monthly series (<code><a href="reference/ukh_hpi.html">ukh_hpi()</a></code>, <code><a href="reference/ukh_transactions.html">ukh_transactions()</a></code>, <code><a href="reference/ukh_pipr.html">ukh_pipr()</a></code>) are fetched again once the cached copy is more than 7 days old, so new monthly releases come through; change this with <code>options(ukhousing.cache_max_age = &lt;days&gt;)</code>. Price Paid files are checked against Land Registry once the cached copy is more than 7 days old and re-downloaded if Land Registry’s copy has changed (it republishes every yearly file monthly as late registrations arrive); the complete 5.5 GB file is only re-fetched with <code>refresh = TRUE</code>. Override the location with <code>options(ukhousing.cache_dir = "/path/to/dir")</code>. Use <code><a href="reference/ukh_clear_cache.html">ukh_clear_cache()</a></code> to remove all cached files.</p>
+<p>Downloads are cached to <code>tools::R_user_dir("ukhousing", "cache")</code> by default. Subsequent calls are instant. The monthly series (<code><a href="reference/ukh_hpi.html">ukh_hpi()</a></code>, <code><a href="reference/ukh_transactions.html">ukh_transactions()</a></code>, <code><a href="reference/ukh_pipr.html">ukh_pipr()</a></code>) are fetched again once the cached copy is more than 7 days old, so new monthly releases come through; change this with <code>options(ukhousing.cache_max_age = &lt;days&gt;)</code>. The MHCLG files are checked on the same schedule and downloaded again only when GOV.UK lists a new release. Price Paid files are checked against Land Registry once the cached copy is more than 7 days old and re-downloaded if Land Registry’s copy has changed (it republishes every yearly file monthly as late registrations arrive); the complete 5.5 GB file is only re-fetched with <code>refresh = TRUE</code>. Override the location with <code>options(ukhousing.cache_dir = "/path/to/dir")</code>. Use <code><a href="reference/ukh_clear_cache.html">ukh_clear_cache()</a></code> to remove all cached files.</p>
 </div>
 <div class="section level2">
 <h2 id="data-coverage">Data coverage<a class="anchor" aria-label="anchor" href="#data-coverage"></a>

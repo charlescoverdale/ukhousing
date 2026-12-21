@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ukhousing</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,22 @@
       <small>Source: <a href="https://github.com/charlescoverdale/ukhousing/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ukhousing-development-version">ukhousing (development version)<a class="anchor" aria-label="anchor" href="#ukhousing-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-social-and-affordable-housing-england-development-version">New: social and affordable housing (England)<a class="anchor" aria-label="anchor" href="#new-social-and-affordable-housing-england-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/ukh_affordable_supply.html">ukh_affordable_supply()</a></code> reads the MHCLG affordable housing supply open data: completions from 1991-92 and starts from 2015-16, by local authority, tenure, provider, new build or acquisition, section 106 and funding programme. The funding stream identifies homes funded by the Social and Affordable Homes Programme 2026-36 (<code>"SAHP 26-36"</code>).</p></li>
+<li><p><code><a href="../reference/ukh_affordable_programme.html">ukh_affordable_programme()</a></code> reads MHCLG Live Table 1012: starts and completions funded by Homes England and the GLA, by tenure, for the Social and Affordable Homes Programme 2026-36 (including bridge funding), the Affordable Homes Programme 2021-26, or all programmes since 2009-10. Yearly or half-yearly, plus the quarterly management information published between releases (<code>period = "quarter"</code>). Needs the readODS package.</p></li>
+<li><p><code><a href="../reference/ukh_social_sales.html">ukh_social_sales()</a></code> reads the MHCLG social housing sales and demolitions open data from 1980-81: Right to Buy and other sales to sitting tenants, other sales, fully staircased shared ownership sales and demolitions, for council and housing association homes.</p></li>
+<li><p><code><a href="../reference/ukh_social_net.html">ukh_social_net()</a></code> combines the two into the net change in the social rented stock (new low-cost rented homes minus sales to tenants, other sales and demolitions) by local authority, region or England.</p></li>
+<li><p><code><a href="../reference/ukh_rtb_replacements.html">ukh_rtb_replacements()</a></code> reads the MHCLG Right to Buy replacements open data from 2012-13: homes started, acquired and completed with Right to Buy receipts, by local authority and provider (councils, or Homes England and the GLA).</p></li>
+<li><p><code><a href="../reference/ukh_rtb_ratio.html">ukh_rtb_ratio()</a></code> sets eligible Right to Buy sales against those replacements by local authority, region or England. Eligible sales come out about six months before the full Right to Buy count in <code><a href="../reference/ukh_social_sales.html">ukh_social_sales()</a></code>, so 2025-26 is already there.</p></li>
+<li><p><code><a href="../reference/ukh_dwelling_stock.html">ukh_dwelling_stock()</a></code> reads MHCLG Live Table 100: dwellings on 31 March by tenure (council, housing association, other public sector, private) for every local authority, from 2010.</p></li>
+<li><p><code><a href="../reference/ukh_waiting_list.html">ukh_waiting_list()</a></code> reads MHCLG Live Table 600: households on each council’s housing register on 31 March, from 1987.</p></li>
+<li><p><code><a href="../reference/ukh_homelessness.html">ukh_homelessness()</a></code> reads MHCLG’s statutory homelessness statistics (H-CLIC): households assessed, owed a prevention or relief duty, and in temporary accommodation (with children, children, bed and breakfast), quarterly by local authority or region from April to June 2019, and for England from the England time series (temporary accommodation from 1998). Each quarter is a separate MHCLG file in one of several layouts; columns are found by their headings, and the England row of every quarter is checked against the England series.</p></li>
+<li><p>All of these put local authorities on current boundaries, so districts abolished in 2009, 2019-21 and 2023 count towards their successors. The files are found through the GOV.UK Content API and re-downloaded only when GOV.UK lists a new release.</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="ukhousing-022">ukhousing 0.2.2<a class="anchor" aria-label="anchor" href="#ukhousing-022"></a></h2>
 <div class="section level3">

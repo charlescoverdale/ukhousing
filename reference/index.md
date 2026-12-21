@@ -37,6 +37,31 @@ Planning decisions and private rented sector
 - [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
   : ONS Price Index of Private Rents
 
+## Social and affordable housing
+
+MHCLG affordable supply, programme delivery, sales and demolitions,
+Right to Buy replacements, stock, waiting lists and homelessness
+(England)
+
+- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md)
+  : Affordable housing supply in England
+- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.md)
+  : Affordable homes funded by Homes England and the GLA, by programme
+- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md)
+  : Social housing sales and demolitions in England
+- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.md)
+  : Net change in the social rented stock in England
+- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.md)
+  : Right to Buy replacements in England
+- [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.md)
+  : Right to Buy sales against replacements in England
+- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.md)
+  : Dwelling stock by tenure in England
+- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.md)
+  : Households on housing waiting lists in England
+- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.md)
+  : Statutory homelessness in England
+
 ## Utilities
 
 Regions, SPARQL, and cache

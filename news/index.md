@@ -1,5 +1,71 @@
 # Changelog
 
+## ukhousing (development version)
+
+### New: social and affordable housing (England)
+
+- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md)
+  reads the MHCLG affordable housing supply open data: completions from
+  1991-92 and starts from 2015-16, by local authority, tenure, provider,
+  new build or acquisition, section 106 and funding programme. The
+  funding stream identifies homes funded by the Social and Affordable
+  Homes Programme 2026-36 (`"SAHP 26-36"`).
+
+- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.md)
+  reads MHCLG Live Table 1012: starts and completions funded by Homes
+  England and the GLA, by tenure, for the Social and Affordable Homes
+  Programme 2026-36 (including bridge funding), the Affordable Homes
+  Programme 2021-26, or all programmes since 2009-10. Yearly or
+  half-yearly, plus the quarterly management information published
+  between releases (`period = "quarter"`). Needs the readODS package.
+
+- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md)
+  reads the MHCLG social housing sales and demolitions open data from
+  1980-81: Right to Buy and other sales to sitting tenants, other sales,
+  fully staircased shared ownership sales and demolitions, for council
+  and housing association homes.
+
+- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.md)
+  combines the two into the net change in the social rented stock (new
+  low-cost rented homes minus sales to tenants, other sales and
+  demolitions) by local authority, region or England.
+
+- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.md)
+  reads the MHCLG Right to Buy replacements open data from 2012-13:
+  homes started, acquired and completed with Right to Buy receipts, by
+  local authority and provider (councils, or Homes England and the GLA).
+
+- [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.md)
+  sets eligible Right to Buy sales against those replacements by local
+  authority, region or England. Eligible sales come out about six months
+  before the full Right to Buy count in
+  [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md),
+  so 2025-26 is already there.
+
+- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.md)
+  reads MHCLG Live Table 100: dwellings on 31 March by tenure (council,
+  housing association, other public sector, private) for every local
+  authority, from 2010.
+
+- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.md)
+  reads MHCLG Live Table 600: households on each council’s housing
+  register on 31 March, from 1987.
+
+- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.md)
+  reads MHCLG’s statutory homelessness statistics (H-CLIC): households
+  assessed, owed a prevention or relief duty, and in temporary
+  accommodation (with children, children, bed and breakfast), quarterly
+  by local authority or region from April to June 2019, and for England
+  from the England time series (temporary accommodation from 1998). Each
+  quarter is a separate MHCLG file in one of several layouts; columns
+  are found by their headings, and the England row of every quarter is
+  checked against the England series.
+
+- All of these put local authorities on current boundaries, so districts
+  abolished in 2009, 2019-21 and 2023 count towards their successors.
+  The files are found through the GOV.UK Content API and re-downloaded
+  only when GOV.UK lists a new release.
+
 ## ukhousing 0.2.2
 
 ### Results that change
