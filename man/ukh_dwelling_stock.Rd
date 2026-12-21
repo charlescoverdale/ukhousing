@@ -80,6 +80,7 @@ options(op)
 Other social housing:
 \code{\link[=ukh_affordable_programme]{ukh_affordable_programme()}},
 \code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}},
+\code{\link[=ukh_homelessness]{ukh_homelessness()}},
 \code{\link[=ukh_rtb_ratio]{ukh_rtb_ratio()}},
 \code{\link[=ukh_rtb_replacements]{ukh_rtb_replacements()}},
 \code{\link[=ukh_social_net]{ukh_social_net()}},

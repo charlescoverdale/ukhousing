@@ -42,7 +42,7 @@ devtools::install_github("charlescoverdale/ukhousing")
 | [HM Land Registry](https://landregistry.data.gov.uk/) | UK HPI (405 areas) + Price Paid Data (28M+ transactions since 1995) |
 | [planning.data.gov.uk](https://www.planning.data.gov.uk/) | 200+ datasets: brownfield land, local plans, listed buildings, conservation areas, article 4 directions, flood risk zones (England) |
 | [ONS](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics) | Price Index of Private Rents and average rents (UK, countries, regions and about 350 local authorities, from January 2015) |
-| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92), social housing sales and demolitions (from 1980-81) and Right to Buy sales and replacements (from 2012-13), dwelling stock by tenure (from 2010) and housing waiting lists (from 1987), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England) |
+| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92), social housing sales and demolitions (from 1980-81) and Right to Buy sales and replacements (from 2012-13), dwelling stock by tenure (from 2010), housing waiting lists (from 1987) and statutory homelessness (quarterly from 2019; temporary accommodation in England from 1998), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England) |
 
 All sources are free and need no registration. A SPARQL escape hatch (`ukh_sparql()`) is provided for queries the dedicated helpers don't cover.
 
@@ -126,7 +126,7 @@ bf <- ukh_planning("brownfield-land", la = "Manchester", format = "sf")
 
 ## Social and affordable housing
 
-New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, the net change in the social rented stock, the homes funded from Right to Buy receipts, the dwelling stock by tenure and the households on waiting lists, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.
+New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, the net change in the social rented stock, the homes funded from Right to Buy receipts, the dwelling stock by tenure, the households on waiting lists, and statutory homelessness, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.
 
 ```r
 # Social Rent completions in England, by year
@@ -166,6 +166,17 @@ waiting <- ukh_waiting_list(from = 2025, to = 2025)
 m <- merge(social, waiting[c("gss_code", "households")])
 round(100 * sum(m$households, na.rm = TRUE) / sum(m$dwellings), 1)
 #> [1] 31.4
+
+# Households in temporary accommodation: England since 1998, and the
+# latest quarter by council, per 1,000 households
+eng <- ukh_homelessness(by = "england", from = 1998)
+la <- ukh_homelessness()
+la$ta_per_1000 <- round(1000 * la$ta_households / la$area_households, 1)
+head(la[order(-la$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")], 3)
+#>      la_name ta_households ta_per_1000
+#>       Newham          7774        61.5
+#>  Westminster          5240        50.7
+#>      Hackney          3645        32.4
 ```
 
 Local authorities are on current boundaries: homes reported by districts since abolished (Carlisle, Mendip, Harrogate) count towards the authority that covers the area now.
@@ -213,6 +224,7 @@ Local authorities are on current boundaries: homes reported by districts since a
 | `ukh_rtb_ratio()` | Right to Buy sales against replacements, by local authority, region or England |
 | `ukh_dwelling_stock()` | Dwellings by tenure (council, housing association, other public, private) on 31 March, by local authority (Live Table 100) |
 | `ukh_waiting_list()` | Households on council housing registers on 31 March, by local authority, from 1987 (Live Table 600) |
+| `ukh_homelessness()` | Homelessness assessments and households in temporary accommodation, quarterly, by local authority, region or England (H-CLIC) |
 
 ### Advanced
 

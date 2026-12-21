@@ -8,9 +8,8 @@
 
 .govuk_content_api <- "https://www.gov.uk/api/content"
 
-# Return the URL of the one attachment on a GOV.UK page whose title matches
-# `pattern` (a regular expression, case-insensitive).
-.govuk_attachment_url <- function(path, pattern) {
+# All attachments on a GOV.UK page, as a data frame of `title` and `url`.
+.govuk_attachments <- function(path) {
   url <- paste0(.govuk_content_api, path)
   resp <- tryCatch(
     httr2::req_perform(ukh_request(url)),
@@ -23,15 +22,49 @@
   )
   body <- httr2::resp_body_json(resp, simplifyVector = FALSE)
   attachments <- body$details$attachments %||% list()
-  titles <- vapply(attachments, function(a) a$title %||% "", character(1L))
-  hit <- which(grepl(pattern, titles, ignore.case = TRUE))
+  data.frame(
+    title = vapply(attachments, function(a) a$title %||% "", character(1L)),
+    url = vapply(attachments, function(a) a$url %||% NA_character_, character(1L)),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Return the URL of the one attachment on a GOV.UK page whose title matches
+# `pattern` (a regular expression, case-insensitive).
+.govuk_attachment_url <- function(path, pattern) {
+  att <- .govuk_attachments(path)
+  hit <- which(grepl(pattern, att$title, ignore.case = TRUE))
   if (length(hit) != 1L) {
     cli_abort(c(
       "Expected one attachment matching {.val {pattern}} on {.url {paste0('https://www.gov.uk', path)}}, found {length(hit)}.",
       "i" = "MHCLG may have renamed the file. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
     ), call = NULL)
   }
-  attachments[[hit]]$url
+  att$url[hit]
+}
+
+# The attachment list of a GOV.UK page, cached like the files themselves
+# (for pages with one file per period). When GOV.UK cannot be reached, an
+# existing list is used with a warning.
+.govuk_index <- function(key, path, refresh = FALSE) {
+  rds <- file.path(ukh_cache_dir(), paste0(key, ".rds"))
+  have <- file.exists(rds)
+  if (have && !ukh_cache_stale(rds, refresh)) {
+    return(readRDS(rds))
+  }
+  att <- tryCatch(.govuk_attachments(path), error = function(e) e)
+  if (inherits(att, "error")) {
+    if (have && !refresh) {
+      cli_warn(c(
+        "Could not check GOV.UK for a newer release; using the cached list of files.",
+        "x" = conditionMessage(att)
+      ))
+      return(readRDS(rds))
+    }
+    stop(att)
+  }
+  saveRDS(att, rds)
+  att
 }
 
 # Fetch a GOV.UK attachment, tidy it with `tidy` (which gets the downloaded
@@ -40,14 +73,19 @@
 # and only its timestamp is renewed, so an annual release is downloaded
 # once a year rather than once a week. When GOV.UK cannot be reached, an
 # existing cache is used with a warning.
-.govuk_cached <- function(key, path, pattern, tidy, refresh = FALSE, ext = ".csv") {
+# `url`, when given, is the attachment's URL already looked up (from
+# .govuk_index()); `ext` defaults to the URL's extension.
+.govuk_cached <- function(key, path, pattern, tidy, refresh = FALSE, ext = NULL,
+                          url = NULL) {
   rds <- file.path(ukh_cache_dir(), paste0(key, ".rds"))
   have <- file.exists(rds)
   if (have && !ukh_cache_stale(rds, refresh)) {
     return(readRDS(rds))
   }
 
-  url <- tryCatch(.govuk_attachment_url(path, pattern), error = function(e) e)
+  if (is.null(url)) {
+    url <- tryCatch(.govuk_attachment_url(path, pattern), error = function(e) e)
+  }
   if (inherits(url, "error")) {
     if (have && !refresh) {
       cli_warn(c(
@@ -68,6 +106,7 @@
   }
 
   cli_inform(c("i" = "Downloading {.file {basename(url)}} from GOV.UK..."))
+  if (is.null(ext)) ext <- paste0(".", tools::file_ext(url))
   file <- tempfile(pattern = paste0(key, "_"), tmpdir = ukh_cache_dir(), fileext = ext)
   on.exit(unlink(file), add = TRUE)
   ukh_download(url, file)

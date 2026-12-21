@@ -42,6 +42,15 @@
 * `ukh_waiting_list()` reads MHCLG Live Table 600: households on each
   council's housing register on 31 March, from 1987.
 
+* `ukh_homelessness()` reads MHCLG's statutory homelessness statistics
+  (H-CLIC): households assessed, owed a prevention or relief duty, and
+  in temporary accommodation (with children, children, bed and
+  breakfast), quarterly by local authority or region from April to June
+  2019, and for England from the England time series (temporary
+  accommodation from 1998). Each quarter is a separate MHCLG file in one
+  of several layouts; columns are found by their headings, and the
+  England row of every quarter is checked against the England series.
+
 * All of these put local authorities on current boundaries, so districts
   abolished in 2009, 2019-21 and 2023 count towards their successors.
   The files are found through the GOV.UK Content API and re-downloaded

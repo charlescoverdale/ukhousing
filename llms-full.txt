@@ -209,6 +209,65 @@ options(op)
 
 ---
 
+## `ukh_homelessness()`
+
+**Statutory homelessness in England**
+
+Households assessed as homeless or threatened with homelessness, and households in temporary accommodation, by quarter, for local authorities, regions or England, from MHCLG's statutory homelessness statistics (H-CLIC).
+
+**Usage**
+
+```r
+ukh_homelessness(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  by = c("la", "region", "england"),
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names or GSS codes (local authority and region results only).
+- `from, to`: Optional first and last quarter, as `"2025-06"` (the quarter ending June 2025) or a date.
+- `by`: Level of the result: `"la"` (default), `"region"` or `"england"`.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `quarter_end` (date), the area columns for `by` (`gss_code` and `la_name` with `region_code` and `region_name`, or `region_code` and `region_name`), and:
+
+- `assessments`: Households given an initial assessment.
+- `owed_prevention`: Assessed as threatened with homelessness within 56 days and owed a prevention duty.
+- `owed_relief`: Assessed as homeless and owed a relief duty.
+- `ta_households`: Households in temporary accommodation.
+- `ta_with_children`: Of which, households with children.
+- `ta_children`: Children in temporary accommodation.
+- `ta_bed_and_breakfast`: Households in bed and breakfast hotels.
+- `area_households`: Households in the area (ONS household projections), for rates; not in the England time series.
+
+Requires the readODS package, and readxl for the quarters MHCLG published as Excel files.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  # Households in temporary accommodation in England since 1998
+  eng <- ukh_homelessness(by = "england", from = 1998)
+  eng[c("quarter_end", "ta_households", "ta_children")]
+
+  # Latest quarter, London boroughs, per 1,000 households
+  ldn <- ukh_homelessness("London")
+  ldn$ta_per_1000 <- 1000 * ldn$ta_households / ldn$area_households
+  ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")]
+})
+options(op)
+```
+
+---
+
 ## `ukh_hpi()`
 
 **UK House Price Index**
