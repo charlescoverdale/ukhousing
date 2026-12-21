@@ -25,7 +25,17 @@
   rented stock (new low-cost rented homes minus sales to tenants, other
   sales and demolitions) by local authority, region or England.
 
-* All three put local authorities on current boundaries, so districts
+* `ukh_rtb_replacements()` reads the MHCLG Right to Buy replacements
+  open data from 2012-13: homes started, acquired and completed with
+  Right to Buy receipts, by local authority and provider (councils, or
+  Homes England and the GLA).
+
+* `ukh_rtb_ratio()` sets eligible Right to Buy sales against those
+  replacements by local authority, region or England. Eligible sales
+  come out about six months before the full Right to Buy count in
+  `ukh_social_sales()`, so 2025-26 is already there.
+
+* All of these put local authorities on current boundaries, so districts
   abolished in 2009, 2019-21 and 2023 count towards their successors.
   The files are found through the GOV.UK Content API and re-downloaded
   only when GOV.UK lists a new release.

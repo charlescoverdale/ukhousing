@@ -42,7 +42,7 @@ devtools::install_github("charlescoverdale/ukhousing")
 | [HM Land Registry](https://landregistry.data.gov.uk/) | UK HPI (405 areas) + Price Paid Data (28M+ transactions since 1995) |
 | [planning.data.gov.uk](https://www.planning.data.gov.uk/) | 200+ datasets: brownfield land, local plans, listed buildings, conservation areas, article 4 directions, flood risk zones (England) |
 | [ONS](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics) | Price Index of Private Rents and average rents (UK, countries, regions and about 350 local authorities, from January 2015) |
-| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92) and social housing sales and demolitions (from 1980-81), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England) |
+| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | Affordable housing supply (from 1991-92), social housing sales and demolitions (from 1980-81) and Right to Buy sales and replacements (from 2012-13), by local authority; Social and Affordable Homes Programme starts and completions, half-yearly (England) |
 
 All sources are free and need no registration. A SPARQL escape hatch (`ukh_sparql()`) is provided for queries the dedicated helpers don't cover.
 
@@ -126,7 +126,7 @@ bf <- ukh_planning("brownfield-land", la = "Manchester", format = "sf")
 
 ## Social and affordable housing
 
-New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, and the net change in the social rented stock, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.
+New affordable homes by tenure and funding programme, Right to Buy and other sales, demolitions, the net change in the social rented stock, and the homes funded from Right to Buy receipts, for every English local authority. Each comes from an MHCLG open-data file, found through the GOV.UK Content API, so a new release is picked up without a package update.
 
 ```r
 # Social Rent completions in England, by year
@@ -148,6 +148,15 @@ ukh_social_net(by = "england", from = 2015)
 #>    2015-16     23268            17572        4700        6546 -5550
 #>    ...
 #>    2024-25     40866            10058        5139        3265 22404
+
+# Right to Buy sales against the replacements funded from their receipts
+ukh_rtb_ratio(by = "england", from = 2021)
+#>      year eligible_sales replacements completions replacements_per_sale
+#>   2021-22          10967         5116        3167                 0.47
+#>   2022-23          11111         3598        3203                 0.32
+#>   2023-24           7016         3445        2263                 0.49
+#>   2024-25           7553         3702        2066                 0.49
+#>   2025-26          14275         3452        2597                 0.24
 ```
 
 Local authorities are on current boundaries: homes reported by districts since abolished (Carlisle, Mendip, Harrogate) count towards the authority that covers the area now.
@@ -191,6 +200,8 @@ Local authorities are on current boundaries: homes reported by districts since a
 | `ukh_affordable_programme()` | Homes England and GLA starts and completions by programme (SAHP 2026-36, AHP 2021-26, all) and tenure, yearly, half-yearly or quarterly (Live Table 1012) |
 | `ukh_social_sales()` | Right to Buy and other sales, and demolitions, of council and housing association homes |
 | `ukh_social_net()` | Net change in the social rented stock by local authority, region or England |
+| `ukh_rtb_replacements()` | Homes started, bought and completed with Right to Buy receipts, by local authority and provider |
+| `ukh_rtb_ratio()` | Right to Buy sales against replacements, by local authority, region or England |
 
 ### Advanced
 

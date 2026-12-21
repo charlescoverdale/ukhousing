@@ -628,6 +628,93 @@ ukh_regions(tier = "country")
 
 ---
 
+## `ukh_rtb_ratio()`
+
+**Right to Buy sales against replacements in England**
+
+Council homes sold under Right to Buy and the replacement homes funded from the receipts, by financial year, for local authorities, regions or England (2012-13 onwards), from the MHCLG Right to Buy sales and replacements open data.
+
+**Usage**
+
+```r
+ukh_rtb_ratio(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  by = c("la", "region", "england"),
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `by`: Level of the result: `"la"` (default, current local authorities), `"region"` or `"england"`. Homes MHCLG cannot place in a local authority count towards England only.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, the area columns for `by` (`gss_code` and `la_name`, or `region_code` and `region_name`), `eligible_sales` (local authorities report some sales as fractions), `replacements` (starts and acquisitions), `completions` and `replacements_per_sale` (`replacements / eligible_sales`, `NA` with no sales). Local authority and region results include a row for every area and year, with zeros where nothing was recorded.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  ukh_rtb_ratio(by = "england")
+
+  # Totals since 2012-13 for one council
+  man <- ukh_rtb_ratio("Manchester")
+  colSums(man[c("eligible_sales", "replacements", "completions")])
+})
+options(op)
+```
+
+---
+
+## `ukh_rtb_replacements()`
+
+**Right to Buy replacements in England**
+
+Homes started, bought and completed in England with money from Right to Buy sales of council homes, by local authority, financial year and provider, from the MHCLG Right to Buy replacements open data (2012-13 onwards). Since Right to Buy was reinvigorated in April 2012, councils keep part of the receipt from each sale to fund a replacement home and pass the rest to the government, which funds replacements through Homes England and the Greater London Authority (GLA).
+
+**Usage**
+
+```r
+ukh_rtb_replacements(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  provider = NULL,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `provider`: Optional: `"LA"` (local authority) or `"HE/GLA"` (Homes England or the GLA).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year` (financial year, `"2025-26"`), `gss_code`, `la_name`, `region_code`, `region_name`, `provider` (`"LA"` or `"HE/GLA"`), `type` (`"start"`, `"acquisition"`, `"start or acquisition"` or `"completion"`) and `units`.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  repl <- ukh_rtb_replacements(from = "2017-18")
+  xtabs(units ~ year + type, repl)
+})
+options(op)
+```
+
+---
+
 ## `ukh_social_net()`
 
 **Net change in the social rented stock in England**

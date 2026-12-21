@@ -211,47 +211,14 @@ ukh_social_net <- function(area = NULL, from = NULL, to = NULL,
     cli_abort("The affordable supply and social housing sales data have no year in common for this selection.", call = NULL)
   }
   years <- sort(years)
-  add <- add[add$year %in% years, , drop = FALSE]
-  loss <- loss[loss$year %in% years, , drop = FALSE]
-
-  key_cols <- switch(by,
-    la = c("gss_code", "la_name"),
-    region = c("region_code", "region_name"),
-    england = character(0L)
-  )
-  if (length(key_cols)) {
-    add <- add[!is.na(add[[key_cols[1]]]), , drop = FALSE]
-    loss <- loss[!is.na(loss[[key_cols[1]]]), , drop = FALSE]
-    areas <- unique(rbind(add[key_cols], loss[key_cols]))
-    areas <- areas[!duplicated(areas[[1]]), , drop = FALSE]
-    areas <- areas[order(areas[[1]]), , drop = FALSE]
-    out <- areas[rep(seq_len(nrow(areas)), times = length(years)), , drop = FALSE]
-    out <- cbind(year = rep(years, each = nrow(areas)), out, stringsAsFactors = FALSE)
-    key <- paste(out$year, out[[key_cols[1]]])
-    add_key <- paste(add$year, add[[key_cols[1]]])
-    loss_key <- paste(loss$year, loss[[key_cols[1]]])
-  } else {
-    out <- data.frame(year = years, stringsAsFactors = FALSE)
-    key <- out$year
-    add_key <- add$year
-    loss_key <- loss$year
-  }
-
-  total <- function(units, k) {
-    s <- tapply(units, k, sum)
-    v <- s[key]
-    v[is.na(v)] <- 0
-    as.numeric(v)
-  }
   route <- loss$route
-  out$additions <- total(add$units, add_key)
-  out$sales_to_tenants <- total(loss$units[route == "Sales to sitting tenants"],
-                                loss_key[route == "Sales to sitting tenants"])
-  out$other_sales <- total(loss$units[route == "Other Sales"], loss_key[route == "Other Sales"])
-  out$demolitions <- total(loss$units[route == "Demolition"], loss_key[route == "Demolition"])
+  out <- .panel_sum(list(
+    additions = add,
+    sales_to_tenants = loss[route == "Sales to sitting tenants", , drop = FALSE],
+    other_sales = loss[route == "Other Sales", , drop = FALSE],
+    demolitions = loss[route == "Demolition", , drop = FALSE]
+  ), years, .by_cols(by))
   out$net <- out$additions - out$sales_to_tenants - out$other_sales - out$demolitions
-  out <- out[order(out$year), , drop = FALSE]
-  rownames(out) <- NULL
   out
 }
 
@@ -428,6 +395,55 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
 
 # --- tidying --------------------------------------------------------------
 
+# Area columns for `by` in the summary functions.
+.by_cols <- function(by) {
+  switch(by,
+    la = c("gss_code", "la_name"),
+    region = c("region_code", "region_name"),
+    england = character(0L)
+  )
+}
+
+# Sum `units` of each data frame in `parts` (named by output column) by
+# year and area, giving one row per year and area in `key_cols` (or per
+# year when `key_cols` is empty) with zeros where nothing was recorded.
+# Rows not placed in an area count towards England only.
+.panel_sum <- function(parts, years, key_cols) {
+  parts <- lapply(parts, function(p) p[p$year %in% years, , drop = FALSE])
+  if (length(key_cols)) {
+    parts <- lapply(parts, function(p) p[!is.na(p[[key_cols[1]]]), , drop = FALSE])
+    areas <- unique(do.call(rbind, lapply(parts, function(p) p[key_cols])))
+    areas <- areas[!duplicated(areas[[1]]), , drop = FALSE]
+    areas <- areas[order(areas[[1]]), , drop = FALSE]
+    out <- areas[rep(seq_len(nrow(areas)), times = length(years)), , drop = FALSE]
+    out <- cbind(year = rep(years, each = nrow(areas)), out, stringsAsFactors = FALSE)
+    key_of <- function(d) paste(d$year, d[[key_cols[1]]])
+  } else {
+    out <- data.frame(year = years, stringsAsFactors = FALSE)
+    key_of <- function(d) d$year
+  }
+  key <- key_of(out)
+  for (nm in names(parts)) {
+    p <- parts[[nm]]
+    v <- if (nrow(p)) as.numeric(tapply(p$units, key_of(p), sum)[key]) else rep(NA_real_, length(key))
+    v[is.na(v)] <- 0
+    out[[nm]] <- v
+  }
+  rownames(out) <- NULL
+  out
+}
+
+# Current local authority code and name from a file's LADnnCD / LADnnNM
+# columns, mapping abolished districts to their successor.
+.lad_cols <- function(d) {
+  gss <- .vintage_col(d, "LAD", "CD")
+  name <- .vintage_col(d, "LAD", "NM")
+  current <- .lad_current(gss)
+  moved <- !is.na(gss) & current != gss
+  name[moved] <- lad_successors$la_name[match(gss[moved], lad_successors$old_code)]
+  list(gss_code = current, la_name = name)
+}
+
 # Columns whose names carry a boundary vintage (LAD25CD, RGN24NM, ...).
 .vintage_col <- function(d, prefix, suffix) {
   hit <- grep(paste0("^", prefix, "[0-9]{2}", suffix, "$"), names(d), value = TRUE)
@@ -467,16 +483,12 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
   d <- .read_mhclg_csv(csv, c("Region_code", "Region_name", "Year", "Tenure",
                               "Completions", "s106", "Type", "Provider",
                               "Funding_stream", "Rural_urban", "Units"))
-  gss <- .vintage_col(d, "LAD", "CD")
-  name <- .vintage_col(d, "LAD", "NM")
-  current <- .lad_current(gss)
-  moved <- !is.na(gss) & current != gss
-  name[moved] <- lad_successors$la_name[match(gss[moved], lad_successors$old_code)]
+  la <- .lad_cols(d)
   na_u <- function(x) ifelse(x %in% c("U", "Unknown"), NA_character_, x)
   out <- data.frame(
     year = d$Year,
-    gss_code = current,
-    la_name = name,
+    gss_code = la$gss_code,
+    la_name = la$la_name,
     region_code = d$Region_code,
     region_name = d$Region_name,
     tenure = d$Tenure,
@@ -498,15 +510,11 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
   d <- .read_mhclg_csv(csv, c("LA_Code", "Year", "Provider", "Disposal Type",
                               "Disposal Detail Tier 1", "Disposal Detail Tier 3",
                               "Units"))
-  gss <- .vintage_col(d, "LAD", "CD")
-  name <- .vintage_col(d, "LAD", "NM")
-  current <- .lad_current(gss)
-  moved <- !is.na(gss) & current != gss
-  name[moved] <- lad_successors$la_name[match(gss[moved], lad_successors$old_code)]
+  la <- .lad_cols(d)
   out <- data.frame(
     year = d$Year,
-    gss_code = current,
-    la_name = name,
+    gss_code = la$gss_code,
+    la_name = la$la_name,
     region_code = .vintage_col(d, "RGN", "CD"),
     region_name = .vintage_col(d, "RGN", "NM"),
     provider = d$Provider,
