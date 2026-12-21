@@ -1,4 +1,5 @@
-# Build the local authority successor table stored in R/sysdata.rda.
+# Build the local authority successor and region tables stored in
+# R/sysdata.rda.
 #
 # Maps GSS codes of English local authority districts that have been
 # abolished or recoded to the district that covers them now, so that series
@@ -34,14 +35,35 @@ extra <- data.frame(
 )
 extra <- extra[!extra$LA_code %in% pairs$LA_code & extra$LA_code != extra$LAD25CD, ]
 
-lad_successors <- rbind(pairs, extra)
+# Hertfordshire districts recoded in April 2013 after a boundary change
+# (dwelling stock Table 100 uses the old codes to 2013).
+herts <- data.frame(
+  LA_code = c("E07000097", "E07000100", "E07000101", "E07000104"),
+  LAD25CD = c("E07000242", "E07000240", "E07000243", "E07000241"),
+  LAD25NM = c("East Hertfordshire", "St Albans", "Stevenage", "Welwyn Hatfield"),
+  stringsAsFactors = FALSE
+)
+herts <- herts[!herts$LA_code %in% c(pairs$LA_code, extra$LA_code), ]
+
+lad_successors <- rbind(pairs, extra, herts)
 names(lad_successors) <- c("old_code", "gss_code", "la_name")
 lad_successors <- lad_successors[order(lad_successors$old_code), ]
 rownames(lad_successors) <- NULL
 stopifnot(!anyDuplicated(lad_successors$old_code),
           !any(lad_successors$old_code %in% lad_successors$gss_code))
 
+# Region of each current district, for tables that do not give one
+# (dwelling stock Table 100).
+lad_regions <- unique(ahs[!is.na(ahs$LAD25CD) & !is.na(ahs$Region_code),
+                          c("LAD25CD", "LAD25NM", "Region_code", "Region_name")])
+names(lad_regions) <- c("gss_code", "la_name", "region_code", "region_name")
+lad_regions <- lad_regions[order(lad_regions$gss_code), ]
+rownames(lad_regions) <- NULL
+stopifnot(!anyDuplicated(lad_regions$gss_code),
+          all(grepl("^E1200000[1-9]$", lad_regions$region_code)))
+
 sys <- new.env()
 if (file.exists("R/sysdata.rda")) load("R/sysdata.rda", envir = sys)
 assign("lad_successors", lad_successors, envir = sys)
+assign("lad_regions", lad_regions, envir = sys)
 save(list = ls(sys), envir = sys, file = "R/sysdata.rda", compress = "bzip2")

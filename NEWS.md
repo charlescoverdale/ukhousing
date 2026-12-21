@@ -35,6 +35,13 @@
   come out about six months before the full Right to Buy count in
   `ukh_social_sales()`, so 2025-26 is already there.
 
+* `ukh_dwelling_stock()` reads MHCLG Live Table 100: dwellings on 31
+  March by tenure (council, housing association, other public sector,
+  private) for every local authority, from 2010.
+
+* `ukh_waiting_list()` reads MHCLG Live Table 600: households on each
+  council's housing register on 31 March, from 1987.
+
 * All of these put local authorities on current boundaries, so districts
   abolished in 2009, 2019-21 and 2023 count towards their successors.
   The files are found through the GOV.UK Content API and re-downloaded

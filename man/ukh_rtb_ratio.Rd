@@ -83,8 +83,10 @@ options(op)
 Other social housing:
 \code{\link[=ukh_affordable_programme]{ukh_affordable_programme()}},
 \code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}},
+\code{\link[=ukh_dwelling_stock]{ukh_dwelling_stock()}},
 \code{\link[=ukh_rtb_replacements]{ukh_rtb_replacements()}},
 \code{\link[=ukh_social_net]{ukh_social_net()}},
-\code{\link[=ukh_social_sales]{ukh_social_sales()}}
+\code{\link[=ukh_social_sales]{ukh_social_sales()}},
+\code{\link[=ukh_waiting_list]{ukh_waiting_list()}}
 }
 \concept{social housing}

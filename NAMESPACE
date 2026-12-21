@@ -4,6 +4,7 @@ export(ukh_affordable_programme)
 export(ukh_affordable_supply)
 export(ukh_cache_info)
 export(ukh_clear_cache)
+export(ukh_dwelling_stock)
 export(ukh_epc_bulk)
 export(ukh_epc_certificate)
 export(ukh_epc_recommendations_summary)
@@ -28,6 +29,7 @@ export(ukh_social_net)
 export(ukh_social_sales)
 export(ukh_sparql)
 export(ukh_transactions)
+export(ukh_waiting_list)
 importFrom(cli,
   cli_abort,
   cli_inform,
