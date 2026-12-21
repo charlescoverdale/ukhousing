@@ -1,6 +1,6 @@
 Package: ukhousing
 Title: Access UK Housing Data from Land Registry, Planning, and 'ONS'
-Version: 0.2.2
+Version: 0.2.2.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
@@ -8,10 +8,14 @@ Description: Fetch UK housing data from official sources. Access the UK House
     Price Index and Price Paid Data from 'HM Land Registry'
     <https://landregistry.data.gov.uk/>, brownfield land, local plan,
     conservation area and other planning data from 'planning.data.gov.uk'
-    <https://www.planning.data.gov.uk/>, and the Price Index of Private
-    Rents from the 'Office for National Statistics'. The House Price Index
-    covers 405 UK areas, from countries to local authorities, from 1995 to
-    the present. Functions accept flexible filters (postcode, local
+    <https://www.planning.data.gov.uk/>, the Price Index of Private Rents
+    from the 'Office for National Statistics', and affordable housing
+    supply, social housing sales and demolitions, Right to Buy
+    replacements, dwelling stock by tenure, housing waiting lists and
+    statutory homelessness for England from the 'Ministry of Housing,
+    Communities and Local Government'. The House
+    Price Index covers 405 UK areas, from countries to local authorities,
+    from 1995 to the present. Functions accept flexible filters (postcode, local
     authority, property type, date range) and return tidy data frames.
     Downloaded data is cached locally for subsequent calls.
 Depends: R (>= 4.1.0)
@@ -26,6 +30,7 @@ Imports:
     tools,
     utils
 Suggests:
+    readODS,
     readxl,
     sf,
     testthat (>= 3.0.0),

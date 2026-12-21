@@ -2,7 +2,7 @@
 
 > Fetch UK housing data from official sources.
 
-- Version: 0.2.2
+- Version: 0.2.2.9000
 - Install: `install.packages("ukhousing")`
 - CRAN: https://CRAN.R-project.org/package=ukhousing
 - GitHub: https://github.com/charlescoverdale/ukhousing
@@ -10,6 +10,99 @@
 
 This file is a self-contained reference for LLM agents: every exported
 function with its signature, arguments, return value, and example.
+
+---
+
+## `ukh_affordable_programme()`
+
+**Affordable homes funded by Homes England and the GLA, by programme**
+
+Starts and completions of affordable homes funded by Homes England and the Greater London Authority, England, by tenure, from MHCLG Live Table 1012. Separates the Social and Affordable Homes Programme 2026-36 (including its bridge funding) and the Affordable Homes Programme 2021-26 from all programmes together. Table 1012 is published twice a year with half-year figures; MHCLG also publishes the April to June and October to December quarters in between, as management information.
+
+**Usage**
+
+```r
+ukh_affordable_programme(
+  programme = c("sahp", "ahp", "all"),
+  period = c("year", "half", "quarter"),
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `programme`: `"sahp"` (default, the Social and Affordable Homes Programme 2026-36, including bridge funding), `"ahp"` (Affordable Homes Programme 2021-26) or `"all"` (every Homes England and GLA programme, from 2009-10).
+- `period`: `"year"` (default, financial-year totals; the current year appears once it is complete), `"half"` (April to September and October to March; for all programmes from 2022-23) or `"quarter"` (April to June and October to December, from the management information, from 2025-26).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `programme`, `year` (financial year, `"2025-26"`), `period` (`"year"`, `"Apr-Sep"`, `"Oct-Mar"`, `"Apr-Jun"` or `"Oct-Dec"`), `stage` (`"start"` or `"completion"`), `tenure`, `units` and `status` (`"official statistics"` or `"management information"`). Starts whose tenure Strategic Partners have not yet confirmed are counted as `"Unknown"`. Requires the readODS package.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  # Social and Affordable Homes Programme starts, by half year
+  sahp <- ukh_affordable_programme(period = "half")
+  sahp[sahp$stage == "start", ]
+
+  # Social Rent starts across all programmes since 2009-10
+  all <- ukh_affordable_programme("all")
+  all[all$stage == "start" & all$tenure == "Social Rent", ]
+})
+options(op)
+```
+
+---
+
+## `ukh_affordable_supply()`
+
+**Affordable housing supply in England**
+
+Additional affordable homes in England by local authority, financial year, tenure, provider and funding programme, from the MHCLG affordable housing supply open data (1991-92 onwards). The funding stream column identifies homes funded by a named programme, such as the Affordable Homes Programme 2021-26 (`"AHP 21-26"`) and its successor, the Social and Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
+
+**Usage**
+
+```r
+ukh_affordable_supply(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  stage = c("completions", "starts"),
+  tenure = NULL,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `stage`: `"completions"` (default) or `"starts"` (starts on site, recorded from 2015-16 for homes funded by Homes England and the GLA, and section 106 homes).
+- `tenure`: Optional character vector of tenures to keep, such as `"Social Rent"` or `"Shared Ownership"` (case-insensitive).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame, one row per combination of the columns below: `year` (financial year, `"2024-25"`), `gss_code` and `la_name` (current local authority; `NA` where MHCLG does not know it), `region_code`, `region_name`, `tenure`, `stage` (`"completion"` or `"start"`), `build` (`"new build"`, `"acquisition"` or `NA`), `provider` (`"LA"` local authority, `"PRP"` private registered provider, `"NRP"` non-registered provider, or `NA`), `s106` (`TRUE` for homes delivered through section 106 agreements), `funding_stream`, `rural_urban` and `units`.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  ahs <- ukh_affordable_supply(from = "2020-21", tenure = "Social Rent")
+  aggregate(units ~ year, ahs, sum)
+
+  # Starts under the Social and Affordable Homes Programme 2026-36
+  sahp <- ukh_affordable_supply(stage = "starts")
+  sahp <- sahp[grepl("SAHP", sahp$funding_stream), ]
+  aggregate(units ~ year + tenure, sahp, sum)
+})
+options(op)
+```
 
 ---
 
@@ -63,6 +156,112 @@ Invisibly returns `NULL`.
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   ukh_clear_cache()
+})
+options(op)
+```
+
+---
+
+## `ukh_dwelling_stock()`
+
+**Dwelling stock by tenure in England**
+
+Dwellings in each English local authority on 31 March, by tenure, from MHCLG Live Table 100 (2010 onwards). Council homes (`"Local authority"`) and housing association homes (`"Private registered provider"`) make up the social housing stock.
+
+**Usage**
+
+```r
+ukh_dwelling_stock(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  tenure = NULL,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last year, as `2015` (the stock on 31 March 2015). A financial year such as `"2014-15"` means its last day, 31 March 2015.
+- `tenure`: Optional character vector of tenures to keep: `"Local authority"`, `"Private registered provider"`, `"Other public sector"` or `"Private sector"` (case-insensitive).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name`, `tenure` and `dwellings`. Summed, the four tenures give the total stock; for a few councils in 2012 to 2018 MHCLG's published total differs from the sum of its tenures (Cheshire East in 2013, by about 5,600 dwellings). Requires the readODS package.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  stock <- ukh_dwelling_stock("Manchester")
+  xtabs(dwellings ~ year + tenure, stock)
+
+  # Social housing share of all dwellings in England
+  eng <- ukh_dwelling_stock(from = 2025)
+  social <- eng$tenure %in% c("Local authority", "Private registered provider")
+  sum(eng$dwellings[social]) / sum(eng$dwellings)
+})
+options(op)
+```
+
+---
+
+## `ukh_homelessness()`
+
+**Statutory homelessness in England**
+
+Households assessed as homeless or threatened with homelessness, and households in temporary accommodation, by quarter, for local authorities, regions or England, from MHCLG's statutory homelessness statistics (H-CLIC).
+
+**Usage**
+
+```r
+ukh_homelessness(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  by = c("la", "region", "england"),
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names or GSS codes (local authority and region results only).
+- `from, to`: Optional first and last quarter, as `"2025-06"` (the quarter ending June 2025) or a date.
+- `by`: Level of the result: `"la"` (default), `"region"` or `"england"`.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `quarter_end` (date), the area columns for `by` (`gss_code` and `la_name` with `region_code` and `region_name`, or `region_code` and `region_name`), and:
+
+- `assessments`: Households given an initial assessment.
+- `owed_prevention`: Assessed as threatened with homelessness within 56 days and owed a prevention duty.
+- `owed_relief`: Assessed as homeless and owed a relief duty.
+- `ta_households`: Households in temporary accommodation.
+- `ta_with_children`: Of which, households with children.
+- `ta_children`: Children in temporary accommodation.
+- `ta_bed_and_breakfast`: Households in bed and breakfast hotels.
+- `area_households`: Households in the area (ONS household projections), for rates; not in the England time series.
+
+Requires the readODS package, and readxl for the quarters MHCLG published as Excel files.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  # Households in temporary accommodation in England since 1998
+  eng <- ukh_homelessness(by = "england", from = 1998)
+  eng[c("quarter_end", "ta_households", "ta_children")]
+
+  # Latest quarter, London boroughs, per 1,000 households
+  ldn <- ukh_homelessness("London")
+  ldn$ta_per_1000 <- 1000 * ldn$ta_households / ldn$area_households
+  ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")]
 })
 options(op)
 ```
@@ -535,6 +734,182 @@ ukh_regions(tier = "country")
 
 ---
 
+## `ukh_rtb_ratio()`
+
+**Right to Buy sales against replacements in England**
+
+Council homes sold under Right to Buy and the replacement homes funded from the receipts, by financial year, for local authorities, regions or England (2012-13 onwards), from the MHCLG Right to Buy sales and replacements open data.
+
+**Usage**
+
+```r
+ukh_rtb_ratio(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  by = c("la", "region", "england"),
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `by`: Level of the result: `"la"` (default, current local authorities), `"region"` or `"england"`. Homes MHCLG cannot place in a local authority count towards England only.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, the area columns for `by` (`gss_code` and `la_name`, or `region_code` and `region_name`), `eligible_sales` (local authorities report some sales as fractions), `replacements` (starts and acquisitions), `completions` and `replacements_per_sale` (`replacements / eligible_sales`, `NA` with no sales). Local authority and region results include a row for every area and year, with zeros where nothing was recorded.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  ukh_rtb_ratio(by = "england")
+
+  # Totals since 2012-13 for one council
+  man <- ukh_rtb_ratio("Manchester")
+  colSums(man[c("eligible_sales", "replacements", "completions")])
+})
+options(op)
+```
+
+---
+
+## `ukh_rtb_replacements()`
+
+**Right to Buy replacements in England**
+
+Homes started, bought and completed in England with money from Right to Buy sales of council homes, by local authority, financial year and provider, from the MHCLG Right to Buy replacements open data (2012-13 onwards). Since Right to Buy was reinvigorated in April 2012, councils keep part of the receipt from each sale to fund a replacement home and pass the rest to the government, which funds replacements through Homes England and the Greater London Authority (GLA).
+
+**Usage**
+
+```r
+ukh_rtb_replacements(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  provider = NULL,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `provider`: Optional: `"LA"` (local authority) or `"HE/GLA"` (Homes England or the GLA).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year` (financial year, `"2025-26"`), `gss_code`, `la_name`, `region_code`, `region_name`, `provider` (`"LA"` or `"HE/GLA"`), `type` (`"start"`, `"acquisition"`, `"start or acquisition"` or `"completion"`) and `units`.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  repl <- ukh_rtb_replacements(from = "2017-18")
+  xtabs(units ~ year + type, repl)
+})
+options(op)
+```
+
+---
+
+## `ukh_social_net()`
+
+**Net change in the social rented stock in England**
+
+New social rented homes minus homes lost from the social rented stock, by financial year, for local authorities, regions or England. Combines `ukh_affordable_supply()` (additions) with `ukh_social_sales()` (losses), for the years both cover.
+
+**Usage**
+
+```r
+ukh_social_net(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  by = c("la", "region", "england"),
+  tenure = .low_cost_rent,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `by`: Level of the result: `"la"` (default, current local authorities), `"region"` or `"england"`. Homes MHCLG cannot place in a local authority count towards England only.
+- `tenure`: Tenures counted as additions. Default: the three low-cost rented tenures, `"Social Rent"`, `"London Affordable Rent"` and `"Affordable Rent"`.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, the area columns for `by` (`gss_code` and `la_name`, or `region_code` and `region_name`), `additions`, `sales_to_tenants`, `other_sales`, `demolitions` and `net` (`additions - sales_to_tenants - other_sales - demolitions`). Local authority and region results include a row for every area and year, with zeros where nothing was recorded.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  eng <- ukh_social_net(by = "england", from = 2010)
+  eng
+
+  ukh_social_net("Manchester", from = 2015)
+})
+options(op)
+```
+
+---
+
+## `ukh_social_sales()`
+
+**Social housing sales and demolitions in England**
+
+Homes that left the social housing stock in England, by local authority, financial year, landlord and route, from the MHCLG social housing sales and demolitions open data (1980-81 onwards). Covers Right to Buy and other sales to sitting tenants, other sales, sales of shared ownership homes whose owners have bought the whole home ("fully staircased LCHO sales") and demolitions, for both council and housing association stock.
+
+**Usage**
+
+```r
+ukh_social_sales(
+  area = NULL,
+  from = NULL,
+  to = NULL,
+  provider = NULL,
+  refresh = FALSE
+)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
+- `provider`: Optional landlord before the sale: `"LA"` (local authority) or `"PRP"` (private registered provider, mostly housing associations).
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name`, `provider`, `disposal` (`"sale"` or `"demolition"`), `route` (`"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"` or `"Demolition"`), `scheme` (the finest breakdown: `"Right to Buy"`, `"Preserved Right to Buy"`, `"Right to Acquire"` and so on, split out from 2022-23) and `units`.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  rtb <- ukh_social_sales(from = 2015, provider = "LA")
+  rtb <- rtb[rtb$scheme == "Right to Buy", ]
+  aggregate(units ~ year, rtb, sum)
+})
+options(op)
+```
+
+---
+
 ## `ukh_sparql()`
 
 **Run a SPARQL query**
@@ -606,6 +981,43 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   tx <- ukh_transactions("england", from = "2020-01-01")
   head(tx)
+})
+options(op)
+```
+
+---
+
+## `ukh_waiting_list()`
+
+**Households on housing waiting lists in England**
+
+Households on each English local authority's housing register (its waiting list for social housing) on 31 March, from MHCLG Live Table 600 (1987 onwards).
+
+**Usage**
+
+```r
+ukh_waiting_list(area = NULL, from = NULL, to = NULL, refresh = FALSE)
+```
+
+**Arguments**
+
+- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
+- `from, to`: Optional first and last year, as `2015` (the stock on 31 March 2015). A financial year such as `"2014-15"` means its last day, 31 March 2015.
+- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+
+**Returns**
+
+A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name` and `households`. Requires the readODS package.
+
+**Example**
+
+```r
+op <- options(ukhousing.cache_dir = tempdir())
+try({
+  wl <- ukh_waiting_list(from = 2010)
+  aggregate(households ~ year, wl, sum)
+
+  ukh_waiting_list("London", from = 2026)
 })
 options(op)
 ```
