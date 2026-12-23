@@ -1,8 +1,8 @@
 # Look up Price Paid transactions by postcode
 
-Fetches every Price Paid transaction recorded at a postcode from the
-Land Registry linked data service, back to 1995. Faster than downloading
-the yearly bulk file when you only want one postcode.
+Fetches every Price Paid transaction recorded at a postcode from Land
+Registry's SPARQL service, back to 1995. Faster than downloading the
+yearly bulk file when you only want one postcode.
 
 ## Usage
 
@@ -41,8 +41,9 @@ try({
   tx <- ukh_ppd_address("E1 6AN")
   tx[, c("date", "price", "paon", "street", "category")]
 })
-#> Error : Failed to query the Land Registry API.
-#> ✖ HTTP 403 Forbidden.
+#>         date   price                          paon            street category
+#> 1 2017-01-12   55000 GROUND FLOOR AND BASEMENT, 14 BRUSHFIELD STREET        B
+#> 2 2020-12-04 1850000                            12 BRUSHFIELD STREET        B
 options(op)
 # }
 ```

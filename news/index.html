@@ -47,6 +47,11 @@
 <li><p><code><a href="../reference/ukh_homelessness.html">ukh_homelessness()</a></code> reads MHCLG’s statutory homelessness statistics (H-CLIC): households assessed, owed a prevention or relief duty, and in temporary accommodation (with children, children, bed and breakfast), quarterly by local authority or region from April to June 2019, and for England from the England time series (temporary accommodation from 1998). Each quarter is a separate MHCLG file in one of several layouts; columns are found by their headings, and the England row of every quarter is checked against the England series.</p></li>
 <li><p>All of these put local authorities on current boundaries, so districts abolished in 2009, 2019-21 and 2023 count towards their successors. The files are found through the GOV.UK Content API and re-downloaded only when GOV.UK lists a new release.</p></li>
 </ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> and <code><a href="../reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code> stopped working in December 2026, when Land Registry’s linked-data API under <code>/data/ppi/</code> began refusing every client with HTTP 403. They now query Land Registry’s SPARQL service, which serves the same records, and return the same columns and codes as before. At four 2024 postcodes, from 8 to 102 sales each, they return exactly the transactions in the bulk file.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="ukhousing-022">ukhousing 0.2.2<a class="anchor" aria-label="anchor" href="#ukhousing-022"></a></h2>

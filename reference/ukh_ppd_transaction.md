@@ -1,8 +1,8 @@
 # Look up a single Price Paid transaction by ID
 
-Fetches one transaction from the Land Registry linked data service by
-its transaction unique identifier, as found in the `transaction_id`
-column of
+Fetches one transaction from Land Registry's SPARQL service by its
+transaction unique identifier, as found in the `transaction_id` column
+of
 [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 ## Usage
@@ -42,8 +42,12 @@ try({
   tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
   tx
 })
-#> Error : Failed to query the Land Registry API.
-#> ✖ HTTP 403 Forbidden.
+#>                           transaction_id  price       date postcode
+#> 1 {42C129E4-C259-60A9-E063-4804A8C0C25D} 635000 2025-05-14 LN11 8GN
+#>   property_type new_build tenure paon saon       street locality  town
+#> 1             D         N      F    2 <NA> KENWICK VIEW     <NA> LOUTH
+#>       district       county category record_status
+#> 1 EAST LINDSEY LINCOLNSHIRE        A             A
 options(op)
 # }
 ```

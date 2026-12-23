@@ -66,6 +66,18 @@
   The files are found through the GOV.UK Content API and re-downloaded
   only when GOV.UK lists a new release.
 
+### Fixes
+
+- [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
+  and
+  [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
+  stopped working in December 2026, when Land Registry’s linked-data API
+  under `/data/ppi/` began refusing every client with HTTP 403. They now
+  query Land Registry’s SPARQL service, which serves the same records,
+  and return the same columns and codes as before. At four 2024
+  postcodes, from 8 to 102 sales each, they return exactly the
+  transactions in the bulk file.
+
 ## ukhousing 0.2.2
 
 ### Results that change
