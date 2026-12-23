@@ -15,16 +15,12 @@
     "http%3A%2F%2Flandregistry.data.gov.uk%2Fid%2Fregion%2Funited-kingdom",
     "&lang=en&from=2025-01-01&to=2025-01-01"
   ),
-  sparql = "https://landregistry.data.gov.uk/landregistry/query?query=ASK%20%7B%7D",
-  ppi = paste0(
-    "https://landregistry.data.gov.uk/data/ppi/transaction-record.json",
-    "?transactionId=42C129E4-C259-60A9-E063-4804A8C0C25D"
-  )
+  sparql = "https://landregistry.data.gov.uk/landregistry/query?query=ASK%20%7B%7D"
 )
 
 .lr_ci_status <- new.env(parent = emptyenv())
 
-skip_if_land_registry_refuses_ci <- function(service = c("hpi", "sparql", "ppi")) {
+skip_if_land_registry_refuses_ci <- function(service = c("hpi", "sparql")) {
   service <- match.arg(service)
   if (!isTRUE(as.logical(Sys.getenv("CI", "false")))) return(invisible())
   if (is.null(.lr_ci_status[[service]])) {

@@ -15,8 +15,8 @@ A one-row data frame with the same columns as \code{\link[=ukh_ppd]{ukh_ppd()}},
 a zero-row data frame if the transaction is not found.
 }
 \description{
-Fetches one transaction from the Land Registry linked data service by
-its transaction unique identifier, as found in the \code{transaction_id}
+Fetches one transaction from Land Registry's SPARQL service by its
+transaction unique identifier, as found in the \code{transaction_id}
 column of \code{\link[=ukh_ppd]{ukh_ppd()}}.
 }
 \examples{

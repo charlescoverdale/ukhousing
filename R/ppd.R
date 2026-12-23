@@ -338,8 +338,8 @@ ukh_ppd_summary <- function(year = as.integer(format(Sys.Date(), "%Y")),
 
 #' Look up a single Price Paid transaction by ID
 #'
-#' Fetches one transaction from the Land Registry linked data service by
-#' its transaction unique identifier, as found in the `transaction_id`
+#' Fetches one transaction from Land Registry's SPARQL service by its
+#' transaction unique identifier, as found in the `transaction_id`
 #' column of [ukh_ppd()].
 #'
 #' @param id Character. A transaction unique identifier (GUID,
@@ -364,14 +364,22 @@ ukh_ppd_transaction <- function(id) {
     cli_abort("{.arg id} must be a non-empty character string.")
   }
   clean <- toupper(gsub("[{}[:space:]]", "", id))
-  .ppd_api_records(list(transactionId = clean))
+  if (!grepl("^[0-9A-F]+(-[0-9A-F]+)*$", clean)) {
+    cli_abort(c(
+      "{.val {id}} is not a Price Paid transaction ID.",
+      "i" = "IDs are GUIDs such as {.val 42C129E4-C259-60A9-E063-4804A8C0C25D}."
+    ))
+  }
+  .ppd_sparql_records(sprintf(
+    '?tx ppi:transactionId "%s"^^ppi:TransactionIdDatatype .', clean
+  ))
 }
 
 #' Look up Price Paid transactions by postcode
 #'
-#' Fetches every Price Paid transaction recorded at a postcode from the
-#' Land Registry linked data service, back to 1995. Faster than
-#' downloading the yearly bulk file when you only want one postcode.
+#' Fetches every Price Paid transaction recorded at a postcode from Land
+#' Registry's SPARQL service, back to 1995. Faster than downloading the
+#' yearly bulk file when you only want one postcode.
 #'
 #' @param postcode Character. Full UK postcode (e.g. `"SW1A 1AA"`); the
 #'   space is optional.
@@ -403,84 +411,118 @@ ukh_ppd_address <- function(postcode) {
     ))
   }
   pc <- sub("([0-9][A-Z]{2})$", " \\1", pc)
-  out <- .ppd_api_records(list(`propertyAddress.postcode` = pc))
+  out <- .ppd_sparql_records(sprintf('?addr lrc:postcode "%s" .', pc))
   out <- out[order(out$date), , drop = FALSE]
   rownames(out) <- NULL
   out
 }
 
-# Query the Land Registry transaction-record API and return rows shaped
-# like the bulk file. Pages through the results 200 at a time.
-.ppd_api_records <- function(query, page_size = 200L) {
-  url <- "https://landregistry.data.gov.uk/data/ppi/transaction-record.json"
-  items <- list()
-  page <- 0L
+# Query Land Registry's SPARQL service for Price Paid transaction records
+# and return rows shaped like the bulk file. `pattern` is a triple pattern
+# that binds ?tx (the record) or ?addr (its address). Pages through the
+# results `page_size` at a time.
+#
+# These lookups used the transaction-record API under /data/ppi/, which
+# began refusing every client with HTTP 403 in December 2026. The SPARQL
+# service serves the same records.
+.ppd_sparql_records <- function(pattern, page_size = 1000L) {
+  pages <- list()
+  offset <- 0L
   repeat {
-    req <- ukh_request(url)
-    req <- httr2::req_url_query(req, !!!query, `_pageSize` = page_size, `_page` = page)
-    req <- httr2::req_headers(req, Accept = "application/json")
-    resp <- tryCatch(httr2::req_perform(req), error = function(e) {
-      cli_abort(c("Failed to query the Land Registry API.",
+    query <- .ppd_sparql_query(pattern, limit = page_size, offset = offset)
+    batch <- tryCatch(ukh_sparql(query), error = function(e) {
+      cli_abort(c("Failed to query the Land Registry SPARQL service.",
                   "x" = conditionMessage(e)), call = NULL)
     })
-    batch <- httr2::resp_body_json(resp)$result$items %||% list()
-    items <- c(items, batch)
-    if (length(batch) < page_size) break
-    page <- page + 1L
+    pages[[length(pages) + 1L]] <- batch
+    if (nrow(batch) < page_size) break
+    offset <- offset + page_size
   }
-  .ppd_from_api(items)
+  .ppd_from_sparql(do.call(rbind, pages))
 }
 
-# Convert transaction-record items to the bulk file's columns and codes.
-.ppd_from_api <- function(items) {
-  if (length(items) == 0L) return(.ppd_empty())
-  str <- function(x) if (is.null(x) || length(x) == 0L) NA_character_ else as.character(x[[1L]])
-  rows <- lapply(items, function(it) {
-    a <- it$propertyAddress %||% list()
-    id <- str(it$transactionId)
-    data.frame(
-      transaction_id = if (is.na(id)) NA_character_ else paste0("{", id, "}"),
-      price = as.numeric(str(it$pricePaid)),
-      date = .ppd_api_date(str(it$transactionDate)),
-      postcode = str(a$postcode),
-      property_type = .ppd_uri_code(it$propertyType, c(
-        detached = "D", semi = "S", terraced = "T", flat = "F", other = "O")),
-      new_build = if (is.null(it$newBuild)) NA_character_ else if (isTRUE(it$newBuild)) "Y" else "N",
-      tenure = .ppd_uri_code(it$estateType, c(freehold = "F", leasehold = "L")),
-      paon = str(a$paon),
-      saon = str(a$saon),
-      street = str(a$street),
-      locality = str(a$locality),
-      town = str(a$town),
-      district = str(a$district),
-      county = str(a$county),
-      category = .ppd_uri_code(it$transactionCategory, c(standard = "A", additional = "B")),
-      record_status = .ppd_uri_code(it$recordStatus, c(add = "A", change = "C", delete = "D")),
-      stringsAsFactors = FALSE
-    )
-  })
-  out <- do.call(rbind, rows)
+.ppd_sparql_query <- function(pattern, limit, offset) {
+  paste0(
+    "PREFIX ppi: <http://landregistry.data.gov.uk/def/ppi/>\n",
+    "PREFIX lrc: <http://landregistry.data.gov.uk/def/common/>\n",
+    "SELECT ?tx ?id ?price ?date ?ptype ?newbuild ?estate ?cat ?status\n",
+    "       ?paon ?saon ?street ?locality ?town ?district ?county ?postcode\n",
+    "WHERE {\n",
+    "  ", pattern, "\n",
+    "  ?tx a ppi:TransactionRecord ;\n",
+    "      ppi:propertyAddress ?addr .\n",
+    "  OPTIONAL { ?tx ppi:transactionId ?id }\n",
+    "  OPTIONAL { ?tx ppi:pricePaid ?price }\n",
+    "  OPTIONAL { ?tx ppi:transactionDate ?date }\n",
+    "  OPTIONAL { ?tx ppi:propertyType ?ptype }\n",
+    "  OPTIONAL { ?tx ppi:newBuild ?newbuild }\n",
+    "  OPTIONAL { ?tx ppi:estateType ?estate }\n",
+    "  OPTIONAL { ?tx ppi:transactionCategory ?cat }\n",
+    "  OPTIONAL { ?tx ppi:recordStatus ?status }\n",
+    "  OPTIONAL { ?addr lrc:paon ?paon }\n",
+    "  OPTIONAL { ?addr lrc:saon ?saon }\n",
+    "  OPTIONAL { ?addr lrc:street ?street }\n",
+    "  OPTIONAL { ?addr lrc:locality ?locality }\n",
+    "  OPTIONAL { ?addr lrc:town ?town }\n",
+    "  OPTIONAL { ?addr lrc:district ?district }\n",
+    "  OPTIONAL { ?addr lrc:county ?county }\n",
+    "  OPTIONAL { ?addr lrc:postcode ?postcode }\n",
+    "}\n",
+    "ORDER BY ?tx\n",
+    "LIMIT ", as.integer(limit), " OFFSET ", as.integer(offset)
+  )
+}
+
+# Convert SPARQL bindings (as returned by ukh_sparql(), one column per
+# variable) to the bulk file's columns and codes. A record with two values
+# for an optional field comes back as two rows; keep the first.
+.ppd_from_sparql <- function(df) {
+  if (is.null(df) || nrow(df) == 0L) return(.ppd_empty())
+  if ("tx" %in% names(df)) df <- df[!duplicated(df$tx), , drop = FALSE]
+  col <- function(name) {
+    if (name %in% names(df)) as.character(df[[name]]) else rep(NA_character_, nrow(df))
+  }
+  codes <- function(x, map) {
+    vapply(x, .ppd_uri_code, character(1L), map = map, USE.NAMES = FALSE)
+  }
+  id <- col("id")
+  new_build <- col("newbuild")
+  out <- data.frame(
+    transaction_id = ifelse(is.na(id), NA_character_, paste0("{", id, "}")),
+    price = as.numeric(col("price")),
+    date = as.Date(col("date")),
+    postcode = col("postcode"),
+    property_type = codes(col("ptype"), c(
+      detached = "D", semi = "S", terraced = "T", flat = "F", other = "O")),
+    new_build = ifelse(new_build == "true", "Y",
+                       ifelse(new_build == "false", "N", NA_character_)),
+    tenure = codes(col("estate"), c(freehold = "F", leasehold = "L")),
+    paon = col("paon"),
+    saon = col("saon"),
+    street = col("street"),
+    locality = col("locality"),
+    town = col("town"),
+    district = col("district"),
+    county = col("county"),
+    category = codes(col("cat"), c(standard = "A", additional = "B")),
+    record_status = codes(col("status"), c(add = "A", change = "C", delete = "D")),
+    stringsAsFactors = FALSE
+  )
   rownames(out) <- NULL
   out
 }
 
-# Map a linked-data term ({"_about": ".../def/common/semi-detached", ...})
-# to a bulk-file code by the start of its last path segment.
+# Map a linked-data term (a URI such as ".../def/common/semi-detached", or
+# a list with an `_about` URI) to a bulk-file code by the start of its last
+# path segment.
 .ppd_uri_code <- function(term, map) {
   about <- if (is.list(term)) term[["_about"]] else term
-  if (is.null(about) || length(about) == 0L) return(NA_character_)
+  if (is.null(about) || length(about) == 0L || is.na(about[[1L]])) {
+    return(NA_character_)
+  }
   last <- tolower(sub(".*/", "", about[[1L]]))
   hit <- names(map)[startsWith(last, names(map))]
   if (length(hit)) unname(map[[hit[1L]]]) else NA_character_
-}
-
-# "Thu, 12 Jan 2017" -> Date, without depending on the locale.
-.ppd_api_date <- function(x) {
-  if (is.na(x)) return(as.Date(NA))
-  parts <- strsplit(trimws(sub("^[A-Za-z]+,", "", x)), "[[:space:]]+")[[1L]]
-  if (length(parts) != 3L) return(as.Date(NA))
-  m <- match(tolower(parts[2L]), tolower(month.abb))
-  as.Date(sprintf("%s-%02d-%02d", parts[3L], m, as.integer(parts[1L])))
 }
 
 .ppd_empty <- function() {

@@ -15,9 +15,9 @@ A data frame with the same columns as \code{\link[=ukh_ppd]{ukh_ppd()}}, one row
 per transaction, oldest first. Zero rows if none are recorded.
 }
 \description{
-Fetches every Price Paid transaction recorded at a postcode from the
-Land Registry linked data service, back to 1995. Faster than
-downloading the yearly bulk file when you only want one postcode.
+Fetches every Price Paid transaction recorded at a postcode from Land
+Registry's SPARQL service, back to 1995. Faster than downloading the
+yearly bulk file when you only want one postcode.
 }
 \examples{
 \donttest{
