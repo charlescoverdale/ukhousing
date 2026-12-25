@@ -12,11 +12,11 @@ test_that("ukh_cache_info lists files", {
   op <- options(ukhousing.cache_dir = tmp)
   on.exit(options(op))
   dir.create(tmp, recursive = TRUE)
-  writeLines("test", file.path(tmp, "test.csv"))
+  writeLines("test", file.path(tmp, "pipr.xlsx"))
   info <- ukh_cache_info()
   expect_equal(info$n_files, 1L)
   expect_true(info$size_bytes > 0)
-  expect_true("test.csv" %in% info$files$name)
+  expect_true("pipr.xlsx" %in% info$files$name)
 })
 
 test_that("ukh_clear_cache empties the cache", {
@@ -24,10 +24,10 @@ test_that("ukh_clear_cache empties the cache", {
   op <- options(ukhousing.cache_dir = tmp)
   on.exit(options(op))
   dir.create(tmp, recursive = TRUE)
-  writeLines("test", file.path(tmp, "test.csv"))
-  expect_true(file.exists(file.path(tmp, "test.csv")))
+  writeLines("test", file.path(tmp, "pipr.xlsx"))
+  expect_true(file.exists(file.path(tmp, "pipr.xlsx")))
   ukh_clear_cache()
-  expect_false(file.exists(file.path(tmp, "test.csv")))
+  expect_false(file.exists(file.path(tmp, "pipr.xlsx")))
 })
 
 test_that("ukh_cache_stale honours refresh, absence and age", {

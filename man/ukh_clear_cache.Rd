@@ -13,9 +13,13 @@ Invisibly returns \code{NULL}.
 Deletes all locally cached UK housing data files. The next call to
 any data function will re-download fresh data.
 }
+\details{
+In a folder set with \code{options(ukhousing.cache_dir = )}, only files that
+ukhousing downloaded are deleted. Anything else there is left alone.
+}
 \examples{
 \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_clear_cache()
 })

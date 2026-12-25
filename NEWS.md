@@ -1,5 +1,12 @@
 # ukhousing (development version)
 
+## Bug fixes
+
+* `ukh_clear_cache()` deletes only files that ukhousing downloaded. If you
+  had pointed `options(ukhousing.cache_dir = )` at a folder that held your
+  own work, it deleted everything in it, including subfolders. The default
+  cache folder was never affected. `ukh_cache_info()` counts the same files.
+
 ## New: social and affordable housing (England)
 
 * `ukh_affordable_supply()` reads the MHCLG affordable housing supply

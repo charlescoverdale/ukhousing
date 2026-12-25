@@ -17,7 +17,7 @@ debugging stale results or deciding whether to call \code{\link[=ukh_clear_cache
 }
 \examples{
 \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_cache_info()
 })
