@@ -28,7 +28,7 @@ try({
   ukh_cache_info()
 })
 #> $dir
-#> [1] "/tmp/RtmpMhJgpz/ukhousing"
+#> [1] "/tmp/Rtmp06HtCY/ukhousing"
 #> 
 #> $n_files
 #> [1] 0
