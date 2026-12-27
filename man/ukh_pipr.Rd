@@ -4,50 +4,67 @@
 \alias{ukh_pipr}
 \title{ONS Price Index of Private Rents}
 \source{
-Office for National Statistics, Price Index of Private Rents,
-UK: monthly price statistics. Official statistics in development.
+Office for National Statistics, Price Index of Private Rents, UK:
+monthly price statistics.
 \url{https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics}
 }
 \usage{
 ukh_pipr(property = "all", refresh = FALSE)
 }
 \arguments{
-\item{property}{Which series to return: \code{"all"} (default, all
-private rented property), a bedroom count (\code{"one bed"}, \code{"two bed"},
-\code{"three bed"}, \code{"four or more bed"}) or a property type
-(\code{"detached"}, \code{"semidetached"}, \code{"terraced"}, \code{"flat maisonette"}).}
+\item{property}{The series to return: \code{"all"} (default), a number of bedrooms
+(\code{"one bed"}, \code{"two bed"}, \code{"three bed"}, \code{"four or more bed"}) or a type of
+property (\code{"detached"}, \code{"semidetached"}, \code{"terraced"}, \code{"flat maisonette"}).}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
+to \code{getOption("ukhousing.cache_max_age", 7)} days.}
 }
 \value{
-A data frame with columns \code{date} (first of the month),
-\code{gss_code}, \code{region} (area name), \code{parent_region} (the region or
-country an area belongs to; \code{NA} for the UK and its countries),
-\code{index} (January 2023 = 100), \code{monthly_change_pct},
-\code{annual_change_pct} and \code{rental_price_gbp} (average monthly rent,
-rounded to the nearest pound). Values the ONS marks as unavailable
-or not applicable are \code{NA}. Requires the \pkg{readxl} package.
+A data frame with a row for each area and month:
+\describe{
+\item{date}{First day of the month.}
+\item{gss_code, region}{Code and name of the area.}
+\item{parent_region}{Region or country it is in. \code{NA} for the UK, Great
+Britain, the countries and the English regions.}
+\item{index}{Rent index, January 2023 = 100.}
+\item{monthly_change_pct, annual_change_pct}{Change in the index, per cent.}
+\item{rental_price_gbp}{Average monthly rent, GBP.}
+}
+Figures the ONS does not publish are \code{NA}. Needs the \pkg{readxl} package.
 }
 \description{
-Downloads the ONS Price Index of Private Rents (PIPR), UK: monthly
-price statistics. PIPR replaced the Index of Private Housing Rental
-Prices in 2024 and is published monthly from January 2015 for the UK,
-its countries, the English regions and local authorities (around 350
-areas in all), including average rents in pounds.
+Average private rents, the rent index and rent inflation each month since
+January 2015, from the Office for National Statistics' Price Index of Private
+Rents (PIPR).
 }
-\details{
-The ONS stopped updating the rental index on its Beta API at January
-2024, so this function reads the monthly workbook from the ONS website
-instead. The cached copy is refreshed once it is more than
-\code{getOption("ukhousing.cache_max_age", 7)} days old.
+\section{Areas}{
+The UK, Great Britain, the four countries, the English regions, and local areas.
+In England and Wales these are local authorities. In Scotland (18) and Northern
+Ireland (8) they are rental market areas, which are groups of councils. The ONS
+gives Northern Ireland's rental market areas no code, so \code{gss_code} is \code{NA} for
+them: pick them by \code{region}.
 }
+
+\section{Reading the figures}{
+\itemize{
+\item Rents cover both new and existing tenancies. Scotland's have been mainly for
+homes newly advertised, though the Scottish Government now collects more on
+existing tenancies.
+\item Nothing is seasonally adjusted.
+\item Northern Ireland's figures stop two months before the others. The UK figures
+for those two months rest on an estimate for Northern Ireland.
+\item Rents are rounded to the nearest pound, so take changes from \code{index} or the
+change columns.
+}
+}
+
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   rents <- ukh_pipr()
-  tail(rents[rents$region == "United Kingdom", ])
-  flats <- ukh_pipr(property = "flat maisonette")
+  uk <- rents[rents$region == "United Kingdom", ]
+  tail(uk[c("date", "rental_price_gbp", "annual_change_pct")])
 })
 options(op)
 }

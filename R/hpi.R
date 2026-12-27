@@ -1,31 +1,68 @@
 #' UK House Price Index
 #'
-#' Fetches monthly UK House Price Index data for a region from the HM
-#' Land Registry linked data service. Coverage: 405 areas (countries,
-#' regions, counties, local authorities) from January 1995 (England and
-#' Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
+#' Monthly house prices, the price index, price changes and sales volumes for
+#' the UK, its countries and regions, and local authorities, from the UK House
+#' Price Index on HM Land Registry's linked data service.
 #'
-#' The returned data frame includes the headline index, average price,
-#' monthly and annual percentage change, sales volume, and breakdowns
-#' by property type (detached, semi-detached, terraced, flat) and by
-#' buyer type (cash, mortgage, first-time buyer, former owner occupier,
-#' new build, existing property).
+#' # Where each series starts
 #'
-#' Sales volumes lag the headline index by approximately five months
-#' because the Land Registry needs the full transaction set to settle.
+#' | Area | Prices from | Sales volumes from |
+#' |---|---|---|
+#' | United Kingdom | April 1968 | January 2005 |
+#' | England, Wales | April 1968 | January 1995 |
+#' | Scotland | April 1968 | January 2004 |
+#' | Northern Ireland | April 1968 | January 2005 |
+#' | English regions | April 1968, but April 1992 for the North East, South East and East of England, and January 1995 for the North West | January 1995 |
+#' | Counties and local authorities, England and Wales | January 1995 | January 1995 |
+#' | Local authorities, Scotland | January 2004 | January 2004 |
+#' | Local authorities, Northern Ireland | January 2005 | January 2005 |
 #'
-#' @param region Character. Region slug, GSS code, or area name (e.g.
-#'   `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See
-#'   [ukh_regions()] for all 405 areas.
-#' @param from,to Optional character or Date. Start and end dates in
-#'   ISO format (YYYY-MM-DD). Default returns the full available
-#'   history.
-#' @param refresh Logical. Re-download even if cached? Default `FALSE`.
+#' Prices by type of property start with the sales volumes; there are none for
+#' local authorities in Northern Ireland. Prices by type of buyer (cash,
+#' mortgage, first-time buyer, former owner-occupier) start in January 2012, or
+#' January 2011 for first-time buyers in Scotland; there are none for the UK or
+#' Northern Ireland.
 #'
-#' @return A data frame with one row per month. Columns include `date`,
-#'   `region`, `hpi`, `avg_price`, `pct_change_monthly`,
-#'   `pct_change_annual`, `sales_volume`, plus property-type and
-#'   buyer-type average prices.
+#' # Reading the figures
+#'
+#' * Some prices are quarterly, and the same figure is repeated in each of the
+#'   three months: Northern Ireland, the UK before 2002, England, Wales and the
+#'   English regions before 1995, and Scotland before 2004. `frequency` says
+#'   which. Northern Ireland's sales volume in a month is a third of the quarter's.
+#' * Prices for areas smaller than a region are averages of three months.
+#' * The latest two months have no sales volume or new-build price. Land Registry
+#'   holds them back because many sales are not yet registered. The latest prices
+#'   are revised for the same reason.
+#'
+#' @param region The area: a name (`"Westminster"`), a GSS code (`"E09000033"`)
+#'   or Land Registry's own short name (`"city-of-westminster"`).
+#'   [ukh_regions()] lists all 405.
+#' @param from,to First and last month to return, as a date (`"2020-01-31"`),
+#'   month (`"2020-01"`) or year (`2020`). The month that contains the date is
+#'   included. With neither, the whole series is returned.
+#' @param refresh `TRUE` to download again. Otherwise a saved copy is used for up
+#'   to `getOption("ukhousing.cache_max_age", 7)` days.
+#'
+#' @return A data frame with one row per month, in date order:
+#'   \describe{
+#'     \item{date}{First day of the month.}
+#'     \item{region}{Land Registry's short name for the area.}
+#'     \item{hpi}{House price index, January 2023 = 100.}
+#'     \item{avg_price}{Average price, GBP. This is a mix-adjusted figure, not the
+#'       mean of the prices paid.}
+#'     \item{pct_change_monthly, pct_change_annual}{Change in the price, per cent.}
+#'     \item{sales_volume}{Number of sales.}
+#'     \item{avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat}{
+#'       Average price by type of property, GBP.}
+#'     \item{avg_price_cash, avg_price_mortgage, avg_price_new_build, avg_price_existing,
+#'       avg_price_first_time_buyer, avg_price_former_owner}{Average price by type of
+#'       buyer and by age of the property, GBP.}
+#'     \item{frequency}{`"monthly"` or `"quarterly"`.}
+#'   }
+#'
+#' @source HM Land Registry, Registers of Scotland, Land and Property Services
+#'   Northern Ireland and the Office for National Statistics, UK House Price Index.
+#'   \url{https://www.gov.uk/government/publications/about-the-uk-house-price-index}
 #'
 #' @family house price index
 #' @export
@@ -33,73 +70,72 @@
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   # All UK average house prices
+#'   # The UK since 1968
 #'   uk <- ukh_hpi("united-kingdom")
-#'   head(uk)
+#'   range(uk$date)
 #'
-#'   # London, last 10 years
-#'   london <- ukh_hpi("london", from = "2016-01-01")
-#'   tail(london)
+#'   # London since 2016
+#'   london <- ukh_hpi("London", from = 2016)
+#'   tail(london[c("date", "avg_price", "sales_volume")])
 #' })
 #' options(op)
 #' }
 ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
   slug <- ukh_region_slug(region)
   dr <- ukh_date_range(from, to)
+  out <- .hpi_tidy(.hpi_read(slug, region, refresh), slug)
 
-  cache_key <- paste0(
-    "hpi_", slug,
-    if (!is.null(dr$from)) paste0("_from_", dr$from) else "",
-    if (!is.null(dr$to)) paste0("_to_", dr$to) else "",
-    ".csv"
-  )
-  cache_path <- file.path(ukh_cache_dir(), cache_key)
-
-  if (ukh_cache_stale(cache_path, refresh)) {
-    cli_inform(c("i" = "Downloading UK HPI for {.val {slug}}..."))
-    url <- .hpi_csv_url(slug, dr$from, dr$to)
-    tryCatch(ukh_download(url, cache_path), error = function(e) {
-      # Land Registry answers an unknown region with HTTP 400.
-      if (slug %in% hpi_regions$slug) stop(e)
-      near <- .region_suggest(region)
-      cli_abort(c(
-        "Land Registry does not recognise the UK HPI region {.val {region}}.",
-        "i" = if (length(near)) "Did you mean {.val {near}}?",
-        "i" = "Pass a slug, GSS code or area name from {.fn ukh_regions}."
-      ), parent = e)
-    })
-  } else {
-    cli_inform(c("i" = "Loading from cache. Use {.code refresh = TRUE} to re-download."))
+  if (!is.null(dr$from)) {
+    out <- out[out$date >= as.Date(format(dr$from, "%Y-%m-01")), , drop = FALSE]
   }
-
-  raw <- utils::read.csv(cache_path, stringsAsFactors = FALSE, check.names = FALSE)
-  if (nrow(raw) == 0L) {
-    cli_warn(c(
-      "!" = "UK HPI returned no data for region {.val {slug}}.",
-      "i" = "Check the date range; see {.fn ukh_regions} for valid regions."
-    ))
-    return(data.frame(date = as.Date(character(0)), region = character(0),
-                      stringsAsFactors = FALSE))
+  if (!is.null(dr$to)) out <- out[out$date <= dr$to, , drop = FALSE]
+  if (nrow(out) == 0L) {
+    cli_warn("The UK House Price Index has nothing for {.val {slug}} in this period.")
   }
-  .hpi_tidy(raw, slug)
+  rownames(out) <- NULL
+  out
 }
 
-#' Compare UK HPI across multiple regions
+# The whole series for one area. Without both dates the service sends the latest
+# 12 months (no dates) or nothing (`to` alone), so both are always sent and the
+# period asked for is cut out afterwards. That also means one file per area.
+.hpi_read <- function(slug, region, refresh = FALSE) {
+  path <- file.path(ukh_cache_dir(), paste0("hpi_all_", slug, ".csv"))
+  if (ukh_cache_stale(path, refresh)) {
+    cli_inform(c("i" = "Downloading the UK House Price Index for {.val {slug}}."))
+    withCallingHandlers(
+      ukh_download(.hpi_csv_url(slug), path,
+                   what = paste0("the UK House Price Index for \"", slug, "\"")),
+      ukhousing_http = function(e) {
+        # Land Registry answers an area it does not know with HTTP 400.
+        if (identical(e$status, 400L) && !slug %in% hpi_regions$slug) .unknown_region(region)
+      }
+    )
+  }
+  utils::read.csv(path, stringsAsFactors = FALSE, check.names = FALSE, encoding = "UTF-8")
+}
+
+.unknown_region <- function(region) {
+  near <- .region_suggest(region)
+  now <- .replaced_by(region)
+  cli_abort(c(
+    "The UK House Price Index has no area called {.val {region}}.",
+    "i" = if (!is.null(now)) "That district is now part of {now}." else
+      if (length(near)) "Did you mean {.val {near}}?",
+    "i" = "{.fn ukh_regions} lists every area."
+  ), class = c("ukhousing_unknown_area", "ukhousing_error"), call = NULL)
+}
+
+#' Compare the UK House Price Index across areas
 #'
-#' Fetches the UK House Price Index for several regions and returns a
-#' wide data frame with one measure (e.g. average price or annual %
-#' change) as a column per region. Useful for regional comparison charts.
+#' One measure from [ukh_hpi()], with a column for each area.
 #'
-#' @param regions Character vector of region slugs, GSS codes, or names.
-#'   Columns of the result are named by slug.
-#' @param measure Character. Which measure to return. One of
-#'   `"avg_price"`, `"hpi"`, `"pct_change_annual"`, `"pct_change_monthly"`,
-#'   or `"sales_volume"`. Default `"avg_price"`.
-#' @param from,to Optional character or Date. Date range.
-#' @param refresh Logical. Re-download even if cached? Default `FALSE`.
+#' @param regions Areas, as in [ukh_hpi()].
+#' @param measure The column of [ukh_hpi()] to return, `"avg_price"` by default.
+#' @inheritParams ukh_hpi
 #'
-#' @return A wide data frame with a `date` column and one column per
-#'   region.
+#' @return A data frame with `date` and a column for each area, named by Land
+#'   Registry's short name. Months one area has and another does not are `NA`.
 #'
 #' @family house price index
 #' @export
@@ -108,9 +144,8 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
 #'   prices <- ukh_hpi_compare(
-#'     c("london", "manchester", "newcastle-upon-tyne"),
-#'     measure = "avg_price",
-#'     from = "2015-01-01"
+#'     c("London", "Manchester", "Newcastle upon Tyne"),
+#'     from = 2015
 #'   )
 #'   head(prices)
 #' })
@@ -118,154 +153,33 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
 #' }
 ukh_hpi_compare <- function(regions, measure = "avg_price",
                            from = NULL, to = NULL, refresh = FALSE) {
-  if (!is.character(regions) || length(regions) < 1L) {
-    cli_abort("{.arg regions} must be a non-empty character vector.")
+  if (!is.character(regions) || length(regions) < 1L || anyNA(regions)) {
+    cli_abort("{.arg regions} must be a character vector of areas.", call = NULL)
   }
-  valid <- c("avg_price", "hpi", "pct_change_annual",
-             "pct_change_monthly", "sales_volume")
-  if (!measure %in% valid) {
-    cli_abort("{.arg measure} must be one of {.val {valid}}.")
+  if (!is.character(measure) || length(measure) != 1L || !measure %in% .hpi_measures) {
+    cli_abort("{.arg measure} must be one of {.val {(.hpi_measures)}}.", call = NULL)
   }
-
-  results <- lapply(regions, function(r) {
-    df <- ukh_hpi(r, from = from, to = to, refresh = refresh)
-    data.frame(date = df$date, value = df[[measure]], stringsAsFactors = FALSE)
-  })
-
-  # Merge on date
-  out <- results[[1L]]
-  names(out)[2L] <- ukh_region_slug(regions[1L])
-  for (i in seq_along(regions)[-1L]) {
-    r <- results[[i]]
-    names(r)[2L] <- ukh_region_slug(regions[i])
-    out <- merge(out, r, by = "date", all = TRUE)
+  slugs <- vapply(regions, ukh_region_slug, character(1L), USE.NAMES = FALSE)
+  out <- NULL
+  for (i in which(!duplicated(slugs))) {
+    df <- ukh_hpi(regions[i], from = from, to = to, refresh = refresh)
+    one <- stats::setNames(df[c("date", measure)], c("date", slugs[i]))
+    out <- if (is.null(out)) one else merge(out, one, by = "date", all = TRUE)
   }
-  out[order(out$date), , drop = FALSE]
+  out <- out[order(out$date), , drop = FALSE]
+  rownames(out) <- NULL
+  out
 }
 
-#' @noRd
-.hpi_csv_url <- function(slug, from = NULL, to = NULL) {
-  loc <- paste0("http://landregistry.data.gov.uk/id/region/", slug)
-  # Pin the language. Without `lang`, the download sometimes comes back with
-  # Welsh column headers ("Pris cyfartalog Pob math o eiddo") after someone
-  # else has requested the Welsh page, and every measure column then reads NA.
-  params <- list(location = loc, lang = "en")
-  if (!is.null(from)) params$from <- from
-  if (!is.null(to))   params$to <- to
-  q <- paste(paste0(names(params), "=", vapply(params, utils::URLencode, character(1), reserved = TRUE)),
-             collapse = "&")
-  paste0("https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?", q)
-}
-
-#' @noRd
-.hpi_tidy <- function(raw, slug) {
-  # The download CSV has mixed column names across publications.
-  # We standardise the subset we care about.
-  names(raw) <- .hpi_english_names(names(raw))
-  n <- names(raw)
-
-  pick <- function(patterns) {
-    for (p in patterns) {
-      hit <- n[tolower(n) == tolower(p)]
-      if (length(hit) > 0L) return(hit[1L])
-      hit <- n[grepl(p, n, ignore.case = TRUE)]
-      if (length(hit) > 0L) return(hit[1L])
-    }
-    NA_character_
-  }
-
-  get_col <- function(df, patterns) {
-    col <- pick(patterns)
-    if (is.na(col)) return(rep(NA_real_, nrow(df)))
-    v <- df[[col]]
-    if (is.character(v)) suppressWarnings(as.numeric(v)) else as.numeric(v)
-  }
-
-  date_col <- pick(c("Date", "^Period$", "Month", "RefMonth"))
-  if (is.na(date_col)) {
-    cli_abort("Could not find a date column in the UK HPI response.")
-  }
-
-  date_vals <- .parse_hpi_date(raw[[date_col]])
-
-  data.frame(
-    date = date_vals,
-    region = slug,
-    hpi = get_col(raw, c("House price index", "HousePriceIndex", "^HPI$")),
-    avg_price = get_col(raw, c("Average price$", "Average price All property",
-                               "AveragePrice")),
-    # Current downloads label these "Percentage change (monthly) All
-    # property types"; the other patterns cover earlier layouts.
-    pct_change_monthly = get_col(raw, c("^Percentage change \\(monthly\\) All property types$",
-                                        "Monthly change", "PercentageChange",
-                                        "% change monthly")),
-    pct_change_annual = get_col(raw, c("^Percentage change \\(yearly\\) All property types$",
-                                       "Annual change", "PercentageAnnualChange",
-                                       "% change annual")),
-    sales_volume = get_col(raw, c("Sales volume", "SalesVolume")),
-    avg_price_detached = get_col(raw, c("Average price Detached",
-                                        "AveragePriceDetached")),
-    avg_price_semi = get_col(raw, c("Average price Semi-Detached",
-                                    "AveragePriceSemiDetached")),
-    avg_price_terraced = get_col(raw, c("Average price Terraced",
-                                        "AveragePriceTerraced")),
-    avg_price_flat = get_col(raw, c("Average price Flat",
-                                    "AveragePriceFlat")),
-    avg_price_cash = get_col(raw, c("Average price Cash",
-                                    "AveragePriceCash")),
-    avg_price_mortgage = get_col(raw, c("Average price Mortgage",
-                                        "AveragePriceMortgage")),
-    avg_price_new_build = get_col(raw, c("Average price New build",
-                                         "AveragePriceNewBuild")),
-    avg_price_existing = get_col(raw, c("Average price Existing",
-                                        "AveragePriceExistingProperty")),
-    avg_price_first_time_buyer = get_col(raw, c("Average price First-time buyer",
-                                                "Average price First time buyer",
-                                                "AveragePriceFirstTimeBuyer")),
-    avg_price_former_owner = get_col(raw, c("Average price Former owner",
-                                            "AveragePriceFormerOwnerOccupier")),
-    stringsAsFactors = FALSE
-  )
-}
-
-#' @noRd
-.parse_hpi_date <- function(x) {
-  x <- as.character(x)
-  try_fmt <- function(input, format = NULL) {
-    tryCatch({
-      d <- if (is.null(format)) as.Date(input) else as.Date(input, format = format)
-      if (!all(is.na(d))) d else NULL
-    }, error = function(e) NULL)
-  }
-
-  d <- try_fmt(x)
-  if (!is.null(d)) return(d)
-  d <- try_fmt(paste0(x, "-01"))
-  if (!is.null(d)) return(d)
-  for (fmt in c("%d/%m/%Y", "%m/%d/%Y", "%Y/%m/%d")) {
-    d <- try_fmt(x, format = fmt)
-    if (!is.null(d)) return(d)
-  }
-  for (fmt in c("%b %Y", "%B %Y")) {
-    d <- try_fmt(paste("01", x), format = paste("%d", fmt))
-    if (!is.null(d)) return(d)
-  }
-  cli_abort("Could not parse date column in UK HPI response (first value: {.val {x[1L]}}).")
-}
-
-#' Transaction volumes for a region
+#' Number of homes sold each month
 #'
-#' Returns monthly residential transaction counts for a UK region.
-#' This is a thin wrapper over [ukh_hpi()] that extracts the
-#' `sales_volume` column with its date. Transaction volumes lag the
-#' headline index by approximately five months because the Land
-#' Registry needs the full transaction set to settle.
+#' The `sales_volume` column of [ukh_hpi()]. Volumes start in 1995 in England and
+#' Wales, 2004 in Scotland and 2005 in Northern Ireland and the UK. The latest two
+#' months are `NA`, because many of their sales are not yet registered.
 #'
-#' @param region Character. Region slug, GSS code, or area name.
-#' @param from,to Optional. Date range (YYYY-MM-DD).
-#' @param refresh Logical. Re-download? Default `FALSE`.
+#' @inheritParams ukh_hpi
 #'
-#' @return A data frame with `date`, `region`, and `sales_volume`.
+#' @return A data frame with `date`, `region` and `sales_volume`.
 #'
 #' @family house price index
 #' @export
@@ -273,20 +187,78 @@ ukh_hpi_compare <- function(regions, measure = "avg_price",
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   tx <- ukh_transactions("england", from = "2020-01-01")
+#'   tx <- ukh_transactions("England", from = 2020)
 #'   head(tx)
 #' })
 #' options(op)
 #' }
 ukh_transactions <- function(region, from = NULL, to = NULL, refresh = FALSE) {
-  df <- ukh_hpi(region, from = from, to = to, refresh = refresh)
-  df[, c("date", "region", "sales_volume"), drop = FALSE]
+  ukh_hpi(region, from = from, to = to, refresh = refresh)[c("date", "region", "sales_volume")]
 }
 
-# Land Registry serves the same download with Welsh headers when the
-# request (or, intermittently, a request without `lang`) resolves to the
-# Welsh locale. Translate them so files already in the cache still parse.
-#' @noRd
+.hpi_csv_url <- function(slug, from = "1968-01-01", to = format(Sys.Date())) {
+  # Pin the language. Without `lang`, the download sometimes comes back with
+  # Welsh column headers after someone else has asked for the Welsh page.
+  params <- list(location = paste0("http://landregistry.data.gov.uk/id/region/", slug),
+                 lang = "en", from = from, to = to)
+  q <- vapply(params, utils::URLencode, character(1L), reserved = TRUE)
+  paste0("https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?",
+         paste(names(params), q, sep = "=", collapse = "&"))
+}
+
+# Column of the download for each measure.
+.hpi_columns <- c(
+  hpi = "House price index All property types",
+  avg_price = "Average price All property types",
+  pct_change_monthly = "Percentage change (monthly) All property types",
+  pct_change_annual = "Percentage change (yearly) All property types",
+  sales_volume = "Sales volume All property types",
+  avg_price_detached = "Average price Detached houses",
+  avg_price_semi = "Average price Semi-detached houses",
+  avg_price_terraced = "Average price Terraced houses",
+  avg_price_flat = "Average price Flats and maisonettes",
+  avg_price_cash = "Average price Cash purchases",
+  avg_price_mortgage = "Average price Mortgage purchases",
+  avg_price_new_build = "Average price New build",
+  avg_price_existing = "Average price Existing properties",
+  avg_price_first_time_buyer = "Average price First-time buyers",
+  avg_price_former_owner = "Average price Former owner-occupiers"
+)
+.hpi_measures <- names(.hpi_columns)
+
+.hpi_tidy <- function(raw, slug) {
+  names(raw) <- .hpi_english_names(names(raw))
+  gone <- setdiff(c("Period", "Reporting period", .hpi_columns), names(raw))
+  if (length(gone)) {
+    cli_abort(c(
+      "The UK House Price Index download has changed.",
+      "x" = "Missing column{?s}: {.val {gone}}.",
+      "i" = "Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
+    ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
+  }
+  num <- function(v) if (is.character(v)) suppressWarnings(as.numeric(v)) else as.numeric(v)
+  out <- data.frame(date = .hpi_date(raw[["Period"]]), region = rep(slug, nrow(raw)),
+                    stringsAsFactors = FALSE)
+  for (m in .hpi_measures) out[[m]] <- num(raw[[.hpi_columns[[m]]]])
+  out$frequency <- as.character(raw[["Reporting period"]])
+  out <- out[order(out$date), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+# "2020-01" as the first of the month.
+.hpi_date <- function(x) {
+  x <- as.character(x)
+  ok <- grepl("^[0-9]{4}-(0[1-9]|1[0-2])$", x)
+  if (!all(ok)) {
+    cli_abort("Could not read the month {.val {x[!ok][1L]}} in the UK House Price Index download.",
+              class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
+  }
+  as.Date(paste0(x, rep("-01", length(x))), format = "%Y-%m-%d")
+}
+
+# Land Registry has at times served the English address with Welsh headers.
+# Translate them, so that such a file still reads.
 .hpi_english_names <- function(n) {
   cy <- c(
     "Newid canrannol \\(blynyddol\\)" = "Percentage change (yearly)",

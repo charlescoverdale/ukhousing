@@ -4,58 +4,58 @@
 \alias{ukh_waiting_list}
 \title{Households on housing waiting lists in England}
 \source{
-Ministry of Housing, Communities and Local Government, Live
-Table 600, from Local Authority Housing Statistics and earlier returns.
-Accredited official statistics.
+Ministry of Housing, Communities and Local Government, Live Table 600.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-rents-lettings-and-tenancies}
 }
 \usage{
 ukh_waiting_list(area = NULL, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or English regions, as names (\code{"Manchester"}, \code{"London"})
+or GSS codes. The code of an abolished district finds the council that replaced
+it.}
 
-\item{from, to}{Optional first and last year, as \code{2015} (the stock on 31
-March 2015). A financial year such as \code{"2014-15"} means its last day,
-31 March 2015.}
+\item{from, to}{First and last year: \code{2015} is 31 March 2015, and so is
+\code{"2014-15"}.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year}, \code{gss_code}, \code{la_name},
-\code{region_code}, \code{region_name} and \code{households}. Requires the
-\pkg{readODS} package.
+A data frame with \code{year}, \code{gss_code}, \code{la_name}, \code{region_code},
+\code{region_name} and \code{households}. Needs the \pkg{readODS} package.
 }
 \description{
-Households on each English local authority's housing register (its
-waiting list for social housing) on 31 March, from MHCLG Live Table 600
-(1987 onwards).
+Households on each English council's housing register (its waiting list for social
+housing) since 1987, from MHCLG's Live Table 600.
 }
 \details{
-A register is not a count of households in need. Councils decide who may
-join and how often to remove households who no longer need to move, and
-many cut their registers after the Localism Act 2011 let them restrict
-who qualifies, so changes over time and differences between councils
-partly reflect policy. Until 2018 the count is for 1 April rather than
-31 March. Telford and Wrekin has had no register since March 2021.
-Values MHCLG imputed for councils that did not report are included;
-values it could not impute are \code{NA}.
-
-Local authorities are on current boundaries: registers of districts
-since abolished are added into the authority that covers the area now.
+A register is not a count of households in need:
+\itemize{
+\item Councils decide who may join and how often to remove people who no longer need
+to move. The Localism Act 2011 let them restrict who qualifies. Changes over
+time and differences between councils partly reflect that.
+\item A household can be on more than one register, so England's total counts some
+more than once. Council tenants waiting for a transfer are left out; tenants of
+other social landlords are not.
+\item The date is 31 March from 2019 and 1 April before. Figures before 2012 are less
+reliable.
+\item Telford and Wrekin has had no register since March 2021. Epping Forest changed
+what it counts in 2022-23.
+\item MHCLG's estimates for councils that did not report are included. Where it made
+none the value is \code{NA}.
+\item Councils are on present boundaries. Districts abolished since are added to the
+council that replaced them.
+}
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  wl <- ukh_waiting_list(from = 2010)
+  wl <- ukh_waiting_list(from = 2015)
   aggregate(households ~ year, wl, sum)
 
-  ukh_waiting_list("London", from = 2026)
+  head(ukh_waiting_list("London", from = 2025))
 })
 options(op)
 }

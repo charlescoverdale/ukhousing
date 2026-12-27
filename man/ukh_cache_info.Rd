@@ -11,9 +11,8 @@ A list with elements \code{dir}, \code{n_files}, \code{size_bytes},
 \code{size_human}, and \code{files} (a data frame).
 }
 \description{
-Returns information about the local cache: where it lives, how many
-files it contains, and how much disk space they take. Useful when
-debugging stale results or deciding whether to call \code{\link[=ukh_clear_cache]{ukh_clear_cache()}}.
+Where the saved files are, how many there are and how much space they take.
+Price Paid files are much the largest.
 }
 \examples{
 \donttest{

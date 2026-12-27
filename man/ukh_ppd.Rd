@@ -2,7 +2,11 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd}
 \alias{ukh_ppd}
-\title{Price Paid Data}
+\title{Price Paid Data: individual property sales}
+\source{
+HM Land Registry, Price Paid Data.
+\url{https://www.gov.uk/guidance/about-the-price-paid-data}
+}
 \usage{
 ukh_ppd(
   year = as.integer(format(Sys.Date(), "\%Y")),
@@ -18,77 +22,105 @@ ukh_ppd(
 )
 }
 \arguments{
-\item{year}{Integer. Year of transactions to fetch. Defaults to the
-current calendar year.}
+\item{year}{Year of the sales, 1995 or later. The current year by default; Land
+Registry has no file for it until its first sales are published.}
 
-\item{la}{Optional character. Local authority name, matched against
-the \code{district} field ignoring case, spacing and a leading "City of"
-or "The", so \code{"Westminster"} finds "CITY OF WESTMINSTER" and
-\code{"Vale of Glamorgan"} finds "THE VALE OF GLAMORGAN". The City of
-London keeps its prefix, so \code{"London"} does not match it.}
+\item{la}{Councils: names (\code{"Westminster"}, \code{"Somerset"}), GSS codes
+(\code{"E06000066"}) or old district names (\code{"Mendip"}). See the section on
+councils below.}
 
-\item{postcode}{Optional character. Postcode or postcode prefix.}
+\item{postcode}{Postcodes, in full (\code{"E1 6AN"}) or in part: a sector (\code{"E1 6"}),
+a district (\code{"E1"}) or an area (\code{"E"}). A district does not run into its
+neighbours: \code{"E1"} finds E1 and E1W, not E10 to E18.}
 
-\item{property_type}{Optional character. One of \code{"detached"},
-\code{"semi"}, \code{"terraced"}, \code{"flat"}, or \code{"other"}. Also accepts the
-single-letter codes \code{"D"}, \code{"S"}, \code{"T"}, \code{"F"}, \code{"O"}.}
+\item{property_type}{\code{"detached"}, \code{"semi"}, \code{"terraced"}, \code{"flat"} or
+\code{"other"}, or the letters the data use (\code{"D"}, \code{"S"}, \code{"T"}, \code{"F"}, \code{"O"}).}
 
-\item{new_build}{Optional logical. If \code{TRUE}, only newly built
-properties. If \code{FALSE}, only established properties.}
+\item{new_build}{\code{TRUE} for newly built homes only, \code{FALSE} for others only.}
 
-\item{tenure}{Optional character. \code{"freehold"} or \code{"leasehold"}.}
+\item{tenure}{\code{"freehold"} or \code{"leasehold"}.}
 
-\item{category}{Optional character. \code{"A"} (standard price paid: a
-sale at full market value to a private individual) or \code{"B"}
-(additional price paid: repossessions, buy-to-let and other sales
-to companies, transfers under a power of sale, and every "other"
-property type). \code{"standard"} and \code{"additional"} also work. Default
-\code{NULL} keeps both. Land Registry's House Price Index uses category A
-only; category B was about 17\% of 2025 sales.}
+\item{category}{\code{"A"} or \code{"standard"} for single homes sold at full value;
+\code{"B"} or \code{"additional"} for the rest: repossessions, buy-to-let purchases that
+can be identified by a mortgage, sales to companies and other bodies, and
+every property of type "other". \code{NULL}, the default, keeps both. Category B
+has been recorded only since October 2013. The House Price Index counts about
+the same sales as category A: 755,379 in 2024, against 764,804 in category A
+and 932,974 in both.}
 
-\item{from, to}{Optional character or Date. Date range within the
-year (YYYY-MM-DD).}
+\item{from, to}{First and last day of sale, as a date, month or year.}
 
-\item{refresh}{Logical. Re-download the yearly file even if cached?
-Default \code{FALSE}. Land Registry republishes every yearly file each
-month as late registrations arrive; a cached copy more than
-\code{getOption("ukhousing.cache_max_age", 7)} days old is re-downloaded
-when the published file has changed.}
+\item{refresh}{\code{TRUE} to download the year again. Otherwise a saved copy more
+than \code{getOption("ukhousing.cache_max_age", 7)} days old is replaced only when
+the size of Land Registry's file has changed.}
 }
 \value{
-A data frame of individual transactions with columns
-\code{transaction_id}, \code{price}, \code{date}, \code{postcode}, \code{property_type},
-\code{new_build}, \code{tenure}, \code{paon}, \code{saon}, \code{street}, \code{locality},
-\code{town}, \code{district}, \code{county}, \code{category}, \code{record_status}. Codes are
-as published: \code{property_type} D, S, T, F or O; \code{new_build} Y or N;
-\code{tenure} F or L; \code{category} A or B.
+A data frame with a row for each sale and the columns of Land
+Registry's file: \code{transaction_id}, \code{price} (GBP), \code{date} (of the transfer
+deed), \code{postcode}, \code{property_type} (D, S, T, F or O), \code{new_build} (Y or N),
+\code{tenure} (F freehold, L leasehold), \code{paon} (house name or number), \code{saon}
+(flat), \code{street}, \code{locality}, \code{town}, \code{district}, \code{county}, \code{category} (A or
+B) and \code{record_status}.
 }
 \description{
-Fetches individual property transaction records from the HM Land
-Registry Price Paid Data, filtered by local authority, postcode,
-property type, and other criteria.
+Every sale of a home in England and Wales recorded in HM Land Registry's Price
+Paid Data in one year, filtered by council, postcode, type of property and so
+on. Price Paid Data starts in 1995.
 }
 \details{
-The full yearly CSV is ~150 MB (about 900,000 transactions). This
-function downloads the yearly file, caches it, and then filters in
-memory. Memory footprint during the call is roughly 1 GB because R
-data frames are considerably larger than the source CSV; on
-memory-constrained machines, prefer \code{\link[=ukh_ppd_address]{ukh_ppd_address()}} for
-postcode lookups or \code{\link[=ukh_ppd_summary]{ukh_ppd_summary()}} for aggregated stats.
-Subsequent queries against the same year use the cache. For
-multi-year queries, call the function once per year or use
-\code{\link[=ukh_ppd_years]{ukh_ppd_years()}}.
+The first call for a year downloads the whole of England and Wales for that
+year: 110 to 240 MB, 0.6 to 1.3 million sales, and about 1 GB of memory while R
+reads it. Later calls read a saved copy in a few seconds. For one postcode,
+\code{\link[=ukh_ppd_address]{ukh_ppd_address()}} needs no download.
+
+The latest two months are incomplete, because sales reach the data only when
+they are registered, usually 2 weeks to 2 months later. Late registrations are
+added to the file for the year of the sale.
 }
+\section{Councils and old districts}{
+A record keeps the name its district had when the sale was registered.
+Sales in Somerset registered until 2023 are under Mendip, Sedgemoor and other
+districts that no longer exist, so looking for "SOMERSET" alone would silently
+miss them.
+\code{la} therefore includes the districts a council replaced, and says so in a
+message. The \code{district} column is left as recorded. To get an old district
+alone, ask for it by name: \code{la = "Mendip"}.
+
+Which old district belongs to which council was worked out from the postcodes
+sold in both periods (\code{data-raw/ppd_districts.R} in the GitHub repository) and
+agrees with the Ministry of Housing's own list for all 375 English districts
+the two share. Nearly all old districts lie wholly in one council. Five that
+were split between councils in 1996 to 1998 are given to the one with most of
+their sales: Boothferry (72 per cent in the East Riding of Yorkshire), Glyndwr
+(77 per cent in Denbighshire), Leominster (89 per cent in Herefordshire), Lliw
+Valley (70 per cent in Swansea) and Taff-Ely (95 per cent in Rhondda Cynon
+Taf).
+
+Names cannot show where a boundary moved but the districts stayed. That matters
+most for York before April 1996: 39 per cent of the sales of 1995 in what is now
+York were recorded under Ryedale, Selby and Harrogate. For Herefordshire (Malvern
+Hills) and Gloucester (Stroud) the figure is 13 to 14 per cent.
+}
+
+\section{Using the data}{
+Land Registry asks anyone who publishes Price Paid Data to add: "Contains HM Land
+Registry data © Crown copyright and database right 2021. This data is licensed
+under the Open Government Licence v3.0."
+
+That licence does not cover the address columns, from \code{postcode} and \code{paon} to
+\code{county}, which rest on Royal Mail and Ordnance Survey data. They may be used for
+personal or non-commercial purposes, and to show residential property prices. For
+anything else,
+\href{https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads}{Royal Mail's permission}
+is needed.
+}
+
 \examples{
-\donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Westminster flats sold in 2024
-  wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat")
-  head(wm)
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Flats sold in Westminster in 2024
+wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
+median(wm$price)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other price paid data:

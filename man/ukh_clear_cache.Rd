@@ -10,8 +10,8 @@ ukh_clear_cache()
 Invisibly returns \code{NULL}.
 }
 \description{
-Deletes all locally cached UK housing data files. The next call to
-any data function will re-download fresh data.
+Deletes the files that ukhousing has saved. The next call to a function
+downloads its data again.
 }
 \details{
 In a folder set with \code{options(ukhousing.cache_dir = )}, only files that

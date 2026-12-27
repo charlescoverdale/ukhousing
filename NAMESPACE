@@ -36,14 +36,3 @@ importFrom(cli,
   cli_inform,
   cli_warn
 )
-importFrom(jsonlite,fromJSON)
-importFrom(stats,
-  median,
-  setNames
-)
-importFrom(tools,R_user_dir)
-importFrom(utils,
-  URLencode,
-  read.csv,
-  unzip
-)

@@ -3,53 +3,94 @@
 \name{ukh_hpi}
 \alias{ukh_hpi}
 \title{UK House Price Index}
+\source{
+HM Land Registry, Registers of Scotland, Land and Property Services
+Northern Ireland and the Office for National Statistics, UK House Price Index.
+\url{https://www.gov.uk/government/publications/about-the-uk-house-price-index}
+}
 \usage{
 ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{region}{Character. Region slug, GSS code, or area name (e.g.
-\code{"city-of-westminster"}, \code{"Westminster"}, \code{"E09000033"}). See
-\code{\link[=ukh_regions]{ukh_regions()}} for all 405 areas.}
+\item{region}{The area: a name (\code{"Westminster"}), a GSS code (\code{"E09000033"})
+or Land Registry's own short name (\code{"city-of-westminster"}).
+\code{\link[=ukh_regions]{ukh_regions()}} lists all 405.}
 
-\item{from, to}{Optional character or Date. Start and end dates in
-ISO format (YYYY-MM-DD). Default returns the full available
-history.}
+\item{from, to}{First and last month to return, as a date (\code{"2020-01-31"}),
+month (\code{"2020-01"}) or year (\code{2020}). The month that contains the date is
+included. With neither, the whole series is returned.}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
+to \code{getOption("ukhousing.cache_max_age", 7)} days.}
 }
 \value{
-A data frame with one row per month. Columns include \code{date},
-\code{region}, \code{hpi}, \code{avg_price}, \code{pct_change_monthly},
-\code{pct_change_annual}, \code{sales_volume}, plus property-type and
-buyer-type average prices.
+A data frame with one row per month, in date order:
+\describe{
+\item{date}{First day of the month.}
+\item{region}{Land Registry's short name for the area.}
+\item{hpi}{House price index, January 2023 = 100.}
+\item{avg_price}{Average price, GBP. This is a mix-adjusted figure, not the
+mean of the prices paid.}
+\item{pct_change_monthly, pct_change_annual}{Change in the price, per cent.}
+\item{sales_volume}{Number of sales.}
+\item{avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat}{
+Average price by type of property, GBP.}
+\item{avg_price_cash, avg_price_mortgage, avg_price_new_build, avg_price_existing,
+avg_price_first_time_buyer, avg_price_former_owner}{Average price by type of
+buyer and by age of the property, GBP.}
+\item{frequency}{\code{"monthly"} or \code{"quarterly"}.}
+}
 }
 \description{
-Fetches monthly UK House Price Index data for a region from the HM
-Land Registry linked data service. Coverage: 405 areas (countries,
-regions, counties, local authorities) from January 1995 (England and
-Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
+Monthly house prices, the price index, price changes and sales volumes for
+the UK, its countries and regions, and local authorities, from the UK House
+Price Index on HM Land Registry's linked data service.
 }
-\details{
-The returned data frame includes the headline index, average price,
-monthly and annual percentage change, sales volume, and breakdowns
-by property type (detached, semi-detached, terraced, flat) and by
-buyer type (cash, mortgage, first-time buyer, former owner occupier,
-new build, existing property).
+\section{Where each series starts}{
+\tabular{lll}{
+   Area \tab Prices from \tab Sales volumes from \cr
+   United Kingdom \tab April 1968 \tab January 2005 \cr
+   England, Wales \tab April 1968 \tab January 1995 \cr
+   Scotland \tab April 1968 \tab January 2004 \cr
+   Northern Ireland \tab April 1968 \tab January 2005 \cr
+   English regions \tab April 1968, but April 1992 for the North East, South East and East of England, and January 1995 for the North West \tab January 1995 \cr
+   Counties and local authorities, England and Wales \tab January 1995 \tab January 1995 \cr
+   Local authorities, Scotland \tab January 2004 \tab January 2004 \cr
+   Local authorities, Northern Ireland \tab January 2005 \tab January 2005 \cr
+}
 
-Sales volumes lag the headline index by approximately five months
-because the Land Registry needs the full transaction set to settle.
+
+Prices by type of property start with the sales volumes; there are none for
+local authorities in Northern Ireland. Prices by type of buyer (cash,
+mortgage, first-time buyer, former owner-occupier) start in January 2012, or
+January 2011 for first-time buyers in Scotland; there are none for the UK or
+Northern Ireland.
 }
+
+\section{Reading the figures}{
+\itemize{
+\item Some prices are quarterly, and the same figure is repeated in each of the
+three months: Northern Ireland, the UK before 2002, England, Wales and the
+English regions before 1995, and Scotland before 2004. \code{frequency} says
+which. Northern Ireland's sales volume in a month is a third of the quarter's.
+\item Prices for areas smaller than a region are averages of three months.
+\item The latest two months have no sales volume or new-build price. Land Registry
+holds them back because many sales are not yet registered. The latest prices
+are revised for the same reason.
+}
+}
+
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All UK average house prices
+  # The UK since 1968
   uk <- ukh_hpi("united-kingdom")
-  head(uk)
+  range(uk$date)
 
-  # London, last 10 years
-  london <- ukh_hpi("london", from = "2016-01-01")
-  tail(london)
+  # London since 2016
+  london <- ukh_hpi("London", from = 2016)
+  tail(london[c("date", "avg_price", "sales_volume")])
 })
 options(op)
 }

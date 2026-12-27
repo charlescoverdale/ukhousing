@@ -4,37 +4,33 @@
 \alias{ukh_sparql}
 \title{Run a SPARQL query}
 \usage{
-ukh_sparql(query, endpoint = "land-registry", timeout = 60L)
+ukh_sparql(query, endpoint = "land-registry", timeout = 60)
 }
 \arguments{
-\item{query}{Character. A SPARQL query string.}
+\item{query}{A SPARQL \code{SELECT} or \code{ASK} query.}
 
-\item{endpoint}{Character. \code{"land-registry"} (default), or a full URL
-to any SPARQL endpoint.}
+\item{endpoint}{\code{"land-registry"} (default) or the address of another SPARQL
+endpoint.}
 
-\item{timeout}{Integer. Request timeout in seconds. Default \code{60}.}
+\item{timeout}{Seconds to wait for an answer.}
 }
 \value{
-A data frame of bindings. Column names match the SELECT
-variables in the query.
+For \code{SELECT}, a data frame with a column for each variable and a row for
+each result. Every column is text, and a variable with no value is \code{NA}. A
+query that finds nothing gives no rows. For \code{ASK}, one row with the column
+\code{boolean}.
 }
 \description{
-Runs a SPARQL query against one of the supported endpoints and
-returns the result as a data frame. Useful for queries that aren't
-covered by the dedicated helpers, including custom HPI aggregations
-and Price Paid Data lookups by postcode.
-}
-\details{
-The Land Registry endpoint is free, requires no authentication, and
-covers HPI and Price Paid Data. MHCLG's Open Data Communities
-endpoint was retired in 2026, so \code{endpoint = "opendatacommunities"}
-now stops with an error.
+Sends a SPARQL query to Land Registry's linked data service, or to another
+endpoint, and returns the answer as a data frame. Use it for questions the other
+functions do not cover. The service holds the UK House Price Index and Price
+Paid Data. It needs no key.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All HPI observations for Westminster in January 2020
+  # Westminster's index and average price in January 2020
   q <- '
   PREFIX ukhpi: <http://landregistry.data.gov.uk/def/ukhpi/>
   SELECT ?hpi ?avgPrice WHERE {

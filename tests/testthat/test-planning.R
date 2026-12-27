@@ -1,153 +1,132 @@
-test_that("ukh_planning validates dataset arg", {
-  expect_error(ukh_planning(dataset = NULL))
-  expect_error(ukh_planning(dataset = 123))
-  expect_error(ukh_planning(dataset = c("a", "b")))
-})
+# The register of organisations is the one planning.data.gov.uk served on
+# 27 December 2026. Records are made up: only their paging and layout matter.
 
-test_that("ukh_planning validates limit", {
-  expect_error(ukh_planning("planning-application", limit = 0))
-  expect_error(ukh_planning("planning-application", limit = "10"))
-})
+org <- function(x) quietly(.planning_org(x))
 
-test_that("ukh_planning live query", {
-  skip_on_cran()
-  skip_if_offline()
-  df <- ukh_planning("brownfield-land", limit = 10)
-  expect_s3_class(df, "data.frame")
-})
-
-test_that("ukh_planning_datasets returns a data frame", {
-  skip_on_cran()
-  skip_if_offline()
-  df <- ukh_planning_datasets()
-  expect_s3_class(df, "data.frame")
-  expect_true(nrow(df) > 0)
-})
-
-# A small organisation register in the shape planning.data.gov.uk serves.
-local_fake_orgs <- function(env = parent.frame()) {
-  dir <- withr::local_tempdir("ukh_orgs_", .local_envir = env)
-  withr::local_options(ukhousing.cache_dir = dir, .local_envir = env)
-  org <- function(entity, name, gss, end = "") {
-    list(entity = entity, name = name, `statistical-geography` = gss,
-         `end-date` = end)
+# A dataset of `n` records, served page by page.
+planning_web <- function(n) {
+  function(req) {
+    if (!grepl("/entity\\.", req$url)) return(.web(req))
+    q <- httr2::url_parse(req$url)$query
+    from <- as.integer(q$offset)
+    ids <- seq_len(n)
+    ids <- ids[ids > from & ids <= from + as.integer(q$limit)]
+    if (grepl("geojson", req$url)) {
+      feature <- function(i) list(
+        type = "Feature",
+        geometry = list(type = "Point", coordinates = c(-1, 53 + i / 1e4)),
+        # `notes` is on the later records only, and `reference` looks like a number at first.
+        properties = c(list(entity = i, reference = if (i <= 500) as.character(i) else paste0("A", i)),
+                       if (i > 500) list(notes = "late"))
+      )
+      body <- list(type = "FeatureCollection", features = lapply(ids, feature))
+    } else {
+      body <- list(entities = lapply(ids, function(i) list(entity = i, name = paste("Site", i))))
+    }
+    .answer(charToRaw(jsonlite::toJSON(body, auto_unbox = TRUE)), type = "application/json")
   }
-  reg <- list(organisations = list(
-    `local-authority` = list(
-      org(387, "City of Westminster", "E09000033"),
-      org(207, "Manchester City Council", "E08000003"),
-      org(147, "Greater Manchester Combined Authority", "E47000001"),
-      org(185, "Hull City Council", "E06000010"),
-      org(203, "City of London Corporation", "E09000001"),
-      org(45, "Buckinghamshire County Council", "E10000002", "2020-03-31"),
-      org(67, "Buckinghamshire Council", "E06000060")
-    ),
-    `national-park-authority` = list(
-      org(400, "Dartmoor National Park Authority", "E26000001")
-    )
-  ))
-  jsonlite::write_json(reg, file.path(dir, "planning_organisations.json"),
-                       auto_unbox = TRUE)
-  invisible(dir)
 }
 
-test_that(".planning_org resolves names, GSS codes and entity numbers", {
-  local_fake_orgs()
-  expect_equal(.planning_org("Westminster")$entity, 387)
-  expect_equal(.planning_org("Westminster City Council")$entity, 387)
-  expect_equal(.planning_org("E09000033")$entity, 387)
-  expect_equal(.planning_org(387)$entity, 387)
-  expect_equal(.planning_org("Manchester")$entity, 207)
-  expect_equal(.planning_org("Greater Manchester")$entity, 147)
-  expect_equal(.planning_org("City of London")$entity, 203)
-  expect_equal(.planning_org("Dartmoor National Park Authority")$entity, 400)
+test_that("every council finds its own organisation, by name and by code", {
+  serve_fixtures()
+  register <- .planning_orgs()
+  # Codes that the register has not updated: Barnsley and Sheffield.
+  code <- lad_regions$gss_code
+  code[code == "E08000038"] <- "E08000016"
+  code[code == "E08000039"] <- "E08000019"
+  for (i in seq_len(nrow(lad_regions))) {
+    by_name <- org(lad_regions$la_name[i])
+    expect_equal(by_name$group, "local-authority")
+    expect_equal(by_name$gss_code, code[i])
+    expect_equal(org(lad_regions$gss_code[i])$entity, by_name$entity)
+  }
+  expect_true(any(register$group == "local-resilience-forum" & register$name == "Kent"))
 })
 
-test_that(".planning_org reaches names the register spells differently", {
-  local_fake_orgs()
-  # "Kingston upon Hull" is the ONS name; the register says "Hull City
-  # Council". The UK HPI table links the two through the GSS code.
-  expect_equal(.planning_org("Kingston upon Hull")$entity, 185)
+test_that("counties and parks are found, and forums of the same name are not", {
+  serve_fixtures()
+  expect_equal(org("Kent")$name, "Kent County Council")
+  expect_equal(org("Dorset")$name, "Dorset Council")
+  expect_equal(org("Northumberland")$group, "local-authority")
+  expect_equal(org("Peak District National Park")$group, "national-park-authority")
+  expect_equal(org("City of London")$gss_code, "E09000001")
+  expect_equal(org("Hull")$gss_code, "E06000010")
+  expect_equal(org(as.character(org("Leeds")$entity))$gss_code, "E08000035")
 })
 
-test_that(".planning_org prefers the current authority", {
-  local_fake_orgs()
-  expect_equal(.planning_org("Buckinghamshire")$entity, 67)
+test_that("the organisation used is named, and one that has gone is explained", {
+  serve_fixtures()
+  expect_message(.planning_org("Westminster"), "Records supplied by .*Westminster")
+  expect_message(old <- .planning_org("Mendip"), "was abolished on")
+  expect_true(nzchar(old$end_date))
+  for (x in c("London", "England", "North West", "Wales", "Cardiff")) {
+    expect_error(quietly(ukh_planning("tree", la = x)), "not a planning authority|covers England only",
+                 class = "ukhousing_unknown_area")
+  }
+  expect_error(org("Westminister"), "Did you mean .*Westminster")
+  expect_error(org("99999999"), "entity number")
+  expect_error(org("S12000036"), "covers England only")
+  expect_error(org(c("Kent", "Leeds")), "one authority")
 })
 
-test_that(".planning_org rejects unknown authorities", {
-  local_fake_orgs()
-  expect_error(.planning_org("Westminister"), "City of Westminster")
-  expect_error(.planning_org("Cardiff"), "England only")
-  expect_error(.planning_org("E99999999"), "GSS code")
-  expect_error(.planning_org(999999), "entity number")
-  expect_error(.planning_org(c("a", "b")))
+test_that("records are fetched in pages up to the limit", {
+  asked <- serve_fixtures(planning_web(1200L))
+  d <- quietly(ukh_planning("tree"))
+  expect_equal(as.integer(d$entity), 1:1000)
+  expect_length(asked(), 2L)
+  expect_equal(nrow(quietly(ukh_planning("tree", limit = Inf))), 1200L)
+  expect_equal(nrow(quietly(ukh_planning("tree", limit = 3))), 3L)
+  expect_length(quietly(ukh_planning("tree", limit = 600, format = "raw")), 600L)
+  expect_error(ukh_planning("tree", limit = 2.5), "whole number")
+  expect_error(ukh_planning("tree", limit = 0), "whole number")
+  expect_error(ukh_planning(""), "dataset")
 })
 
-test_that("ukh_planning sends the organisation filter the API reads", {
-  local_fake_orgs()
-  seen <- NULL
-  httr2::local_mocked_responses(function(req) {
-    seen <<- req$url
-    httr2::response(200, headers = list("content-type" = "application/json"),
-                    body = charToRaw('{"entities":[{"entity":1,"organisation-entity":387}]}'))
+test_that("map data longer than one page is joined", {
+  skip_if_not_installed("sf")
+  serve_fixtures(planning_web(1200L))
+  m <- quietly(ukh_planning("tree", limit = Inf, format = "sf"))
+  expect_s3_class(m, "sf")
+  expect_equal(nrow(m), 1200L)
+  expect_equal(as.integer(m$entity), 1:1200)
+  # A column whose type or presence differs between pages survives as text.
+  expect_equal(m$reference[c(1, 501, 1200)], c("1", "A501", "A1200"))
+  expect_equal(sum(is.na(m$notes)), 500L)
+  expect_equal(unname(sf::st_coordinates(m)[1200, "Y"]), 53.12)
+  serve_fixtures(planning_web(0L))
+  expect_warning(none <- quietly(ukh_planning("tree", format = "sf")), "no .*tree.* records")
+  expect_s3_class(none, "sf")
+  expect_equal(nrow(none), 0L)
+})
+
+test_that("a page that cannot be read is an error, not a shorter answer", {
+  skip_if_not_installed("sf")
+  whole <- planning_web(1200L)
+  serve_fixtures(function(req) {
+    if (grepl("offset=500", req$url)) {
+      return(.answer(charToRaw('{"features":[{"type":"Feature","geometry":{"type":"Poi"}}]}'),
+                     type = "application/json"))
+    }
+    whole(req)
   })
-  df <- ukh_planning("conservation-area", la = "Westminster", limit = 10)
-  expect_match(seen, "organisation_entity=387", fixed = TRUE)
-  expect_equal(nrow(df), 1L)
+  expect_error(suppressWarnings(quietly(ukh_planning("tree", limit = Inf, format = "sf"))),
+               class = "ukhousing_layout")
 })
 
-test_that("ukh_planning pages through results 500 at a time", {
-  offsets <- integer(0)
-  httr2::local_mocked_responses(function(req) {
-    q <- httr2::url_parse(req$url)$query
-    offsets <<- c(offsets, as.integer(q$offset))
-    n <- if (as.integer(q$offset) < 1000L) as.integer(q$limit) else 3L
-    ents <- paste0('{"entity":', seq_len(n), '}', collapse = ",")
-    httr2::response(200, headers = list("content-type" = "application/json"),
-                    body = charToRaw(paste0('{"entities":[', ents, ']}')))
-  })
-  df <- ukh_planning("brownfield-land", limit = 5000)
-  expect_equal(offsets, c(0L, 500L, 1000L))
-  expect_equal(nrow(df), 1003L)
+test_that("the most the service will return is reported", {
+  serve_fixtures(planning_web(12000L))
+  expect_warning(d <- quietly(ukh_planning("tree", limit = Inf)), "Stopped at 10,000")
+  expect_equal(nrow(d), 10000L)
 })
 
-test_that("ukh_planning turns error bodies into errors", {
-  httr2::local_mocked_responses(function(req) {
-    httr2::response(200, headers = list("content-type" = "application/json"),
-                    body = charToRaw('{"detail":"This search took too long to complete."}'))
-  })
-  expect_error(ukh_planning("brownfield-land", limit = 10), "took too long")
-})
-
-test_that("ukh_planning reports unknown datasets", {
-  httr2::local_mocked_responses(function(req) {
-    httr2::response(422, headers = list("content-type" = "application/json"),
-                    body = charToRaw('{"detail":[{"msg":"Requested datasets do not exist: nope."}]}'))
-  })
-  expect_error(ukh_planning("nope", limit = 10), "do not exist")
-})
-
-test_that("ukh_planning warns when a query finds nothing", {
-  httr2::local_mocked_responses(function(req) {
-    httr2::response(200, headers = list("content-type" = "application/json"),
-                    body = charToRaw('{"entities":[],"links":{}}'))
-  })
-  expect_warning(df <- ukh_planning("planning-application", limit = 10), "no")
-  expect_equal(nrow(df), 0L)
-})
-
-test_that("ukh_planning filters by local authority live", {
-  skip_on_cran()
-  skip_if_offline()
-  df <- ukh_planning("conservation-area", la = "Westminster")
-  expect_true(nrow(df) > 0)
-  expect_true(all(df$organisation.entity == "387"))
-})
-
-test_that("ukh_planning's default limit is accepted live", {
-  skip_on_cran()
-  skip_if_offline()
-  df <- ukh_planning("brownfield-land")
-  expect_equal(nrow(df), 1000L)
+test_that("the service's explanations reach the user", {
+  say <- function(status, body) function(req) {
+    .answer(charToRaw(body), status = status, type = "application/json")
+  }
+  serve_fixtures(say(422L, '{"detail":[{"msg":"Requested datasets do not exist: treee."}]}'))
+  expect_error(ukh_planning("treee"), "do not exist", class = "ukhousing_http")
+  serve_fixtures(say(200L, '{"detail":"This search took too long"}'))
+  expect_error(ukh_planning("tree"), "took too long", class = "ukhousing_http")
+  serve_fixtures(say(200L, '{"datasets":[]}'))
+  expect_error(ukh_planning_datasets(), class = "ukhousing_layout")
 })

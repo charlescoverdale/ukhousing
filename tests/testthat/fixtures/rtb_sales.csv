@@ -1,0 +1,78 @@
+"LA_Code","la_name","RGN25CD","RGN25NM","LAD25CD","LAD25NM","Year","Eligible_Sale_Type_1","Eligible_Sale_Type_2","Units"
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2006-07","All Eligible Sales","Unknown",22
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2007-08","All Eligible Sales","Unknown",14
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2008-09","All Eligible Sales","Unknown",3
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2009-10","All Eligible Sales","Unknown",6
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2010-11","All Eligible Sales","Unknown",6
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2011-12","All Eligible Sales","Unknown",5
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2012-13","All Eligible Sales","Unknown",13
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2013-14","All Eligible Sales","Unknown",19
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2014-15","All Eligible Sales","Unknown",18
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2015-16","All Eligible Sales","Unknown",24
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2016-17","All Eligible Sales","Unknown",32
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2017-18","All Eligible Sales","Unknown",23
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2018-19","All Eligible Sales","Unknown",20
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2019-20","All Eligible Sales","Unknown",26
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2020-21","All Eligible Sales","Unknown",21
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2021-22","All Eligible Sales","Right to Buy",36
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2006-07","All Eligible Sales","Unknown",49
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2007-08","All Eligible Sales","Unknown",21
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2008-09","All Eligible Sales","Unknown",6
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2009-10","All Eligible Sales","Unknown",7
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2010-11","All Eligible Sales","Unknown",11
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2011-12","All Eligible Sales","Unknown",12
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2012-13","All Eligible Sales","Unknown",37
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2013-14","All Eligible Sales","Unknown",47
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2014-15","All Eligible Sales","Unknown",35
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2015-16","All Eligible Sales","Unknown",38
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2016-17","All Eligible Sales","Unknown",44
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2017-18","All Eligible Sales","Unknown",53
+"E07000190","Taunton Deane","E12000009","South West","E06000066","Somerset","2018-19","All Eligible Sales","Unknown",34
+"E07000246","Somerset West and Taunton","E12000009","South West","E06000066","Somerset","2019-20","All Eligible Sales","Unknown",45
+"E07000246","Somerset West and Taunton","E12000009","South West","E06000066","Somerset","2020-21","All Eligible Sales","Unknown",34
+"E07000246","Somerset West and Taunton","E12000009","South West","E06000066","Somerset","2021-22","All Eligible Sales","Right to Buy",35
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2006-07","All Eligible Sales","Unknown",803
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2007-08","All Eligible Sales","Unknown",335
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2008-09","All Eligible Sales","Unknown",140
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2009-10","All Eligible Sales","Unknown",19
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2010-11","All Eligible Sales","Unknown",37
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2011-12","All Eligible Sales","Unknown",24
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2012-13","All Eligible Sales","Unknown",54
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2013-14","All Eligible Sales","Unknown",90
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2014-15","All Eligible Sales","Unknown",103
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2015-16","All Eligible Sales","Unknown",107
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2016-17","All Eligible Sales","Unknown",167
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2017-18","All Eligible Sales","Unknown",222
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2018-19","All Eligible Sales","Unknown",181
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2019-20","All Eligible Sales","Unknown",191
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2020-21","All Eligible Sales","Unknown",76
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2021-22","All Eligible Sales","Right to Buy",174
+"E09000025","Newham","E12000007","London","E09000025","Newham","2006-07","All Eligible Sales","Unknown",141
+"E09000025","Newham","E12000007","London","E09000025","Newham","2007-08","All Eligible Sales","Unknown",102
+"E09000025","Newham","E12000007","London","E09000025","Newham","2008-09","All Eligible Sales","Unknown",16
+"E09000025","Newham","E12000007","London","E09000025","Newham","2009-10","All Eligible Sales","Unknown",6
+"E09000025","Newham","E12000007","London","E09000025","Newham","2010-11","All Eligible Sales","Unknown",14
+"E09000025","Newham","E12000007","London","E09000025","Newham","2011-12","All Eligible Sales","Unknown",15
+"E09000025","Newham","E12000007","London","E09000025","Newham","2012-13","All Eligible Sales","Unknown",59
+"E09000025","Newham","E12000007","London","E09000025","Newham","2013-14","All Eligible Sales","Unknown",138
+"E09000025","Newham","E12000007","London","E09000025","Newham","2014-15","All Eligible Sales","Unknown",251
+"E09000025","Newham","E12000007","London","E09000025","Newham","2015-16","All Eligible Sales","Unknown",350
+"E09000025","Newham","E12000007","London","E09000025","Newham","2016-17","All Eligible Sales","Unknown",281
+"E09000025","Newham","E12000007","London","E09000025","Newham","2017-18","All Eligible Sales","Unknown",146
+"E09000025","Newham","E12000007","London","E09000025","Newham","2018-19","All Eligible Sales","Unknown",158
+"E09000025","Newham","E12000007","London","E09000025","Newham","2019-20","All Eligible Sales","Unknown",136
+"E09000025","Newham","E12000007","London","E09000025","Newham","2020-21","All Eligible Sales","Unknown",69
+"E09000025","Newham","E12000007","London","E09000025","Newham","2021-22","All Eligible Sales","Right to Buy",128
+"E07000188","Sedgemoor","E12000009","South West","E06000066","Somerset","2022-23","All Eligible Sales","Right to Buy",22
+"E09000025","Newham","E12000007","London","E09000025","Newham","2022-23","All Eligible Sales","Right to Buy",144
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2022-23","All Eligible Sales","Right to Buy",233
+"E07000246","Somerset West and Taunton","E12000009","South West","E06000066","Somerset","2022-23","All Eligible Sales","Right to Buy",28
+"E09000025","Newham","E12000007","London","E09000025","Newham","2023-24","All Eligible Sales","Right to Buy",102
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2023-24","All Eligible Sales","Right to Buy",138
+"E06000066","Somerset","E12000009","South West","E06000066","Somerset","2023-24","All Eligible Sales","Right to Buy",17
+"E09000025","Newham","E12000007","London","E09000025","Newham","2024-25","All Eligible Sales","Right to Buy",81
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2024-25","All Eligible Sales","Right to Buy",136
+"E06000066","Somerset","E12000009","South West","E06000066","Somerset","2024-25","All Eligible Sales","Right to Buy",25
+"E06000066","Somerset","E12000009","South West","E06000066","Somerset","2025-26","All Eligible Sales","Right to Buy",69
+"E08000003","Manchester","E12000002","North West","E08000003","Manchester","2025-26","All Eligible Sales","Right to Buy",324
+"E09000025","Newham","E12000007","London","E09000025","Newham","2025-26","All Eligible Sales","Right to Buy",146

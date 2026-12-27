@@ -9,43 +9,56 @@
 
 #' Affordable housing supply in England
 #'
-#' Additional affordable homes in England by local authority, financial
-#' year, tenure, provider and funding programme, from the MHCLG affordable
-#' housing supply open data (1991-92 onwards). The funding stream column
-#' identifies homes funded by a named programme, such as the Affordable
-#' Homes Programme 2021-26 (`"AHP 21-26"`) and its successor, the Social and
-#' Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
+#' Additional affordable homes by council, financial year, tenure, provider and
+#' funding programme, from MHCLG's affordable housing supply open data.
+#' Completions start in 1991-92 and starts on site in 2015-16.
 #'
-#' Local authorities are on current boundaries: homes reported by a
-#' district since abolished (for example Carlisle or Mendip) are counted
-#' in the authority that covers the area now (Cumberland, Somerset).
+#' # Reading the figures
 #'
-#' @param area Optional character vector of English local authorities or
-#'   regions, as names (`"Manchester"`, `"London"`) or GSS codes
-#'   (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve
-#'   to their successor. `NULL` (default) returns all of England.
-#' @param from,to Optional first and last financial year, as `"2015-16"`
-#'   or `2015`.
-#' @param stage `"completions"` (default) or `"starts"` (starts on site,
-#'   recorded from 2015-16 for homes funded by Homes England and the GLA,
-#'   and section 106 homes).
-#' @param tenure Optional character vector of tenures to keep, such as
-#'   `"Social Rent"` or `"Shared Ownership"` (case-insensitive).
-#' @param refresh Logical. Look for a new release even if the cached copy
-#'   is recent? Default `FALSE`.
+#' * Councils are on present boundaries. Homes completed in Carlisle or Mendip are
+#'   under Cumberland and Somerset.
+#' * 6,340 completions since 1991-92 have no council (`gss_code` is `NA`). Two
+#'   thirds of them have a region.
+#' * New tenures came in over time: Intermediate Rent from 2003-04, Affordable Rent
+#'   from 2011-12, London Affordable Rent from 2017-18 and First Homes from 2021-22.
+#'   Shared ownership homes are labelled as such from 2012-13, but not all of them
+#'   until 2016-17. The rest are in Affordable Home Ownership.
+#' * Some London Affordable Rent homes have been counted as Social Rent since
+#'   2020-21.
+#' * Starts in 2015-16 cover only homes reported through Homes England and the
+#'   Greater London Authority. Councils have reported others since 2016-17, but do
+#'   not have to.
 #'
-#' @return A data frame, one row per combination of the columns below:
-#'   `year` (financial year, `"2024-25"`), `gss_code` and `la_name`
-#'   (current local authority; `NA` where MHCLG does not know it),
-#'   `region_code`, `region_name`, `tenure`, `stage` (`"completion"` or
-#'   `"start"`), `build` (`"new build"`, `"acquisition"` or `NA`),
-#'   `provider` (`"LA"` local authority, `"PRP"` private registered
-#'   provider, `"NRP"` non-registered provider, or `NA`), `s106` (`TRUE`
-#'   for homes delivered through section 106 agreements), `funding_stream`,
-#'   `rural_urban` and `units`.
+#' @param area Councils or English regions, as names (`"Manchester"`, `"London"`)
+#'   or GSS codes. The code of an abolished district finds the council that replaced
+#'   it.
+#' @param from,to First and last financial year, as `"2015-16"` or `2015`.
+#' @param stage `"completions"` (default) or `"starts"`.
+#' @param tenure Tenures to keep, such as `"Social Rent"` or `"Shared Ownership"`,
+#'   in upper or lower case.
+#' @param refresh `TRUE` to look for a new release now rather than when the saved
+#'   copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 #'
-#' @source Ministry of Housing, Communities and Local Government,
-#'   Affordable housing supply open data. Accredited official statistics.
+#' @return A data frame with a row for each combination of:
+#'   \describe{
+#'     \item{year}{Financial year, `"2024-25"`.}
+#'     \item{gss_code, la_name, region_code, region_name}{Present council and
+#'       region.}
+#'     \item{tenure}{Such as `"Social Rent"`.}
+#'     \item{stage}{`"completion"` or `"start"`.}
+#'     \item{build}{`"new build"`, `"acquisition"`, or `NA` if not known.}
+#'     \item{provider}{`"LA"` council, `"PRP"` private registered provider (mostly
+#'       housing associations), `"NRP"` other provider, or `NA`.}
+#'     \item{s106}{`TRUE` for homes built under a section 106 planning agreement.}
+#'     \item{funding_stream}{Programme that paid for them, such as `"AHP 21-26"`,
+#'       the Affordable Homes Programme 2021-26, or `"SAHP 26-36"`, the Social and
+#'       Affordable Homes Programme 2026-36.}
+#'     \item{rural_urban}{`"rural"` or `"urban"`.}
+#'     \item{units}{Homes.}
+#'   }
+#'
+#' @source Ministry of Housing, Communities and Local Government, Affordable housing
+#'   supply open data.
 #'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply}
 #'
 #' @seealso [ukh_social_sales()] for homes leaving the social stock, and
@@ -77,43 +90,53 @@ ukh_affordable_supply <- function(area = NULL, from = NULL, to = NULL,
   }
   d <- d[d$stage == sub("s$", "", stage), , drop = FALSE]
   d <- d[.fy_filter(d$year, from, to), , drop = FALSE]
-  if (!is.null(area)) {
-    codes <- .match_area(area, c(d$gss_code, d$region_code), c(d$la_name, d$region_name))
-    d <- d[d$gss_code %in% codes | d$region_code %in% codes, , drop = FALSE]
-  }
+  d <- .area_filter(d, area)
   rownames(d) <- NULL
   d
 }
 
 #' Social housing sales and demolitions in England
 #'
-#' Homes that left the social housing stock in England, by local
-#' authority, financial year, landlord and route, from the MHCLG social
-#' housing sales and demolitions open data (1980-81 onwards). Covers Right
-#' to Buy and other sales to sitting tenants, other sales, sales of
-#' shared ownership homes whose owners have bought the whole home ("fully
-#' staircased LCHO sales") and demolitions, for both council and housing
-#' association stock.
+#' Homes sold or demolished by councils and housing associations, by council,
+#' financial year and kind of sale, from MHCLG's social housing sales and
+#' demolitions open data.
 #'
-#' Local authorities are on current boundaries, as in
-#' [ukh_affordable_supply()].
+#' # What is recorded from when
+#'
+#' | | Council homes | Housing association homes |
+#' |---|---|---|
+#' | Sales to sitting tenants | 1980-81 | 1996-97 |
+#' | Other sales | 1990-91 | 2001-02 |
+#' | Demolitions | 1997-98 | 1997-98 |
+#' | Shared ownership bought in full ("LCHO sales") | 2018-19 | 2001-02 |
+#'
+#' * **Housing association figures by council start in 2011-12.** Before that they
+#'   are recorded for England only, and `gss_code` is `NA`: 16,161 homes in 2002-03,
+#'   for example, against 75,549 with a council. Adding up councils misses them.
+#' * `scheme` splits sales to sitting tenants by housing associations (Preserved
+#'   Right to Buy, Right to Acquire, Voluntary Right to Buy) only from 2022-23.
+#'   Earlier ones are `"Unspecified sales to sitting tenants"`.
+#' * Councils are on present boundaries, as in [ukh_affordable_supply()].
 #'
 #' @inheritParams ukh_affordable_supply
-#' @param provider Optional landlord before the sale: `"LA"` (local
-#'   authority) or `"PRP"` (private registered provider, mostly housing
-#'   associations).
+#' @param provider Who owned the home: `"LA"` for councils or `"PRP"` for private
+#'   registered providers, mostly housing associations.
 #'
-#' @return A data frame with columns `year`, `gss_code`, `la_name`,
-#'   `region_code`, `region_name`, `provider`, `disposal` (`"sale"` or
-#'   `"demolition"`), `route` (`"Sales to sitting tenants"`,
-#'   `"Other Sales"`, `"LCHO sales"` or `"Demolition"`), `scheme` (the
-#'   finest breakdown: `"Right to Buy"`, `"Preserved Right to Buy"`,
-#'   `"Right to Acquire"` and so on, split out from 2022-23) and `units`.
+#' @return A data frame with a row for each combination of:
+#'   \describe{
+#'     \item{year}{Financial year.}
+#'     \item{gss_code, la_name, region_code, region_name}{Present council and
+#'       region.}
+#'     \item{provider}{`"LA"` or `"PRP"`.}
+#'     \item{disposal}{`"sale"` or `"demolition"`.}
+#'     \item{route}{`"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"` or
+#'       `"Demolition"`.}
+#'     \item{scheme}{The same in more detail, such as `"Right to Buy"`.}
+#'     \item{units}{Homes.}
+#'   }
 #'
-#' @source Ministry of Housing, Communities and Local Government, Social
-#'   housing sales and demolitions open data, from Local Authority Housing
-#'   Statistics and the Regulator of Social Housing's Statistical Data
-#'   Return. Accredited official statistics.
+#' @source Ministry of Housing, Communities and Local Government, Social housing
+#'   sales and demolitions open data.
 #'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-social-housing-sales}
 #'
 #' @family social housing
@@ -141,45 +164,63 @@ ukh_social_sales <- function(area = NULL, from = NULL, to = NULL,
     }
     d <- d[d$provider %in% provider, , drop = FALSE]
   }
-  if (!is.null(area)) {
-    codes <- .match_area(area, c(d$gss_code, d$region_code), c(d$la_name, d$region_name))
-    d <- d[d$gss_code %in% codes | d$region_code %in% codes, , drop = FALSE]
-  }
+  d <- .area_filter(d, area)
   rownames(d) <- NULL
   d
 }
 
 #' Net change in the social rented stock in England
 #'
-#' New social rented homes minus homes lost from the social rented stock,
-#' by financial year, for local authorities, regions or England. Combines
-#' [ukh_affordable_supply()] (additions) with [ukh_social_sales()]
-#' (losses), for the years both cover.
+#' New low-cost rented homes less homes sold or demolished, by financial year: for
+#' England since 1997-98, and for councils and regions since 2011-12. It combines
+#' [ukh_affordable_supply()] (additions) with [ukh_social_sales()] (losses).
 #'
-#' Additions are completions of the tenures in `tenure`, new build and
-#' acquisitions, by any provider. Losses are sales to sitting tenants
-#' (Right to Buy, Preserved Right to Buy, Right to Acquire and Voluntary
-#' Right to Buy), other sales and demolitions. Fully staircased shared
-#' ownership sales are left out: those homes leave the shared ownership
-#' stock, not the rented stock. Changes of tenure within the stock, such
-#' as Social Rent homes re-let at Affordable Rent, are not recorded in
-#' either source, so with `tenure = "Social Rent"` the result overstates
-#' the change in Social Rent homes.
+#' Additions are completions, new and bought, of the tenures in `tenure`. Losses are
+#' sales to sitting tenants (Right to Buy and the like), other sales, and
+#' demolitions. Sales of shared ownership homes to their owners are left out,
+#' because those homes were not rented.
+#'
+#' # What it leaves out
+#'
+#' This is a balance of two sets of statistics, not a measured change:
+#'
+#' * Losses are not split by rent. With `tenure = "Social Rent"` alone, losses of
+#'   every tenure are taken from additions of one, so the fall in Social Rent homes
+#'   is overstated in that respect. Conversions of Social Rent homes to Affordable
+#'   Rent, which work the other way, are in neither source.
+#' * Losses cover councils with a Housing Revenue Account and housing associations
+#'   with 1,000 homes or more. Additions cover every provider.
+#' * The series starts when the losses were first recorded: demolitions in 1997-98,
+#'   and housing associations' sales and demolitions by council in 2011-12. Other
+#'   sales by housing associations are missing from England's figures until 2001-02.
+#' * About 100 to 2,000 losses a year have no council or region, and up to 220 new
+#'   homes a year have a region but no council. So councils do not quite add up to
+#'   their region, or regions to England.
+#'
+#' MHCLG publishes its own estimate for England, as official statistics in
+#' development, in "Social housing sales and demolitions". It allows for
+#' conversions and other changes. For social and affordable rent it was 19,777 in
+#' 2022-23, 23,441 in 2023-24 and 21,794 in 2024-25. This function gives 16,341,
+#' 21,684 and 22,404. For Social Rent alone MHCLG has falls of 4,055, 1,687 and
+#' 3,834 where this function has 12,497, 7,267 and 6,196, so use MHCLG's for that.
+#' (Figures as released by December 2026.)
 #'
 #' @inheritParams ukh_affordable_supply
-#' @param by Level of the result: `"la"` (default, current local
-#'   authorities), `"region"` or `"england"`. Homes MHCLG cannot place in
-#'   a local authority count towards England only.
-#' @param tenure Tenures counted as additions. Default: the three
-#'   low-cost rented tenures, `"Social Rent"`, `"London Affordable Rent"`
-#'   and `"Affordable Rent"`.
+#' @param area Councils or regions, as names or GSS codes. With `by = "region"`,
+#'   regions only. Not used with `by = "england"`.
+#' @param by `"la"` (default, present-day councils), `"region"` or `"england"`.
+#'   Homes that MHCLG cannot place in a council count towards England only.
+#' @param tenure Tenures counted as additions: `"Social Rent"`, `"London Affordable
+#'   Rent"` and `"Affordable Rent"` by default.
 #'
-#' @return A data frame with columns `year`, the area columns for `by`
-#'   (`gss_code` and `la_name`, or `region_code` and `region_name`),
-#'   `additions`, `sales_to_tenants`, `other_sales`, `demolitions` and
-#'   `net` (`additions - sales_to_tenants - other_sales - demolitions`).
-#'   Local authority and region results include a row for every area and
-#'   year, with zeros where nothing was recorded.
+#' @return A data frame with a row for every area and year, zero where nothing was
+#'   recorded: `year`; the area columns (`gss_code` and `la_name`, or `region_code`
+#'   and `region_name`); `additions`; `sales_to_tenants`; `other_sales`;
+#'   `demolitions`; and `net`, which is additions less the other three.
+#'
+#' @source Ministry of Housing, Communities and Local Government, Affordable
+#'   housing supply open data and Social housing sales and demolitions open data.
+#'   \url{https://www.gov.uk/government/statistics/social-housing-sales-and-demolitions-2024-25-england}
 #'
 #' @family social housing
 #' @export
@@ -198,43 +239,57 @@ ukh_social_net <- function(area = NULL, from = NULL, to = NULL,
                            by = c("la", "region", "england"),
                            tenure = .low_cost_rent, refresh = FALSE) {
   by <- match.arg(by)
-  if (!is.null(area) && by == "england") {
-    cli_abort("Leave {.arg area} empty when {.code by = \"england\"}.", call = NULL)
-  }
-  add <- ukh_affordable_supply(area = area, from = from, to = to,
-                               tenure = tenure, refresh = refresh)
-  loss <- ukh_social_sales(area = area, from = from, to = to, refresh = refresh)
-  loss <- loss[loss$route != "LCHO sales", , drop = FALSE]
-
-  years <- intersect(unique(add$year), unique(loss$year))
+  .no_area_for_england(area, by)
+  add <- ukh_affordable_supply(refresh = refresh)
+  loss <- ukh_social_sales(refresh = refresh)
+  # The years are settled before anything is filtered out, so that a council with
+  # nothing in a year has zeros for it. A year in which demolitions were not
+  # collected is left out, not counted as a year without any.
+  years <- sort(intersect(unique(add$year), unique(loss$year)))
+  # Housing associations' losses were at first recorded for England only.
+  counted <- loss$disposal == "demolition" & loss$provider == "PRP" &
+    (by == "england" | !is.na(loss$gss_code))
+  start <- min(loss$year[counted])
+  years <- years[years >= start & .fy_filter(years, from, to)]
+  about <- paste("The series for", switch(by, la = "councils", region = "regions", "England"),
+                 "starts in", start)
   if (!length(years)) {
-    cli_abort("The affordable supply and social housing sales data have no year in common for this selection.", call = NULL)
+    cli_abort(c("There is no net change for this period.", "i" = "{about}."), call = NULL)
   }
-  years <- sort(years)
-  route <- loss$route
+  if (!is.null(from) && .fy_arg(from, "from") < .fy_start(start)) {
+    cli_inform(c("i" = "{about}, when demolitions and housing association sales were first recorded for them."))
+  }
+  add <- add[tolower(add$tenure) %in% .match_values(tenure, add$tenure, "tenure") &
+               add$year %in% years, , drop = FALSE]
+  loss <- loss[loss$year %in% years, , drop = FALSE]
+
   out <- .panel_sum(list(
     additions = add,
-    sales_to_tenants = loss[route == "Sales to sitting tenants", , drop = FALSE],
-    other_sales = loss[route == "Other Sales", , drop = FALSE],
-    demolitions = loss[route == "Demolition", , drop = FALSE]
-  ), years, .by_cols(by))
+    sales_to_tenants = loss[loss$route == "Sales to sitting tenants", , drop = FALSE],
+    other_sales = loss[loss$route == "Other Sales", , drop = FALSE],
+    demolitions = loss[loss$route == "Demolition", , drop = FALSE]
+  ), years, .panel_areas(area, rbind(add[.area_cols], loss[.area_cols]), by))
   out$net <- out$additions - out$sales_to_tenants - out$other_sales - out$demolitions
   out
 }
 
+.area_cols <- c("gss_code", "la_name", "region_code", "region_name")
+
 #' Affordable homes funded by Homes England and the GLA, by programme
 #'
-#' Starts and completions of affordable homes funded by Homes England and
-#' the Greater London Authority, England, by tenure, from MHCLG Live Table
-#' 1012. Separates the Social and Affordable Homes Programme 2026-36
-#' (including its bridge funding) and the Affordable Homes Programme
-#' 2021-26 from all programmes together. Table 1012 is published twice a
-#' year with half-year figures; MHCLG also publishes the April to June and
-#' October to December quarters in between, as management information.
+#' Starts and completions of affordable homes in England paid for by Homes England
+#' and the Greater London Authority (GLA), by tenure, from MHCLG's Live Table 1012.
+#' It gives the Social and Affordable Homes Programme 2026-36, the Affordable Homes
+#' Programme 2021-26, and all programmes together since 2009-10.
 #'
-#' Table 1012 is England-wide and comes out sooner than the local authority
-#' figures in [ukh_affordable_supply()], which count all affordable homes,
-#' including those built without grant through planning obligations.
+#' Half-year figures come out twice a year, sooner than the figures by council in
+#' [ukh_affordable_supply()]. Those count all affordable homes, including the ones
+#' built without grant under planning agreements. In between, MHCLG publishes April
+#' to June and October to December as management information.
+#'
+#' Some homes counted here as Social Rent since 2020-21 are London Affordable Rent.
+#' Homes with no recorded date are put in October to March. The figures include
+#' affordable pitches, which the main tables leave out.
 #'
 #' @param programme `"sahp"` (default, the Social and Affordable Homes
 #'   Programme 2026-36, including bridge funding), `"ahp"` (Affordable
@@ -245,8 +300,7 @@ ukh_social_net <- function(area = NULL, from = NULL, to = NULL,
 #'   October to March; for all programmes from 2022-23) or `"quarter"`
 #'   (April to June and October to December, from the management
 #'   information, from 2025-26).
-#' @param refresh Logical. Look for a new release even if the cached copy
-#'   is recent? Default `FALSE`.
+#' @inheritParams ukh_affordable_supply
 #'
 #' @return A data frame with columns `programme`, `year` (financial year,
 #'   `"2025-26"`), `period` (`"year"`, `"Apr-Sep"`, `"Oct-Mar"`,
@@ -282,9 +336,7 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
                                      refresh = FALSE) {
   programme <- match.arg(programme)
   period <- match.arg(period)
-  if (!requireNamespace("readODS", quietly = TRUE)) {
-    cli_abort("The {.pkg readODS} package is required to read MHCLG's Table 1012.", call = NULL)
-  }
+  .need_readods("MHCLG's Table 1012")
   d <- if (period == "quarter") {
     .govuk_cached("social_programme_mi", .ahs_page, .t1012_mi_title,
                   .t1012_tidy, refresh = refresh, ext = ".ods")
@@ -362,7 +414,7 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
     cli_abort(c(
       "Found no data sheets in MHCLG's Table 1012 file.",
       "i" = "Its layout may have changed. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
-    ), call = NULL)
+    ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
   }
   d <- do.call(rbind, out)
   d <- d[!is.na(d$units), , drop = FALSE]
@@ -395,32 +447,19 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
 
 # --- tidying --------------------------------------------------------------
 
-# Area columns for `by` in the summary functions.
-.by_cols <- function(by) {
-  switch(by,
-    la = c("gss_code", "la_name"),
-    region = c("region_code", "region_name"),
-    england = character(0L)
-  )
-}
-
-# Sum `units` of each data frame in `parts` (named by output column) by
-# year and area, giving one row per year and area in `key_cols` (or per
-# year when `key_cols` is empty) with zeros where nothing was recorded.
-# Rows not placed in an area count towards England only.
-.panel_sum <- function(parts, years, key_cols) {
-  parts <- lapply(parts, function(p) p[p$year %in% years, , drop = FALSE])
-  if (length(key_cols)) {
-    parts <- lapply(parts, function(p) p[!is.na(p[[key_cols[1]]]), , drop = FALSE])
-    areas <- unique(do.call(rbind, lapply(parts, function(p) p[key_cols])))
-    areas <- areas[!duplicated(areas[[1]]), , drop = FALSE]
-    areas <- areas[order(areas[[1]]), , drop = FALSE]
-    out <- areas[rep(seq_len(nrow(areas)), times = length(years)), , drop = FALSE]
-    out <- cbind(year = rep(years, each = nrow(areas)), out, stringsAsFactors = FALSE)
-    key_of <- function(d) paste(d$year, d[[key_cols[1]]])
-  } else {
+# Sum `units` of each data frame in `parts` (named by output column) by year and
+# area, with a row for every year in `years` and every area in `areas` (columns code
+# and name), or for every year when `areas` is NULL. Zero where nothing was
+# recorded. Rows with no area count towards England only.
+.panel_sum <- function(parts, years, areas = NULL) {
+  if (is.null(areas)) {
     out <- data.frame(year = years, stringsAsFactors = FALSE)
     key_of <- function(d) d$year
+  } else {
+    out <- areas[rep(seq_len(nrow(areas)), times = length(years)), , drop = FALSE]
+    out <- cbind(year = rep(years, each = nrow(areas)), out, stringsAsFactors = FALSE)
+    code <- names(areas)[1L]
+    key_of <- function(d) paste(d$year, d[[code]])
   }
   key <- key_of(out)
   for (nm in names(parts)) {
@@ -429,6 +468,21 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
     v[is.na(v)] <- 0
     out[[nm]] <- v
   }
+  rownames(out) <- NULL
+  out
+}
+
+# The areas a summary by council or region has rows for.
+.panel_areas <- function(area, d, by) {
+  if (by == "england") return(NULL)
+  out <- .areas(d, by)
+  if (is.null(area)) return(out)
+  codes <- .match_area(area, d, by)
+  if (by == "la") {
+    la <- unique(rbind(lad_regions[c("gss_code", "region_code")], d[c("gss_code", "region_code")]))
+    codes <- c(codes, la$gss_code[la$region_code %in% codes])
+  }
+  out <- out[out[[1]] %in% codes, , drop = FALSE]
   rownames(out) <- NULL
   out
 }
@@ -448,7 +502,8 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
 .vintage_col <- function(d, prefix, suffix) {
   hit <- grep(paste0("^", prefix, "[0-9]{2}", suffix, "$"), names(d), value = TRUE)
   if (length(hit) != 1L) {
-    cli_abort("Could not find the {.field {prefix}..{suffix}} column in the MHCLG file; its layout may have changed.", call = NULL)
+    cli_abort("Could not find the {.field {prefix}..{suffix}} column in the MHCLG file; its layout may have changed.",
+              class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
   }
   d[[hit]]
 }
@@ -463,7 +518,7 @@ ukh_affordable_programme <- function(programme = c("sahp", "ahp", "all"),
     cli_abort(c(
       "The MHCLG file is missing expected column{?s} {.field {missing}}.",
       "i" = "Its layout may have changed. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
-    ), call = NULL)
+    ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
   }
   d
 }

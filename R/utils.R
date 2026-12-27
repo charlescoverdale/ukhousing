@@ -2,13 +2,15 @@
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-# Package-level env for runtime state (API keys, etc.)
-ukh_env <- new.env(parent = emptyenv())
-
 # Cache directory (configurable via options(), fallback to R_user_dir)
 ukh_cache_dir <- function() {
   d <- getOption("ukhousing.cache_dir", default = tools::R_user_dir("ukhousing", "cache"))
-  if (!dir.exists(d)) dir.create(d, recursive = TRUE)
+  if (!is.character(d) || length(d) != 1L || is.na(d) || !nzchar(d)) {
+    cli_abort("Option {.code ukhousing.cache_dir} must be the path of one folder.", call = NULL)
+  }
+  if (!dir.exists(d) && !dir.create(d, recursive = TRUE, showWarnings = FALSE)) {
+    cli_abort("Could not create the cache folder {.path {d}}.", call = NULL)
+  }
   d
 }
 
@@ -17,7 +19,7 @@ ukh_cache_dir <- function() {
 # ukhousing.cache_max_age option (days, default 7). Monthly releases would
 # otherwise never reach a user who had called the function once.
 ukh_cache_stale <- function(path, refresh = FALSE) {
-  if (refresh || !file.exists(path)) return(TRUE)
+  if (.flag(refresh, "refresh") || !file.exists(path)) return(TRUE)
   max_age <- getOption("ukhousing.cache_max_age", default = 7)
   if (!is.numeric(max_age) || length(max_age) != 1L || is.na(max_age) || max_age < 0) {
     cli_abort("Option {.code ukhousing.cache_max_age} must be a single non-negative number of days.")
@@ -62,9 +64,10 @@ ukh_region_slug <- function(region) {
   slug
 }
 
-# Matching key for area names: case, punctuation and a leading "City of",
-# "The" or "County" are ignored, so "Westminster" finds "City of
-# Westminster" and "Kings Lynn" finds "King's Lynn". The City of London keeps
+# Matching key for area names: case, punctuation, a leading "City of", "The" or
+# "County" and a trailing ", City of" or ", County of" are ignored, so
+# "Westminster" finds "City of Westminster", "Herefordshire" finds "Herefordshire,
+# County of" and "Kings Lynn" finds "King's Lynn". The City of London keeps
 # its prefix so that "London" stays the region.
 .region_key <- function(x) {
   k <- tolower(trimws(x))
@@ -74,79 +77,89 @@ ukh_region_slug <- function(region) {
   k <- trimws(k)
   keep <- k == "city of london"
   k[!keep] <- sub("^(city of|the|county) ", "", k[!keep])
-  k[!keep] <- sub(" (city of|city)$", "", k[!keep])
+  k[!keep] <- sub(" (city of|county of|city)$", "", k[!keep])
   k
 }
 
 # Area names close to `x`, for error messages.
-.region_suggest <- function(x) {
-  near <- agrepl(x, hpi_regions$name, ignore.case = TRUE, max.distance = 0.2)
-  utils::head(hpi_regions$name[near], 5L)
+.region_suggest <- function(x) .suggest(x, hpi_regions$name)
+
+# Up to five of `names` that are spelt like `x`, for error messages. Close matches
+# of the whole name come before names that only contain something like it.
+.suggest <- function(x, names) {
+  names <- unique(names[!is.na(names)])
+  key <- .region_key(x)
+  if (!nzchar(key) || !length(names)) return(character(0))
+  keys <- .region_key(names)
+  far <- as.numeric(utils::adist(key, keys)) / pmax(nchar(key), nchar(keys))
+  part <- agrepl(key, keys, max.distance = 0.15)
+  near <- which(far <= 0.34 | part)
+  utils::head(names[near[order(far[near])]], 5L)
 }
 
-# Normalise and validate a date range; returns ISO date strings or NULL
+# Districts abolished since 1995, and the council that covers the area now, for
+# error messages: "Mendip is now part of Somerset."
+.replaced_by <- function(x) {
+  old <- ppd_districts[!ppd_districts$current, , drop = FALSE]
+  hit <- match(.region_key(x), .region_key(old$district))
+  if (is.na(hit)) NULL else old$la_name[hit]
+}
+
+# Validate a date range. Each end may be a Date, a day ("2024-03-31"), a month
+# ("2024-03") or a year (2024). A month or year means its first day in `from` and
+# its last in `to`. Anything else is an error: as.Date() would read "01/02/2020"
+# as a day in the year 1 and 2020 as a day in 1975.
 ukh_date_range <- function(from = NULL, to = NULL) {
-  parse_one <- function(x, name) {
-    if (is.null(x)) return(NULL)
-    d <- tryCatch(as.Date(x), error = function(e) NA)
-    if (is.na(d)) {
-      cli_abort("{.arg {name}} must be a date or a character string in ISO format (YYYY-MM-DD).")
-    }
-    format(d, "%Y-%m-%d")
+  out <- list(from = .day_arg(from, "from", end = FALSE), to = .day_arg(to, "to", end = TRUE))
+  if (!is.null(out$from) && !is.null(out$to) && out$from > out$to) {
+    cli_abort("{.arg from} ({out$from}) is after {.arg to} ({out$to}).", call = NULL)
   }
-  list(from = parse_one(from, "from"), to = parse_one(to, "to"))
+  out
 }
 
-# Build a standard httr2 request with user agent and retry behaviour
-ukh_request <- function(url) {
-  req <- httr2::request(url)
-  req <- httr2::req_user_agent(req, "ukhousing R package (https://github.com/charlescoverdale/ukhousing)")
-  req <- httr2::req_retry(
-    req,
-    max_tries = 3L,
-    is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 503L),
-    backoff = ~ min(60, 2 ^ .x)
+.day_arg <- function(x, name, end) {
+  if (is.null(x)) return(NULL)
+  bad <- function() cli_abort(
+    "{.arg {name}} must be a date, such as {.val 2024-03-31}, a month, {.val 2024-03}, or a year, {.val 2024}.",
+    call = NULL
   )
-  req <- httr2::req_throttle(req, rate = 2)
-  req
+  if (length(x) != 1L || is.na(x)) bad()
+  if (inherits(x, "Date")) return(as.Date(format(x)))
+  if (inherits(x, "POSIXt")) return(as.Date(format(x, "%Y-%m-%d")))
+  if (!is.character(x) && !is.numeric(x)) bad()
+  x <- trimws(as.character(x))
+  if (grepl("^[0-9]{4}$", x)) x <- paste0(x, if (end) "-12" else "-01")
+  if (grepl("^[0-9]{4}-[0-9]{2}$", x)) {
+    first <- as.Date(paste0(x, "-01"), format = "%Y-%m-%d")
+    if (is.na(first)) bad()
+    return(if (end) .month_end(first) else first)
+  }
+  if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", x)) bad()
+  d <- as.Date(x, format = "%Y-%m-%d")
+  if (is.na(d)) bad()
+  d
 }
 
-# Download a URL to a file (streaming, with retry).
-#
-# httr2 writes the response body to `path` even when the request fails, so
-# downloading straight into the cache would leave an error page (HTML or
-# empty) at `dest` that later calls read as fresh data. Download to a
-# temporary file beside `dest` and only move it into place on success.
-ukh_download <- function(url, dest, progress = TRUE) {
-  tmp <- tempfile(pattern = "ukh_dl_", tmpdir = dirname(dest))
-  on.exit(unlink(tmp), add = TRUE)
+# Last day of the month that each date falls in.
+.month_end <- function(d) {
+  y <- as.integer(format(d, "%Y"))
+  m <- as.integer(format(d, "%m"))
+  as.Date(sprintf("%04d-%02d-01", y + m %/% 12L, m %% 12L + 1L)) - 1L
+}
 
-  req <- ukh_request(url)
-  resp <- tryCatch(
-    httr2::req_perform(req, path = tmp),
-    error = function(e) {
-      cli_abort(c(
-        "Failed to download {.url {url}}.",
-        "x" = conditionMessage(e)
-      ), call = NULL)
-    }
-  )
-  status <- httr2::resp_status(resp)
-  if (status >= 400L) {
-    cli_abort("Download failed with HTTP {status}: {.url {url}}")
+# One whole number of at least `min`.
+.whole <- function(x, name, min = 1) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < min || x != floor(x)) {
+    cli_abort("{.arg {name}} must be a whole number, {min} or more.", call = NULL)
   }
+  x
+}
 
-  # Mocked or in-memory responses carry the body rather than a file path.
-  if (!file.exists(tmp)) {
-    writeBin(httr2::resp_body_raw(resp), tmp)
+.flag <- function(x, name) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x)) {
+    cli_abort("{.arg {name}} must be {.code TRUE} or {.code FALSE}.", call = NULL)
   }
-
-  if (!file.rename(tmp, dest)) {
-    if (!file.copy(tmp, dest, overwrite = TRUE)) {
-      cli_abort("Could not write downloaded file to {.path {dest}}.")
-    }
-  }
-  dest
+  x
 }
 
 # Format bytes as human-readable string

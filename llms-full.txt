@@ -1,6 +1,6 @@
 # ukhousing: full API reference
 
-> Fetch UK housing data from official sources.
+> Fetches UK housing data from the bodies that publish it and returns data frames.
 
 - Version: 0.2.2.9000
 - Install: `install.packages("ukhousing")`
@@ -17,7 +17,7 @@ function with its signature, arguments, return value, and example.
 
 **Affordable homes funded by Homes England and the GLA, by programme**
 
-Starts and completions of affordable homes funded by Homes England and the Greater London Authority, England, by tenure, from MHCLG Live Table 1012. Separates the Social and Affordable Homes Programme 2026-36 (including its bridge funding) and the Affordable Homes Programme 2021-26 from all programmes together. Table 1012 is published twice a year with half-year figures; MHCLG also publishes the April to June and October to December quarters in between, as management information.
+Starts and completions of affordable homes in England paid for by Homes England and the Greater London Authority (GLA), by tenure, from MHCLG's Live Table 1012. It gives the Social and Affordable Homes Programme 2026-36, the Affordable Homes Programme 2021-26, and all programmes together since 2009-10.
 
 **Usage**
 
@@ -33,7 +33,7 @@ ukh_affordable_programme(
 
 - `programme`: `"sahp"` (default, the Social and Affordable Homes Programme 2026-36, including bridge funding), `"ahp"` (Affordable Homes Programme 2021-26) or `"all"` (every Homes England and GLA programme, from 2009-10).
 - `period`: `"year"` (default, financial-year totals; the current year appears once it is complete), `"half"` (April to September and October to March; for all programmes from 2022-23) or `"quarter"` (April to June and October to December, from the management information, from 2025-26).
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
@@ -61,7 +61,7 @@ options(op)
 
 **Affordable housing supply in England**
 
-Additional affordable homes in England by local authority, financial year, tenure, provider and funding programme, from the MHCLG affordable housing supply open data (1991-92 onwards). The funding stream column identifies homes funded by a named programme, such as the Affordable Homes Programme 2021-26 (`"AHP 21-26"`) and its successor, the Social and Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
+Additional affordable homes by council, financial year, tenure, provider and funding programme, from MHCLG's affordable housing supply open data. Completions start in 1991-92 and starts on site in 2015-16.
 
 **Usage**
 
@@ -78,15 +78,26 @@ ukh_affordable_supply(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
-- `stage`: `"completions"` (default) or `"starts"` (starts on site, recorded from 2015-16 for homes funded by Homes England and the GLA, and section 106 homes).
-- `tenure`: Optional character vector of tenures to keep, such as `"Social Rent"` or `"Shared Ownership"` (case-insensitive).
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names (`"Manchester"`, `"London"`) or GSS codes. The code of an abolished district finds the council that replaced it.
+- `from, to`: First and last financial year, as `"2015-16"` or `2015`.
+- `stage`: `"completions"` (default) or `"starts"`.
+- `tenure`: Tenures to keep, such as `"Social Rent"` or `"Shared Ownership"`, in upper or lower case.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame, one row per combination of the columns below: `year` (financial year, `"2024-25"`), `gss_code` and `la_name` (current local authority; `NA` where MHCLG does not know it), `region_code`, `region_name`, `tenure`, `stage` (`"completion"` or `"start"`), `build` (`"new build"`, `"acquisition"` or `NA`), `provider` (`"LA"` local authority, `"PRP"` private registered provider, `"NRP"` non-registered provider, or `NA`), `s106` (`TRUE` for homes delivered through section 106 agreements), `funding_stream`, `rural_urban` and `units`.
+A data frame with a row for each combination of:
+
+- `year`: Financial year, `"2024-25"`.
+- `gss_code, la_name, region_code, region_name`: Present council and region.
+- `tenure`: Such as `"Social Rent"`.
+- `stage`: `"completion"` or `"start"`.
+- `build`: `"new build"`, `"acquisition"`, or `NA` if not known.
+- `provider`: `"LA"` council, `"PRP"` private registered provider (mostly housing associations), `"NRP"` other provider, or `NA`.
+- `s106`: `TRUE` for homes built under a section 106 planning agreement.
+- `funding_stream`: Programme that paid for them, such as `"AHP 21-26"`, the Affordable Homes Programme 2021-26, or `"SAHP 26-36"`, the Social and Affordable Homes Programme 2026-36.
+- `rural_urban`: `"rural"` or `"urban"`.
+- `units`: Homes.
 
 **Example**
 
@@ -110,7 +121,7 @@ options(op)
 
 **Inspect the local ukhousing cache**
 
-Returns information about the local cache: where it lives, how many files it contains, and how much disk space they take. Useful when debugging stale results or deciding whether to call `ukh_clear_cache()`.
+Where the saved files are, how many there are and how much space they take. Price Paid files are much the largest.
 
 **Usage**
 
@@ -125,7 +136,7 @@ A list with elements `dir`, `n_files`, `size_bytes`, `size_human`, and `files` (
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_cache_info()
 })
@@ -138,7 +149,7 @@ options(op)
 
 **Clear the ukhousing cache**
 
-Deletes all locally cached UK housing data files. The next call to any data function will re-download fresh data.
+Deletes the files that ukhousing has saved. The next call to a function downloads its data again.
 
 **Usage**
 
@@ -153,7 +164,7 @@ Invisibly returns `NULL`.
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_clear_cache()
 })
@@ -166,7 +177,7 @@ options(op)
 
 **Dwelling stock by tenure in England**
 
-Dwellings in each English local authority on 31 March, by tenure, from MHCLG Live Table 100 (2010 onwards). Council homes (`"Local authority"`) and housing association homes (`"Private registered provider"`) make up the social housing stock.
+Homes in each English council's area on 31 March, by tenure, since 2010, from MHCLG's Live Table 100. Council homes (`"Local authority"`) and housing association homes (`"Private registered provider"`) make up the social stock.
 
 **Usage**
 
@@ -182,24 +193,24 @@ ukh_dwelling_stock(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last year, as `2015` (the stock on 31 March 2015). A financial year such as `"2014-15"` means its last day, 31 March 2015.
-- `tenure`: Optional character vector of tenures to keep: `"Local authority"`, `"Private registered provider"`, `"Other public sector"` or `"Private sector"` (case-insensitive).
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names (`"Manchester"`, `"London"`) or GSS codes. The code of an abolished district finds the council that replaced it.
+- `from, to`: First and last year: `2015` is 31 March 2015, and so is `"2014-15"`.
+- `tenure`: Tenures to keep: `"Local authority"`, `"Private registered provider"`, `"Other public sector"` or `"Private sector"`, in upper or lower case.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name`, `tenure` and `dwellings`. Summed, the four tenures give the total stock; for a few councils in 2012 to 2018 MHCLG's published total differs from the sum of its tenures (Cheshire East in 2013, by about 5,600 dwellings). Requires the readODS package.
+A data frame with `year`, `gss_code`, `la_name`, `region_code`, `region_name`, `tenure` and `dwellings`. Needs the readODS package.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  stock <- ukh_dwelling_stock("Manchester")
-  xtabs(dwellings ~ year + tenure, stock)
+  stock <- ukh_dwelling_stock("Manchester", from = 2020)
+  tapply(stock$dwellings, stock[c("year", "tenure")], sum)
 
-  # Social housing share of all dwellings in England
+  # Social housing share of all homes in England
   eng <- ukh_dwelling_stock(from = 2025)
   social <- eng$tenure %in% c("Local authority", "Private registered provider")
   sum(eng$dwellings[social]) / sum(eng$dwellings)
@@ -213,7 +224,7 @@ options(op)
 
 **Statutory homelessness in England**
 
-Households assessed as homeless or threatened with homelessness, and households in temporary accommodation, by quarter, for local authorities, regions or England, from MHCLG's statutory homelessness statistics (H-CLIC).
+Households assessed as homeless or threatened with homelessness, and households in temporary accommodation, by quarter, for councils, regions or England, from MHCLG's statutory homelessness statistics.
 
 **Usage**
 
@@ -229,25 +240,25 @@ ukh_homelessness(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names or GSS codes (local authority and region results only).
-- `from, to`: Optional first and last quarter, as `"2025-06"` (the quarter ending June 2025) or a date.
-- `by`: Level of the result: `"la"` (default), `"region"` or `"england"`.
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names or GSS codes. Not used with `by = "england"`.
+- `from, to`: First and last quarter: `"2025-06"` for the quarter ending June 2025, a year, or a date. A quarter is included if its last day is in the period.
+- `by`: `"la"` (default), `"region"` or `"england"`.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `quarter_end` (date), the area columns for `by` (`gss_code` and `la_name` with `region_code` and `region_name`, or `region_code` and `region_name`), and:
+A data frame with `quarter_end` (date); the area columns for `by` (`gss_code`, `la_name`, `region_code`, `region_name`, or the last two); and:
 
 - `assessments`: Households given an initial assessment.
-- `owed_prevention`: Assessed as threatened with homelessness within 56 days and owed a prevention duty.
+- `owed_prevention`: Assessed as threatened with homelessness and owed a prevention duty.
 - `owed_relief`: Assessed as homeless and owed a relief duty.
 - `ta_households`: Households in temporary accommodation.
 - `ta_with_children`: Of which, households with children.
 - `ta_children`: Children in temporary accommodation.
 - `ta_bed_and_breakfast`: Households in bed and breakfast hotels.
-- `area_households`: Households in the area (ONS household projections), for rates; not in the England time series.
+- `area_households`: Households in the area. See above.
 
-Requires the readODS package, and readxl for the quarters MHCLG published as Excel files.
+Needs the readODS package, and readxl for the quarters that MHCLG published as Excel files.
 
 **Example**
 
@@ -256,12 +267,12 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   # Households in temporary accommodation in England since 1998
   eng <- ukh_homelessness(by = "england", from = 1998)
-  eng[c("quarter_end", "ta_households", "ta_children")]
+  tail(eng[c("quarter_end", "ta_households", "ta_children")])
 
   # Latest quarter, London boroughs, per 1,000 households
   ldn <- ukh_homelessness("London")
   ldn$ta_per_1000 <- 1000 * ldn$ta_households / ldn$area_households
-  ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")]
+  head(ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")])
 })
 options(op)
 ```
@@ -272,7 +283,7 @@ options(op)
 
 **UK House Price Index**
 
-Fetches monthly UK House Price Index data for a region from the HM Land Registry linked data service. Coverage: 405 areas (countries, regions, counties, local authorities) from January 1995 (England and Wales), January 2004 (Scotland), January 2005 (Northern Ireland).
+Monthly house prices, the price index, price changes and sales volumes for the UK, its countries and regions, and local authorities, from the UK House Price Index on HM Land Registry's linked data service.
 
 **Usage**
 
@@ -282,26 +293,36 @@ ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `region`: Character. Region slug, GSS code, or area name (e.g. `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See `ukh_regions()` for all 405 areas.
-- `from, to`: Optional character or Date. Start and end dates in ISO format (YYYY-MM-DD). Default returns the full available history.
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`.
+- `region`: The area: a name (`"Westminster"`), a GSS code (`"E09000033"`) or Land Registry's own short name (`"city-of-westminster"`). `ukh_regions()` lists all 405.
+- `from, to`: First and last month to return, as a date (`"2020-01-31"`), month (`"2020-01"`) or year (`2020`). The month that contains the date is included. With neither, the whole series is returned.
+- `refresh`: `TRUE` to download again. Otherwise a saved copy is used for up to `getOption("ukhousing.cache_max_age", 7)` days.
 
 **Returns**
 
-A data frame with one row per month. Columns include `date`, `region`, `hpi`, `avg_price`, `pct_change_monthly`, `pct_change_annual`, `sales_volume`, plus property-type and buyer-type average prices.
+A data frame with one row per month, in date order:
+
+- `date`: First day of the month.
+- `region`: Land Registry's short name for the area.
+- `hpi`: House price index, January 2023 = 100.
+- `avg_price`: Average price, GBP. This is a mix-adjusted figure, not the mean of the prices paid.
+- `pct_change_monthly, pct_change_annual`: Change in the price, per cent.
+- `sales_volume`: Number of sales.
+- `avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat`: Average price by type of property, GBP.
+- `avg_price_cash, avg_price_mortgage, avg_price_new_build, avg_price_existing, avg_price_first_time_buyer, avg_price_former_owner`: Average price by type of buyer and by age of the property, GBP.
+- `frequency`: `"monthly"` or `"quarterly"`.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All UK average house prices
+  # The UK since 1968
   uk <- ukh_hpi("united-kingdom")
-  head(uk)
+  range(uk$date)
 
-  # London, last 10 years
-  london <- ukh_hpi("london", from = "2016-01-01")
-  tail(london)
+  # London since 2016
+  london <- ukh_hpi("London", from = 2016)
+  tail(london[c("date", "avg_price", "sales_volume")])
 })
 options(op)
 ```
@@ -310,9 +331,9 @@ options(op)
 
 ## `ukh_hpi_compare()`
 
-**Compare UK HPI across multiple regions**
+**Compare the UK House Price Index across areas**
 
-Fetches the UK House Price Index for several regions and returns a wide data frame with one measure (e.g. average price or annual % change) as a column per region. Useful for regional comparison charts.
+One measure from `ukh_hpi()`, with a column for each area.
 
 **Usage**
 
@@ -328,14 +349,14 @@ ukh_hpi_compare(
 
 **Arguments**
 
-- `regions`: Character vector of region slugs, GSS codes, or names. Columns of the result are named by slug.
-- `measure`: Character. Which measure to return. One of `"avg_price"`, `"hpi"`, `"pct_change_annual"`, `"pct_change_monthly"`, or `"sales_volume"`. Default `"avg_price"`.
-- `from, to`: Optional character or Date. Date range.
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`.
+- `regions`: Areas, as in `ukh_hpi()`.
+- `measure`: The column of `ukh_hpi()` to return, `"avg_price"` by default.
+- `from, to`: First and last month to return, as a date (`"2020-01-31"`), month (`"2020-01"`) or year (`2020`). The month that contains the date is included. With neither, the whole series is returned.
+- `refresh`: `TRUE` to download again. Otherwise a saved copy is used for up to `getOption("ukhousing.cache_max_age", 7)` days.
 
 **Returns**
 
-A wide data frame with a `date` column and one column per region.
+A data frame with `date` and a column for each area, named by Land Registry's short name. Months one area has and another does not are `NA`.
 
 **Example**
 
@@ -343,9 +364,8 @@ A wide data frame with a `date` column and one column per region.
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   prices <- ukh_hpi_compare(
-    c("london", "manchester", "newcastle-upon-tyne"),
-    measure = "avg_price",
-    from = "2015-01-01"
+    c("London", "Manchester", "Newcastle upon Tyne"),
+    from = 2015
   )
   head(prices)
 })
@@ -358,7 +378,7 @@ options(op)
 
 **ONS Price Index of Private Rents**
 
-Downloads the ONS Price Index of Private Rents (PIPR), UK: monthly price statistics. PIPR replaced the Index of Private Housing Rental Prices in 2024 and is published monthly from January 2015 for the UK, its countries, the English regions and local authorities (around 350 areas in all), including average rents in pounds.
+Average private rents, the rent index and rent inflation each month since January 2015, from the Office for National Statistics' Price Index of Private Rents (PIPR).
 
 **Usage**
 
@@ -368,12 +388,21 @@ ukh_pipr(property = "all", refresh = FALSE)
 
 **Arguments**
 
-- `property`: Which series to return: `"all"` (default, all private rented property), a bedroom count (`"one bed"`, `"two bed"`, `"three bed"`, `"four or more bed"`) or a property type (`"detached"`, `"semidetached"`, `"terraced"`, `"flat maisonette"`).
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`.
+- `property`: The series to return: `"all"` (default), a number of bedrooms (`"one bed"`, `"two bed"`, `"three bed"`, `"four or more bed"`) or a type of property (`"detached"`, `"semidetached"`, `"terraced"`, `"flat maisonette"`).
+- `refresh`: `TRUE` to download again. Otherwise a saved copy is used for up to `getOption("ukhousing.cache_max_age", 7)` days.
 
 **Returns**
 
-A data frame with columns `date` (first of the month), `gss_code`, `region` (area name), `parent_region` (the region or country an area belongs to; `NA` for the UK and its countries), `index` (January 2023 = 100), `monthly_change_pct`, `annual_change_pct` and `rental_price_gbp` (average monthly rent, rounded to the nearest pound). Values the ONS marks as unavailable or not applicable are `NA`. Requires the readxl package.
+A data frame with a row for each area and month:
+
+- `date`: First day of the month.
+- `gss_code, region`: Code and name of the area.
+- `parent_region`: Region or country it is in. `NA` for the UK, Great Britain, the countries and the English regions.
+- `index`: Rent index, January 2023 = 100.
+- `monthly_change_pct, annual_change_pct`: Change in the index, per cent.
+- `rental_price_gbp`: Average monthly rent, GBP.
+
+Figures the ONS does not publish are `NA`. Needs the readxl package.
 
 **Example**
 
@@ -381,8 +410,8 @@ A data frame with columns `date` (first of the month), `gss_code`, `region` (are
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   rents <- ukh_pipr()
-  tail(rents[rents$region == "United Kingdom", ])
-  flats <- ukh_pipr(property = "flat maisonette")
+  uk <- rents[rents$region == "United Kingdom", ]
+  tail(uk[c("date", "rental_price_gbp", "annual_change_pct")])
 })
 options(op)
 ```
@@ -391,9 +420,9 @@ options(op)
 
 ## `ukh_planning()`
 
-**Query planning.data.gov.uk**
+**Planning data for England**
 
-Fetches records from the Digital Land planning data platform, which hosts over 100 datasets on brownfield land, local plans, conservation areas, listed buildings, flood risk zones, article 4 directions, tree preservation zones and more.
+Records from planning.data.gov.uk, the government's collection of planning and housing data from local planning authorities and national bodies: brownfield land, conservation areas, listed buildings, article 4 directions, tree preservation zones, flood risk zones and others.
 
 **Usage**
 
@@ -408,14 +437,14 @@ ukh_planning(
 
 **Arguments**
 
-- `dataset`: Character. Dataset slug. Common values: `"brownfield-land"`, `"local-plan"`, `"conservation-area"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"`, `"flood-risk-zone"`. See `ukh_planning_datasets()` for the full list.
-- `la`: Optional. The local planning authority: its name (e.g. `"Westminster"`, `"Manchester City Council"`), its GSS code (e.g. `"E09000033"`), or its planning.data.gov.uk organisation entity number. England only.
-- `limit`: Integer. Maximum records to return. Default `1000`.
-- `format`: Character. Response format. `"data.frame"` (default) returns tidy data. `"raw"` returns the parsed JSON records as a list. `"sf"` returns an sf object with geometries.
+- `dataset`: Name of the dataset, such as `"brownfield-land"`, `"conservation-area"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"` or `"flood-risk-zone"`. `ukh_planning_datasets()` lists them all.
+- `la`: One authority whose records to return: its name (`"Westminster"`, `"Manchester City Council"`, `"Peak District"`), GSS code (`"E09000033"`) or entity number on planning.data.gov.uk. This is the authority that supplied the record, not the place: the records of a county council do not include those of its districts, and records from national bodies such as Historic England (listed buildings) are not under any council.
+- `limit`: The most records to return, 1,000 by default. `Inf` for as many as the service allows.
+- `format`: `"data.frame"` (default), `"raw"` for a list of the records as the service sends them, or `"sf"` for an sf object with the boundaries or points.
 
 **Returns**
 
-A data frame (or list if `format = "raw"`, or sf object if `format = "sf"`).
+With `format = "data.frame"`, a data frame with a row for each record and a column for each field, all of them text. The fields depend on the dataset. A search that finds nothing gives a warning and no rows. With `format = "sf"`, sf decides the type of each column.
 
 **Example**
 
@@ -423,9 +452,9 @@ A data frame (or list if `format = "raw"`, or sf object if `format = "sf"`).
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   bf <- ukh_planning("brownfield-land", limit = 100)
-  head(bf)
+  head(bf[c("name", "reference", "point")])
 
-  # Conservation areas in Westminster
+  # Conservation areas supplied by Westminster
   ca <- ukh_planning("conservation-area", la = "Westminster")
   nrow(ca)
 })
@@ -436,9 +465,9 @@ options(op)
 
 ## `ukh_planning_datasets()`
 
-**List available planning datasets**
+**Datasets on planning.data.gov.uk**
 
-Returns a data frame of datasets hosted by planning.data.gov.uk, with their slugs, names, and descriptions.
+Lists every dataset that `ukh_planning()` can fetch and how many records it holds.
 
 **Usage**
 
@@ -448,7 +477,7 @@ ukh_planning_datasets()
 
 **Returns**
 
-A data frame with one row per dataset, including `dataset` (the slug to pass to `ukh_planning()`), `name`, `typology`, `entity.count` (records held) and `phase`.
+A data frame with a row for each dataset. All columns are text. The useful ones are `dataset` (the name to give `ukh_planning()`), `name`, `typology`, `entity.count` (records held) and `phase`.
 
 **Example**
 
@@ -456,7 +485,8 @@ A data frame with one row per dataset, including `dataset` (the slug to pass to 
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   ds <- ukh_planning_datasets()
-  head(ds)
+  ds$records <- as.numeric(ds$entity.count)
+  head(ds[order(-ds$records), c("dataset", "records")])
 })
 options(op)
 ```
@@ -465,9 +495,9 @@ options(op)
 
 ## `ukh_ppd()`
 
-**Price Paid Data**
+**Price Paid Data: individual property sales**
 
-Fetches individual property transaction records from the HM Land Registry Price Paid Data, filtered by local authority, postcode, property type, and other criteria.
+Every sale of a home in England and Wales recorded in HM Land Registry's Price Paid Data in one year, filtered by council, postcode, type of property and so on. Price Paid Data starts in 1995.
 
 **Usage**
 
@@ -488,39 +518,37 @@ ukh_ppd(
 
 **Arguments**
 
-- `year`: Integer. Year of transactions to fetch. Defaults to the current calendar year.
-- `la`: Optional character. Local authority name, matched against the `district` field ignoring case, spacing and a leading "City of" or "The", so `"Westminster"` finds "CITY OF WESTMINSTER" and `"Vale of Glamorgan"` finds "THE VALE OF GLAMORGAN". The City of London keeps its prefix, so `"London"` does not match it.
-- `postcode`: Optional character. Postcode or postcode prefix.
-- `property_type`: Optional character. One of `"detached"`, `"semi"`, `"terraced"`, `"flat"`, or `"other"`. Also accepts the single-letter codes `"D"`, `"S"`, `"T"`, `"F"`, `"O"`.
-- `new_build`: Optional logical. If `TRUE`, only newly built properties. If `FALSE`, only established properties.
-- `tenure`: Optional character. `"freehold"` or `"leasehold"`.
-- `category`: Optional character. `"A"` (standard price paid: a sale at full market value to a private individual) or `"B"` (additional price paid: repossessions, buy-to-let and other sales to companies, transfers under a power of sale, and every "other" property type). `"standard"` and `"additional"` also work. Default `NULL` keeps both. Land Registry's House Price Index uses category A only; category B was about 17% of 2025 sales.
-- `from, to`: Optional character or Date. Date range within the year (YYYY-MM-DD).
-- `refresh`: Logical. Re-download the yearly file even if cached? Default `FALSE`. Land Registry republishes every yearly file each month as late registrations arrive; a cached copy more than `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded when the published file has changed.
+- `year`: Year of the sales, 1995 or later. The current year by default; Land Registry has no file for it until its first sales are published.
+- `la`: Councils: names (`"Westminster"`, `"Somerset"`), GSS codes (`"E06000066"`) or old district names (`"Mendip"`). See the section on councils below.
+- `postcode`: Postcodes, in full (`"E1 6AN"`) or in part: a sector (`"E1 6"`), a district (`"E1"`) or an area (`"E"`). A district does not run into its neighbours: `"E1"` finds E1 and E1W, not E10 to E18.
+- `property_type`: `"detached"`, `"semi"`, `"terraced"`, `"flat"` or `"other"`, or the letters the data use (`"D"`, `"S"`, `"T"`, `"F"`, `"O"`).
+- `new_build`: `TRUE` for newly built homes only, `FALSE` for others only.
+- `tenure`: `"freehold"` or `"leasehold"`.
+- `category`: `"A"` or `"standard"` for single homes sold at full value; `"B"` or `"additional"` for the rest: repossessions, buy-to-let purchases that can be identified by a mortgage, sales to companies and other bodies, and every property of type "other". `NULL`, the default, keeps both. Category B has been recorded only since October 2013. The House Price Index counts about the same sales as category A: 755,379 in 2024, against 764,804 in category A and 932,974 in both.
+- `from, to`: First and last day of sale, as a date, month or year.
+- `refresh`: `TRUE` to download the year again. Otherwise a saved copy more than `getOption("ukhousing.cache_max_age", 7)` days old is replaced only when the size of Land Registry's file has changed.
 
 **Returns**
 
-A data frame of individual transactions with columns `transaction_id`, `price`, `date`, `postcode`, `property_type`, `new_build`, `tenure`, `paon`, `saon`, `street`, `locality`, `town`, `district`, `county`, `category`, `record_status`. Codes are as published: `property_type` D, S, T, F or O; `new_build` Y or N; `tenure` F or L; `category` A or B.
+A data frame with a row for each sale and the columns of Land Registry's file: `transaction_id`, `price` (GBP), `date` (of the transfer deed), `postcode`, `property_type` (D, S, T, F or O), `new_build` (Y or N), `tenure` (F freehold, L leasehold), `paon` (house name or number), `saon` (flat), `street`, `locality`, `town`, `district`, `county`, `category` (A or B) and `record_status`.
 
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Westminster flats sold in 2024
-  wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat")
-  head(wm)
-})
-options(op)
+if (interactive()) withAutoprint({ # examplesIf
+# Flats sold in Westminster in 2024
+wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
+median(wm$price)
+}) # examplesIf
 ```
 
 ---
 
 ## `ukh_ppd_address()`
 
-**Look up Price Paid transactions by postcode**
+**Look up the sales at a postcode**
 
-Fetches every Price Paid transaction recorded at a postcode from the Land Registry linked data service, back to 1995. Faster than downloading the yearly bulk file when you only want one postcode.
+Asks Land Registry's SPARQL service for every sale recorded at one postcode since 1995, without a download.
 
 **Usage**
 
@@ -530,11 +558,11 @@ ukh_ppd_address(postcode)
 
 **Arguments**
 
-- `postcode`: Character. Full UK postcode (e.g. `"SW1A 1AA"`); the space is optional.
+- `postcode`: A full postcode, such as `"SW1A 1AA"`, with or without the space. For part of a postcode use `ukh_ppd()`.
 
 **Returns**
 
-A data frame with the same columns as `ukh_ppd()`, one row per transaction, oldest first. Zero rows if none are recorded.
+A data frame with the columns of `ukh_ppd()`, oldest sale first. It has no rows if nothing is recorded there.
 
 **Example**
 
@@ -551,9 +579,9 @@ options(op)
 
 ## `ukh_ppd_bulk()`
 
-**Download a Price Paid Data bulk file**
+**Download a Price Paid Data file**
 
-Downloads and caches a yearly (or the complete) Price Paid Data CSV from HM Land Registry. Returns the path to the cached file. Yearly files are typically 100-200 MB; the complete file (1995-present) is approximately 5.3 GB.
+Downloads HM Land Registry's Price Paid Data for one year, or for every year since 1995, as a CSV file, and returns its path. The file has no header; the columns are those of `ukh_ppd()`.
 
 **Usage**
 
@@ -567,31 +595,30 @@ ukh_ppd_bulk(
 
 **Arguments**
 
-- `year`: Integer. Year to download. Ignored when `full = TRUE`. Defaults to the current year.
-- `full`: Logical. If `TRUE`, download the complete file (`pp-complete.csv`, ~5.3 GB) instead of a single year. Default `FALSE`.
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`. A cached yearly file more than `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded when Land Registry's copy has changed size; for the complete file you are warned instead.
+- `year`: Year of the file. Ignored when `full = TRUE`.
+- `full`: `TRUE` for the complete file, 1995 to now: 5.6 GB in November 2026. It is too large to read into most computers' memory. A year is 110 to 240 MB.
+- `refresh`: `TRUE` to download again. Otherwise a saved file more than `getOption("ukhousing.cache_max_age", 7)` days old is replaced when the size of Land Registry's file has changed. The complete file is never replaced without `refresh = TRUE`; a warning says when there is a newer one.
 
 **Returns**
 
-Character. The path to the cached CSV file.
+The path of the file in the cache folder.
 
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  path <- ukh_ppd_bulk(2025)
-})
-options(op)
+if (interactive()) withAutoprint({ # examplesIf
+path <- ukh_ppd_bulk(2025)
+file.size(path)
+}) # examplesIf
 ```
 
 ---
 
 ## `ukh_ppd_summary()`
 
-**Price Paid Data summary**
+**Price Paid Data by month, type of property or district**
 
-Returns summary statistics from Price Paid Data for a given year, aggregated by month, property type, or local authority. Useful when the user wants counts and median prices without loading 150 MB of individual transactions.
+Number of sales, median and mean price, and total value for one year. It reads the same file as `ukh_ppd()`, which is downloaded on the first call.
 
 **Usage**
 
@@ -607,35 +634,32 @@ ukh_ppd_summary(
 
 **Arguments**
 
-- `year`: Integer. Year to summarise.
-- `by`: Character. Aggregation dimension: `"month"`, `"property_type"`, or `"la"`. Default `"month"`.
-- `la`: Optional character. Restrict to one local authority.
-- `category`: Character or `NULL`. Price Paid category to include: `"A"` (default, standard market sales, as in Land Registry's House Price Index), `"B"` (additional price paid), or `NULL` for both. See `ukh_ppd()`.
-- `refresh`: Logical. Re-download even if cached? Default `FALSE`.
+- `year`: Year of the sales, 1995 or later. The current year by default; Land Registry has no file for it until its first sales are published.
+- `by`: `"month"` (default), `"property_type"` or `"la"`. `"la"` groups by the district name on the record, so sales in a council formed since are under the districts it replaced.
+- `la`: Councils: names (`"Westminster"`, `"Somerset"`), GSS codes (`"E06000066"`) or old district names (`"Mendip"`). See the section on councils below.
+- `category`: `"A"` (default), `"B"`, or `NULL` for both. See `ukh_ppd()`.
+- `refresh`: `TRUE` to download the year again. Otherwise a saved copy more than `getOption("ukhousing.cache_max_age", 7)` days old is replaced only when the size of Land Registry's file has changed.
 
 **Returns**
 
-A data frame with one row per group and columns `n`, `median_price`, `mean_price`, `total_value`.
+A data frame with a row for each group: the group (`month` as `"2024-01"`, `property_type`, or `la`), `n`, `median_price`, `mean_price` and `total_value` (GBP).
 
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Monthly transaction counts and medians, nationally
-  s <- ukh_ppd_summary(2025, by = "month")
-  head(s)
-})
-options(op)
+if (interactive()) withAutoprint({ # examplesIf
+s <- ukh_ppd_summary(2025)
+head(s)
+}) # examplesIf
 ```
 
 ---
 
 ## `ukh_ppd_transaction()`
 
-**Look up a single Price Paid transaction by ID**
+**Look up one Price Paid transaction**
 
-Fetches one transaction from the Land Registry linked data service by its transaction unique identifier, as found in the `transaction_id` column of `ukh_ppd()`.
+Asks Land Registry's SPARQL service for one sale, without a download.
 
 **Usage**
 
@@ -645,19 +669,18 @@ ukh_ppd_transaction(id)
 
 **Arguments**
 
-- `id`: Character. A transaction unique identifier (GUID, with or without curly braces).
+- `id`: The sale's `transaction_id` from `ukh_ppd()`, with or without the curly brackets.
 
 **Returns**
 
-A one-row data frame with the same columns as `ukh_ppd()`, or a zero-row data frame if the transaction is not found.
+A data frame with the columns of `ukh_ppd()` and one row, or none if there is no such sale.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
-  tx
+  ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
 })
 options(op)
 ```
@@ -666,44 +689,43 @@ options(op)
 
 ## `ukh_ppd_years()`
 
-**Price Paid Data across multiple years**
+**Price Paid Data for several years**
 
-Convenience wrapper that calls `ukh_ppd()` for each year in a vector and row-binds the results. Caches each year independently.
+Calls `ukh_ppd()` for each year and joins the results.
 
 **Usage**
 
 ```r
-ukh_ppd_years(years, ...)
+ukh_ppd_years(years, ..., from = NULL, to = NULL)
 ```
 
 **Arguments**
 
-- `years`: Integer vector. Years to fetch.
-- `...`: Additional arguments passed to `ukh_ppd()` (e.g. `la`, `postcode`, `property_type`).
+- `years`: Years, from 1995.
+- `...`: Other arguments of `ukh_ppd()`, such as `la`, `postcode` and `property_type`.
+- `from, to`: First and last day of sale. Years outside them are not downloaded.
 
 **Returns**
 
-A single data frame combining transactions from all requested years.
+A data frame as from `ukh_ppd()`.
 
 **Example**
 
 ```r
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  five_year <- ukh_ppd_years(2020:2024, la = "Westminster",
-                             property_type = "flat")
-  nrow(five_year)
-})
-options(op)
+if (interactive()) withAutoprint({ # examplesIf
+# Both years' sales in what is now Somerset, under old and new names
+som <- ukh_ppd_years(2021:2022, la = "Somerset", category = "A")
+table(som$district, format(som$date, "%Y"))
+}) # examplesIf
 ```
 
 ---
 
 ## `ukh_regions()`
 
-**List UK HPI regions**
+**Areas in the UK House Price Index**
 
-Returns every area the UK House Price Index publishes: the UK and its countries, the English regions, counties, metropolitan counties, Inner and Outer London, and local authorities, with the slug Land Registry uses, the area name and the GSS code. Any of the three can be passed to `ukh_hpi()`.
+Every area with a UK House Price Index: the UK and its countries, English regions, counties, metropolitan counties, Inner and Outer London, and councils. `ukh_hpi()` accepts any of the short name, the name and the GSS code.
 
 **Usage**
 
@@ -713,11 +735,11 @@ ukh_regions(tier = c("all", "country", "region", "county", "la"))
 
 **Arguments**
 
-- `tier`: Character. Filter by tier: `"all"` (default), `"country"`, `"region"` (the nine English regions), `"county"` (shire and metropolitan counties, Inner and Outer London), or `"la"` (local authorities).
+- `tier`: `"all"` (default), `"country"`, `"region"` (the nine English regions), `"county"` (counties, metropolitan counties, Inner and Outer London) or `"la"` (councils).
 
 **Returns**
 
-A data frame with columns `slug`, `name`, `gss_code`, and `tier`.
+A data frame with columns `slug` (Land Registry's short name), `name`, `gss_code` and `tier`.
 
 **Example**
 
@@ -738,7 +760,7 @@ ukh_regions(tier = "country")
 
 **Right to Buy sales against replacements in England**
 
-Council homes sold under Right to Buy and the replacement homes funded from the receipts, by financial year, for local authorities, regions or England (2012-13 onwards), from the MHCLG Right to Buy sales and replacements open data.
+Council homes sold under Right to Buy and the replacements paid for from the receipts, by financial year since 2012-13, for councils, regions or England.
 
 **Usage**
 
@@ -754,14 +776,14 @@ ukh_rtb_ratio(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
-- `by`: Level of the result: `"la"` (default, current local authorities), `"region"` or `"england"`. Homes MHCLG cannot place in a local authority count towards England only.
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or regions, as names or GSS codes. With `by = "region"`, regions only. Not used with `by = "england"`.
+- `from, to`: First and last financial year, as `"2015-16"` or `2015`.
+- `by`: `"la"` (default, present-day councils), `"region"` or `"england"`. Homes that MHCLG cannot place in a council count towards England only.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year`, the area columns for `by` (`gss_code` and `la_name`, or `region_code` and `region_name`), `eligible_sales` (local authorities report some sales as fractions), `replacements` (starts and acquisitions), `completions` and `replacements_per_sale` (`replacements / eligible_sales`, `NA` with no sales). Local authority and region results include a row for every area and year, with zeros where nothing was recorded.
+A data frame with a row for every area and year, zero where nothing was recorded: `year`; the area columns (`gss_code` and `la_name`, or `region_code` and `region_name`); `eligible_sales` (some councils report fractions of a sale); `replacements`; `completions`; and `replacements_per_sale`, `NA` in a year with no sales.
 
 **Example**
 
@@ -783,7 +805,7 @@ options(op)
 
 **Right to Buy replacements in England**
 
-Homes started, bought and completed in England with money from Right to Buy sales of council homes, by local authority, financial year and provider, from the MHCLG Right to Buy replacements open data (2012-13 onwards). Since Right to Buy was reinvigorated in April 2012, councils keep part of the receipt from each sale to fund a replacement home and pass the rest to the government, which funds replacements through Homes England and the Greater London Authority (GLA).
+Homes started, bought and completed with money from Right to Buy sales, by council, financial year and who provided them, since 2012-13, from MHCLG's Right to Buy replacements open data.
 
 **Usage**
 
@@ -799,14 +821,14 @@ ukh_rtb_replacements(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
-- `provider`: Optional: `"LA"` (local authority) or `"HE/GLA"` (Homes England or the GLA).
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names (`"Manchester"`, `"London"`) or GSS codes. The code of an abolished district finds the council that replaced it.
+- `from, to`: First and last financial year, as `"2015-16"` or `2015`.
+- `provider`: `"LA"` for councils, or `"HE/GLA"` for Homes England and the GLA.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year` (financial year, `"2025-26"`), `gss_code`, `la_name`, `region_code`, `region_name`, `provider` (`"LA"` or `"HE/GLA"`), `type` (`"start"`, `"acquisition"`, `"start or acquisition"` or `"completion"`) and `units`.
+A data frame with `year` (financial year), `gss_code`, `la_name`, `region_code`, `region_name`, `provider`, `type` (`"start"`, `"acquisition"`, `"start or acquisition"` or `"completion"`) and `units`.
 
 **Example**
 
@@ -814,7 +836,7 @@ A data frame with columns `year` (financial year, `"2025-26"`), `gss_code`, `la_
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   repl <- ukh_rtb_replacements(from = "2017-18")
-  xtabs(units ~ year + type, repl)
+  tapply(repl$units, repl[c("year", "type")], sum)
 })
 options(op)
 ```
@@ -825,7 +847,7 @@ options(op)
 
 **Net change in the social rented stock in England**
 
-New social rented homes minus homes lost from the social rented stock, by financial year, for local authorities, regions or England. Combines `ukh_affordable_supply()` (additions) with `ukh_social_sales()` (losses), for the years both cover.
+New low-cost rented homes less homes sold or demolished, by financial year: for England since 1997-98, and for councils and regions since 2011-12. It combines `ukh_affordable_supply()` (additions) with `ukh_social_sales()` (losses).
 
 **Usage**
 
@@ -842,15 +864,15 @@ ukh_social_net(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
-- `by`: Level of the result: `"la"` (default, current local authorities), `"region"` or `"england"`. Homes MHCLG cannot place in a local authority count towards England only.
-- `tenure`: Tenures counted as additions. Default: the three low-cost rented tenures, `"Social Rent"`, `"London Affordable Rent"` and `"Affordable Rent"`.
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or regions, as names or GSS codes. With `by = "region"`, regions only. Not used with `by = "england"`.
+- `from, to`: First and last financial year, as `"2015-16"` or `2015`.
+- `by`: `"la"` (default, present-day councils), `"region"` or `"england"`. Homes that MHCLG cannot place in a council count towards England only.
+- `tenure`: Tenures counted as additions: `"Social Rent"`, `"London Affordable Rent"` and `"Affordable Rent"` by default.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year`, the area columns for `by` (`gss_code` and `la_name`, or `region_code` and `region_name`), `additions`, `sales_to_tenants`, `other_sales`, `demolitions` and `net` (`additions - sales_to_tenants - other_sales - demolitions`). Local authority and region results include a row for every area and year, with zeros where nothing was recorded.
+A data frame with a row for every area and year, zero where nothing was recorded: `year`; the area columns (`gss_code` and `la_name`, or `region_code` and `region_name`); `additions`; `sales_to_tenants`; `other_sales`; `demolitions`; and `net`, which is additions less the other three.
 
 **Example**
 
@@ -871,7 +893,7 @@ options(op)
 
 **Social housing sales and demolitions in England**
 
-Homes that left the social housing stock in England, by local authority, financial year, landlord and route, from the MHCLG social housing sales and demolitions open data (1980-81 onwards). Covers Right to Buy and other sales to sitting tenants, other sales, sales of shared ownership homes whose owners have bought the whole home ("fully staircased LCHO sales") and demolitions, for both council and housing association stock.
+Homes sold or demolished by councils and housing associations, by council, financial year and kind of sale, from MHCLG's social housing sales and demolitions open data.
 
 **Usage**
 
@@ -887,14 +909,22 @@ ukh_social_sales(
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last financial year, as `"2015-16"` or `2015`.
-- `provider`: Optional landlord before the sale: `"LA"` (local authority) or `"PRP"` (private registered provider, mostly housing associations).
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names (`"Manchester"`, `"London"`) or GSS codes. The code of an abolished district finds the council that replaced it.
+- `from, to`: First and last financial year, as `"2015-16"` or `2015`.
+- `provider`: Who owned the home: `"LA"` for councils or `"PRP"` for private registered providers, mostly housing associations.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name`, `provider`, `disposal` (`"sale"` or `"demolition"`), `route` (`"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"` or `"Demolition"`), `scheme` (the finest breakdown: `"Right to Buy"`, `"Preserved Right to Buy"`, `"Right to Acquire"` and so on, split out from 2022-23) and `units`.
+A data frame with a row for each combination of:
+
+- `year`: Financial year.
+- `gss_code, la_name, region_code, region_name`: Present council and region.
+- `provider`: `"LA"` or `"PRP"`.
+- `disposal`: `"sale"` or `"demolition"`.
+- `route`: `"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"` or `"Demolition"`.
+- `scheme`: The same in more detail, such as `"Right to Buy"`.
+- `units`: Homes.
 
 **Example**
 
@@ -914,30 +944,30 @@ options(op)
 
 **Run a SPARQL query**
 
-Runs a SPARQL query against one of the supported endpoints and returns the result as a data frame. Useful for queries that aren't covered by the dedicated helpers, including custom HPI aggregations and Price Paid Data lookups by postcode.
+Sends a SPARQL query to Land Registry's linked data service, or to another endpoint, and returns the answer as a data frame. Use it for questions the other functions do not cover. The service holds the UK House Price Index and Price Paid Data. It needs no key.
 
 **Usage**
 
 ```r
-ukh_sparql(query, endpoint = "land-registry", timeout = 60L)
+ukh_sparql(query, endpoint = "land-registry", timeout = 60)
 ```
 
 **Arguments**
 
-- `query`: Character. A SPARQL query string.
-- `endpoint`: Character. `"land-registry"` (default), or a full URL to any SPARQL endpoint.
-- `timeout`: Integer. Request timeout in seconds. Default `60`.
+- `query`: A SPARQL `SELECT` or `ASK` query.
+- `endpoint`: `"land-registry"` (default) or the address of another SPARQL endpoint.
+- `timeout`: Seconds to wait for an answer.
 
 **Returns**
 
-A data frame of bindings. Column names match the SELECT variables in the query.
+For `SELECT`, a data frame with a column for each variable and a row for each result. Every column is text, and a variable with no value is `NA`. A query that finds nothing gives no rows. For `ASK`, one row with the column `boolean`.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All HPI observations for Westminster in January 2020
+  # Westminster's index and average price in January 2020
   q <- '
   PREFIX ukhpi: <http://landregistry.data.gov.uk/def/ukhpi/>
   SELECT ?hpi ?avgPrice WHERE {
@@ -954,9 +984,9 @@ options(op)
 
 ## `ukh_transactions()`
 
-**Transaction volumes for a region**
+**Number of homes sold each month**
 
-Returns monthly residential transaction counts for a UK region. This is a thin wrapper over `ukh_hpi()` that extracts the `sales_volume` column with its date. Transaction volumes lag the headline index by approximately five months because the Land Registry needs the full transaction set to settle.
+The `sales_volume` column of `ukh_hpi()`. Volumes start in 1995 in England and Wales, 2004 in Scotland and 2005 in Northern Ireland and the UK. The latest two months are `NA`, because many of their sales are not yet registered.
 
 **Usage**
 
@@ -966,20 +996,20 @@ ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `region`: Character. Region slug, GSS code, or area name.
-- `from, to`: Optional. Date range (YYYY-MM-DD).
-- `refresh`: Logical. Re-download? Default `FALSE`.
+- `region`: The area: a name (`"Westminster"`), a GSS code (`"E09000033"`) or Land Registry's own short name (`"city-of-westminster"`). `ukh_regions()` lists all 405.
+- `from, to`: First and last month to return, as a date (`"2020-01-31"`), month (`"2020-01"`) or year (`2020`). The month that contains the date is included. With neither, the whole series is returned.
+- `refresh`: `TRUE` to download again. Otherwise a saved copy is used for up to `getOption("ukhousing.cache_max_age", 7)` days.
 
 **Returns**
 
-A data frame with `date`, `region`, and `sales_volume`.
+A data frame with `date`, `region` and `sales_volume`.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_transactions("england", from = "2020-01-01")
+  tx <- ukh_transactions("England", from = 2020)
   head(tx)
 })
 options(op)
@@ -991,7 +1021,7 @@ options(op)
 
 **Households on housing waiting lists in England**
 
-Households on each English local authority's housing register (its waiting list for social housing) on 31 March, from MHCLG Live Table 600 (1987 onwards).
+Households on each English council's housing register (its waiting list for social housing) since 1987, from MHCLG's Live Table 600.
 
 **Usage**
 
@@ -1001,23 +1031,23 @@ ukh_waiting_list(area = NULL, from = NULL, to = NULL, refresh = FALSE)
 
 **Arguments**
 
-- `area`: Optional character vector of English local authorities or regions, as names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`, `"E12000007"`). Codes of abolished districts resolve to their successor. `NULL` (default) returns all of England.
-- `from, to`: Optional first and last year, as `2015` (the stock on 31 March 2015). A financial year such as `"2014-15"` means its last day, 31 March 2015.
-- `refresh`: Logical. Look for a new release even if the cached copy is recent? Default `FALSE`.
+- `area`: Councils or English regions, as names (`"Manchester"`, `"London"`) or GSS codes. The code of an abolished district finds the council that replaced it.
+- `from, to`: First and last year: `2015` is 31 March 2015, and so is `"2014-15"`.
+- `refresh`: `TRUE` to look for a new release now rather than when the saved copy is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 **Returns**
 
-A data frame with columns `year`, `gss_code`, `la_name`, `region_code`, `region_name` and `households`. Requires the readODS package.
+A data frame with `year`, `gss_code`, `la_name`, `region_code`, `region_name` and `households`. Needs the readODS package.
 
 **Example**
 
 ```r
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  wl <- ukh_waiting_list(from = 2010)
+  wl <- ukh_waiting_list(from = 2015)
   aggregate(households ~ year, wl, sum)
 
-  ukh_waiting_list("London", from = 2026)
+  head(ukh_waiting_list("London", from = 2025))
 })
 options(op)
 ```

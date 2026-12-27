@@ -1,0 +1,186 @@
+---
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
+---
+
+<!-- README.md is made from README.Rmd by data-raw/readme.R. Edit README.Rmd. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.path = "man/figures/README-",
+                      dev.args = list(type = "cairo"))
+options(width = 100)
+library(ukhousing)
+```
+
+# ukhousing
+
+<!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/ukhousing)](https://CRAN.R-project.org/package=ukhousing) [![CRAN downloads](https://cranlogs.r-pkg.org/badges/ukhousing)](https://cran.r-project.org/package=ukhousing) [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ukhousing)](https://CRAN.R-project.org/package=ukhousing) [![R-CMD-check](https://github.com/charlescoverdale/ukhousing/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ukhousing/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
+
+House prices, property sales, rents, planning data and social housing statistics for the UK, from the bodies that publish them, in R.
+
+| Source | What | Where | From |
+|---|---|---|---|
+| [HM Land Registry](https://landregistry.data.gov.uk/) | UK House Price Index | `r nrow(ukh_regions())` areas: countries, regions, councils | 1968 to 2005, by area |
+| | Price Paid Data: single property sales | England and Wales | 1995 |
+| [ONS](https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics) | Price Index of Private Rents and average rents | UK, by council | 2015 |
+| [planning.data.gov.uk](https://www.planning.data.gov.uk/) | Conservation areas, brownfield land, listed buildings and more | England | |
+| [MHCLG](https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply) | New affordable homes | England, by council | 1991-92 |
+| | Social housing sales and demolitions | | 1980-81 |
+| | Right to Buy replacements | | 2012-13 |
+| | Dwellings by tenure | | 2010 |
+| | Housing waiting lists | | 1987 |
+| | Statutory homelessness | | 2019 (England 1998) |
+
+All are free and need no registration.
+
+## Why a package?
+
+This is some of the richest housing data anywhere, and each part comes in its own format. Price Paid Data is a set of large CSV files with no header row, in which a council goes by the name it had when the sale was registered: Carlisle at first, Cumberland since 2023. The House Price Index download returns the last 12 months unless told otherwise. MHCLG's tables are spreadsheets whose addresses change with every release and whose layouts change every few years. `ukhousing` deals with that and returns data frames.
+
+## Installation
+
+```r
+install.packages("ukhousing")
+
+# The development version
+# install.packages("pak")
+pak::pak("charlescoverdale/ukhousing")
+```
+
+This page describes the development version. The [change log](https://charlescoverdale.github.io/ukhousing/news/) lists what differs from the version on CRAN.
+
+## House prices
+
+An area can be given by name, GSS code or Land Registry's own short name. `ukh_regions()` lists them all.
+
+```{r}
+library(ukhousing)
+
+uk <- ukh_hpi("United Kingdom")
+range(uk$date)
+tail(uk[c("date", "avg_price", "hpi", "pct_change_annual", "sales_volume")], 4)
+```
+
+Sales volumes arrive two months after prices. `ukh_hpi_compare()` puts several areas side by side.
+
+```{r prices, fig.width = 8, fig.height = 4.2, dpi = 150, fig.cap = "", fig.alt = "Line chart of the average house price in London, Bristol, Manchester and Sunderland since 1995"}
+areas <- c("London", "Bristol", "Manchester", "Sunderland")
+prices <- ukh_hpi_compare(areas, from = 1995)
+
+colours <- c("#1f4e79", "#c0504d", "#4f7942", "#7f6084")
+par(mar = c(2.5, 4, 2.5, 6), las = 1, bty = "n")
+matplot(prices$date, prices[-1] / 1000, type = "l", lty = 1, lwd = 2, col = colours,
+        xaxt = "n", xlab = "", ylab = "GBP thousand")
+axis.Date(1, prices$date)
+mtext(areas, side = 4, at = unlist(tail(prices[-1], 1)) / 1000, line = 0.3, col = colours)
+title("Average house price, not adjusted for inflation", adj = 0, font.main = 1)
+```
+
+## Property sales
+
+The first call for a year downloads its file, 110 to 240 MB. After that a year takes seconds.
+
+```{r}
+# Houses and flats sold in Manchester in 2024. Category A leaves out repossessions,
+# buy-to-lets and sales to companies, as the House Price Index does.
+mcr <- ukh_ppd(2024, la = "Manchester", category = "A")
+nrow(mcr)
+tapply(mcr$price, mcr$property_type, median)
+
+# A council that has been reorganised includes the districts it replaced
+cumbria <- ukh_ppd(2022, la = "Cumberland")
+table(cumbria$district)
+```
+
+`ukh_ppd_address("E1 6AN")` finds every sale at one postcode without a download, and `ukh_ppd_summary()` counts sales and prices by month, council or type of property.
+
+## Rents
+
+```{r}
+rents <- ukh_pipr("two bed")
+latest <- rents[rents$date == max(rents$date), ]
+latest[latest$region %in% c("London", "Wales", "Scotland", "North East"),
+       c("date", "region", "rental_price_gbp", "annual_change_pct")]
+```
+
+## Planning
+
+```{r}
+conservation <- ukh_planning("conservation-area", la = "Westminster")
+nrow(conservation)
+head(conservation$name)
+```
+
+With `format = "sf"` the records come back as map data. `ukh_planning_datasets()` lists the datasets and how many records each one holds: coverage varies a lot between councils.
+
+## Social housing in England
+
+```{r}
+# New rented homes less sales and demolitions
+net <- ukh_social_net(by = "england", from = 2019)
+net[c("year", "additions", "sales_to_tenants", "other_sales", "demolitions", "net")]
+
+# Homes sold under Right to Buy, and those started or bought with the receipts
+rtb <- ukh_rtb_ratio(by = "england", from = 2021)
+data.frame(rtb["year"], round(rtb[c("eligible_sales", "replacements")]),
+           per_sale = round(rtb$replacements_per_sale, 2))
+
+# Households in temporary accommodation per 1,000 households, latest quarter
+ta <- ukh_homelessness()
+ta$per_1000 <- round(1000 * ta$ta_households / ta$area_households, 1)
+head(ta[order(-ta$per_1000), c("quarter_end", "la_name", "ta_households", "per_1000")], 5)
+```
+
+Councils are on present boundaries throughout.
+
+## Functions
+
+| Function | What it returns |
+|---|---|
+| **House prices** | |
+| `ukh_hpi()` | House Price Index, average prices and sales volumes for one area |
+| `ukh_hpi_compare()` | One measure for several areas |
+| `ukh_transactions()` | Monthly sales volumes for one area |
+| `ukh_regions()` | The areas, with their codes |
+| **Property sales** | |
+| `ukh_ppd()`, `ukh_ppd_years()` | Single sales in a year or several, by council, postcode, price paid category and more |
+| `ukh_ppd_summary()` | Number of sales and prices by month, council or property type |
+| `ukh_ppd_address()`, `ukh_ppd_transaction()` | Every sale at a postcode, or one sale by its number |
+| `ukh_ppd_bulk()` | The path of a downloaded yearly file, or of the complete one |
+| **Rents and planning** | |
+| `ukh_pipr()` | Private rents and their index, by bedrooms or property type |
+| `ukh_planning()`, `ukh_planning_datasets()` | Records from planning.data.gov.uk, and the datasets it has |
+| **Social housing (England)** | |
+| `ukh_affordable_supply()` | New affordable homes by tenure, provider and funding |
+| `ukh_affordable_programme()` | Starts and completions by programme, yearly, half-yearly or quarterly |
+| `ukh_social_sales()` | Homes sold or demolished |
+| `ukh_social_net()` | New rented homes less sales and demolitions |
+| `ukh_rtb_replacements()`, `ukh_rtb_ratio()` | Homes paid for by Right to Buy receipts, and how they compare with sales |
+| `ukh_dwelling_stock()` | Dwellings by tenure |
+| `ukh_waiting_list()` | Households on housing registers |
+| `ukh_homelessness()` | Homelessness assessments and temporary accommodation, by quarter |
+| **Other** | |
+| `ukh_sparql()` | The answer to your own query of Land Registry's linked data |
+| `ukh_cache_info()`, `ukh_clear_cache()` | The saved files |
+
+## Saved files
+
+Downloads are saved in `tools::R_user_dir("ukhousing", "cache")`. Once a copy is a week old, the next call checks for a new release. `refresh = TRUE` checks now, `options(ukhousing.cache_max_age = 30)` waits longer, and `options(ukhousing.cache_dir = "path")` saves elsewhere.
+
+## Related packages
+
+[ons](https://github.com/charlescoverdale/ons) (ONS statistics), [boe](https://github.com/charlescoverdale/boe) (mortgage rates and approvals), [hmrc](https://github.com/charlescoverdale/hmrc) (stamp duty receipts), [obr](https://github.com/charlescoverdale/obr) (official forecasts) and [inflateR](https://github.com/charlescoverdale/inflateR) (prices in real terms).
+
+## Issues
+
+Please report problems at [GitHub Issues](https://github.com/charlescoverdale/ukhousing/issues).
+
+## Using the data
+
+The sources publish under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), and each function's help page names its source. The addresses in Price Paid Data are an exception: they include Royal Mail and Ordnance Survey data, which may be used for personal or non-commercial purposes and to show residential property prices, but not otherwise without permission. See `?ukh_ppd`.
+
+Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0.

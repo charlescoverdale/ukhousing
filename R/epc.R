@@ -2,16 +2,11 @@
 
 #' Defunct Energy Performance Certificate functions
 #'
-#' The Energy Performance Certificate functions were removed in
-#' ukhousing 0.2.0. MHCLG retired the EPC Open Data service they wrapped
-#' and replaced it with the Get energy performance of buildings data
-#' service (\url{https://get-energy-performance-data.communities.gov.uk/}),
-#' which needs a GOV.UK One Login account and a bearer token, has no
-#' per-local-authority bulk files and no property type filter. Every
-#' function below now stops with an error.
-#'
-#' Certificates can be searched and downloaded from the new service
-#' directly.
+#' These functions stopped working in ukhousing 0.2.0, because the housing
+#' ministry closed the EPC Open Data service that they used. Certificates are now
+#' at Get energy performance of buildings data
+#' (\url{https://get-energy-performance-data.communities.gov.uk/}), which needs a
+#' GOV.UK One Login account.
 #'
 #' @param ... Ignored.
 #'

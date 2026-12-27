@@ -2,7 +2,7 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_summary}
 \alias{ukh_ppd_summary}
-\title{Price Paid Data summary}
+\title{Price Paid Data by month, type of property or district}
 \usage{
 ukh_ppd_summary(
   year = as.integer(format(Sys.Date(), "\%Y")),
@@ -13,40 +13,42 @@ ukh_ppd_summary(
 )
 }
 \arguments{
-\item{year}{Integer. Year to summarise.}
+\item{year}{Year of the sales, 1995 or later. The current year by default; Land
+Registry has no file for it until its first sales are published.}
 
-\item{by}{Character. Aggregation dimension: \code{"month"},
-\code{"property_type"}, or \code{"la"}. Default \code{"month"}.}
+\item{by}{\code{"month"} (default), \code{"property_type"} or \code{"la"}. \code{"la"} groups by the
+district name on the record, so sales in a council formed since are under the
+districts it replaced.}
 
-\item{la}{Optional character. Restrict to one local authority.}
+\item{la}{Councils: names (\code{"Westminster"}, \code{"Somerset"}), GSS codes
+(\code{"E06000066"}) or old district names (\code{"Mendip"}). See the section on
+councils below.}
 
-\item{category}{Character or \code{NULL}. Price Paid category to include:
-\code{"A"} (default, standard market sales, as in Land Registry's House
-Price Index), \code{"B"} (additional price paid), or \code{NULL} for both. See
-\code{\link[=ukh_ppd]{ukh_ppd()}}.}
+\item{category}{\code{"A"} (default), \code{"B"}, or \code{NULL} for both. See \code{\link[=ukh_ppd]{ukh_ppd()}}.}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to download the year again. Otherwise a saved copy more
+than \code{getOption("ukhousing.cache_max_age", 7)} days old is replaced only when
+the size of Land Registry's file has changed.}
 }
 \value{
-A data frame with one row per group and columns \code{n},
-\code{median_price}, \code{mean_price}, \code{total_value}.
+A data frame with a row for each group: the group (\code{month} as
+\code{"2024-01"}, \code{property_type}, or \code{la}), \code{n}, \code{median_price}, \code{mean_price} and
+\code{total_value} (GBP).
 }
 \description{
-Returns summary statistics from Price Paid Data for a given year,
-aggregated by month, property type, or local authority. Useful when
-the user wants counts and median prices without loading 150 MB of
-individual transactions.
+Number of sales, median and mean price, and total value for one year. It reads
+the same file as \code{\link[=ukh_ppd]{ukh_ppd()}}, which is downloaded on the first call.
+}
+\details{
+Medians and means are of the prices paid. They depend on which homes happened to
+sell, so they move differently from the average price in \code{\link[=ukh_hpi]{ukh_hpi()}}, which
+allows for that.
 }
 \examples{
-\donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Monthly transaction counts and medians, nationally
-  s <- ukh_ppd_summary(2025, by = "month")
-  head(s)
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+s <- ukh_ppd_summary(2025)
+head(s)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other price paid data:

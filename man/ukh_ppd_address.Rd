@@ -2,22 +2,21 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_address}
 \alias{ukh_ppd_address}
-\title{Look up Price Paid transactions by postcode}
+\title{Look up the sales at a postcode}
 \usage{
 ukh_ppd_address(postcode)
 }
 \arguments{
-\item{postcode}{Character. Full UK postcode (e.g. \code{"SW1A 1AA"}); the
-space is optional.}
+\item{postcode}{A full postcode, such as \code{"SW1A 1AA"}, with or without the space.
+For part of a postcode use \code{\link[=ukh_ppd]{ukh_ppd()}}.}
 }
 \value{
-A data frame with the same columns as \code{\link[=ukh_ppd]{ukh_ppd()}}, one row
-per transaction, oldest first. Zero rows if none are recorded.
+A data frame with the columns of \code{\link[=ukh_ppd]{ukh_ppd()}}, oldest sale first. It has
+no rows if nothing is recorded there.
 }
 \description{
-Fetches every Price Paid transaction recorded at a postcode from Land
-Registry's SPARQL service, back to 1995. Faster than downloading the
-yearly bulk file when you only want one postcode.
+Asks Land Registry's SPARQL service for every sale recorded at one postcode
+since 1995, without a download.
 }
 \examples{
 \donttest{

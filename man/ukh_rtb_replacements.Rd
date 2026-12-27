@@ -4,9 +4,8 @@
 \alias{ukh_rtb_replacements}
 \title{Right to Buy replacements in England}
 \source{
-Ministry of Housing, Communities and Local Government, Right to
-Buy replacements open data, from the Pooling of Housing Capital
-Receipts return, Homes England and the GLA. Official statistics.
+Ministry of Housing, Communities and Local Government, Right to Buy
+replacements open data.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-social-housing-sales}
 }
 \usage{
@@ -19,54 +18,53 @@ ukh_rtb_replacements(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or English regions, as names (\code{"Manchester"}, \code{"London"})
+or GSS codes. The code of an abolished district finds the council that replaced
+it.}
 
-\item{from, to}{Optional first and last financial year, as \code{"2015-16"}
-or \code{2015}.}
+\item{from, to}{First and last financial year, as \code{"2015-16"} or \code{2015}.}
 
-\item{provider}{Optional: \code{"LA"} (local authority) or \code{"HE/GLA"} (Homes
-England or the GLA).}
+\item{provider}{\code{"LA"} for councils, or \code{"HE/GLA"} for Homes England and the GLA.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year} (financial year, \code{"2025-26"}),
-\code{gss_code}, \code{la_name}, \code{region_code}, \code{region_name}, \code{provider}
-(\code{"LA"} or \code{"HE/GLA"}), \code{type} (\code{"start"}, \code{"acquisition"},
+A data frame with \code{year} (financial year), \code{gss_code}, \code{la_name},
+\code{region_code}, \code{region_name}, \code{provider}, \code{type} (\code{"start"}, \code{"acquisition"},
 \code{"start or acquisition"} or \code{"completion"}) and \code{units}.
 }
 \description{
-Homes started, bought and completed in England with money from Right to
-Buy sales of council homes, by local authority, financial year and
-provider, from the MHCLG Right to Buy replacements open data (2012-13
-onwards). Since Right to Buy was reinvigorated in April 2012, councils
-keep part of the receipt from each sale to fund a replacement home and
-pass the rest to the government, which funds replacements through Homes
-England and the Greater London Authority (GLA).
+Homes started, bought and completed with money from Right to Buy sales, by
+council, financial year and who provided them, since 2012-13, from MHCLG's Right
+to Buy replacements open data.
 }
 \details{
-MHCLG counts a home as replaced when it is started on site or acquired.
-Completions are a separate count of the same new-build homes once
-finished, so do not add them to starts. Starts and acquisitions are
-reported separately from 2017-18; earlier rows are
-\code{"start or acquisition"}. Homes England did not separately identify
-starts funded from receipts in 2023-24, so that year is an undercount,
-and council completions come from a different return from 2021-22.
-
-Local authorities are on current boundaries, as in
-\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}; homes funded by Homes England or the GLA are
-counted in the local authority where they are.
+Since April 2012 councils have been able to keep receipts from Right to Buy sales
+to pay for replacement homes. Receipts they do not spend in time, or choose to
+return, go to Homes England and the Greater London Authority (GLA), which pay
+for replacements with them.
+\itemize{
+\item MHCLG counts a home as a replacement when it is started or bought. Completions
+count the same new homes again once they are finished, so do not add them to
+starts.
+\item Starts and acquisitions are separate from 2017-18. Before that they are
+\code{"start or acquisition"}.
+\item Homes England has not recorded separately which starts were paid for from
+receipts since 2023-24, so the figures from then on may be too low.
+\item Councils' completions come from a different return from 2021-22.
+\item Use these figures, not the \code{"Right to Buy recycled receipts"} funding stream in
+\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}. The two differ, and MHCLG prefers these.
+\item Councils are on present boundaries. Homes paid for by Homes England or the GLA
+are under the council where they stand.
+}
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   repl <- ukh_rtb_replacements(from = "2017-18")
-  xtabs(units ~ year + type, repl)
+  tapply(repl$units, repl[c("year", "type")], sum)
 })
 options(op)
 }

@@ -2,34 +2,31 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_years}
 \alias{ukh_ppd_years}
-\title{Price Paid Data across multiple years}
+\title{Price Paid Data for several years}
 \usage{
-ukh_ppd_years(years, ...)
+ukh_ppd_years(years, ..., from = NULL, to = NULL)
 }
 \arguments{
-\item{years}{Integer vector. Years to fetch.}
+\item{years}{Years, from 1995.}
 
-\item{...}{Additional arguments passed to \code{\link[=ukh_ppd]{ukh_ppd()}} (e.g. \code{la},
-\code{postcode}, \code{property_type}).}
+\item{...}{Other arguments of \code{\link[=ukh_ppd]{ukh_ppd()}}, such as \code{la}, \code{postcode} and
+\code{property_type}.}
+
+\item{from, to}{First and last day of sale. Years outside them are not
+downloaded.}
 }
 \value{
-A single data frame combining transactions from all
-requested years.
+A data frame as from \code{\link[=ukh_ppd]{ukh_ppd()}}.
 }
 \description{
-Convenience wrapper that calls \code{\link[=ukh_ppd]{ukh_ppd()}} for each year in a
-vector and row-binds the results. Caches each year independently.
+Calls \code{\link[=ukh_ppd]{ukh_ppd()}} for each year and joins the results.
 }
 \examples{
-\donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  five_year <- ukh_ppd_years(2020:2024, la = "Westminster",
-                             property_type = "flat")
-  nrow(five_year)
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+# Both years' sales in what is now Somerset, under old and new names
+som <- ukh_ppd_years(2021:2022, la = "Somerset", category = "A")
+table(som$district, format(som$date, "\%Y"))
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other price paid data:

@@ -4,9 +4,8 @@
 \alias{ukh_rtb_ratio}
 \title{Right to Buy sales against replacements in England}
 \source{
-Ministry of Housing, Communities and Local Government, Right to
-Buy sales open data and Right to Buy replacements open data. Official
-statistics.
+Ministry of Housing, Communities and Local Government, Right to Buy sales
+open data and Right to Buy replacements open data.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-social-housing-sales}
 }
 \usage{
@@ -19,52 +18,45 @@ ukh_rtb_ratio(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or regions, as names or GSS codes. With \code{by = "region"},
+regions only. Not used with \code{by = "england"}.}
 
-\item{from, to}{Optional first and last financial year, as \code{"2015-16"}
-or \code{2015}.}
+\item{from, to}{First and last financial year, as \code{"2015-16"} or \code{2015}.}
 
-\item{by}{Level of the result: \code{"la"} (default, current local
-authorities), \code{"region"} or \code{"england"}. Homes MHCLG cannot place in
-a local authority count towards England only.}
+\item{by}{\code{"la"} (default, present-day councils), \code{"region"} or \code{"england"}.
+Homes that MHCLG cannot place in a council count towards England only.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year}, the area columns for \code{by}
-(\code{gss_code} and \code{la_name}, or \code{region_code} and \code{region_name}),
-\code{eligible_sales} (local authorities report some sales as fractions),
-\code{replacements} (starts and acquisitions), \code{completions} and
-\code{replacements_per_sale} (\code{replacements / eligible_sales}, \code{NA} with no
-sales). Local authority and region results include a row for every
-area and year, with zeros where nothing was recorded.
+A data frame with a row for every area and year, zero where nothing was
+recorded: \code{year}; the area columns (\code{gss_code} and \code{la_name}, or \code{region_code}
+and \code{region_name}); \code{eligible_sales} (some councils report fractions of a
+sale); \code{replacements}; \code{completions}; and \code{replacements_per_sale}, \code{NA} in a
+year with no sales.
 }
 \description{
-Council homes sold under Right to Buy and the replacement homes funded
-from the receipts, by financial year, for local authorities, regions or
-England (2012-13 onwards), from the MHCLG Right to Buy sales and
-replacements open data.
+Council homes sold under Right to Buy and the replacements paid for from the
+receipts, by financial year since 2012-13, for councils, regions or England.
 }
 \details{
-Sales are "eligible sales": council sales whose receipts fall under the
-pooling rules. Nearly all are Right to Buy sales; a few are shared
-ownership and other discounted sales to tenants. Right to Buy sales of
-homes built after July 2008 are left out. They are published about six
-months before the full count of Right to Buy sales in
-\code{\link[=ukh_social_sales]{ukh_social_sales()}}, which is MHCLG's definitive source, so the latest
-year appears here first.
-
-Replacements are starts and acquisitions funded by the receipts, by
-councils, Homes England and the GLA (see \code{\link[=ukh_rtb_replacements]{ukh_rtb_replacements()}}).
-\code{replacements_per_sale} compares the two in the same year, but councils
-have three years (five since April 2021) to spend a receipt, so compare
-totals over several years rather than a single year. It is not the
-former one-for-one replacement target, which was measured against sales
-above a 2012 forecast and which MHCLG stopped reporting in 2025.
+\code{replacements_per_sale} sets the two against each other in the same year, but
+councils may take years to spend a receipt: three at first, five since April 2021,
+and ten for receipts from 2027-28
+(\href{https://www.gov.uk/government/publications/retained-right-to-buy-receipts-and-their-use-for-replacement-supply-guidance}{MHCLG guidance}).
+So compare totals over several years, not one.
+\itemize{
+\item Sales are "eligible sales", those whose receipts come under MHCLG's rules. A
+few are shared ownership or other discounted sales to tenants. Right to Buy
+sales of homes built after July 2008 are left out. The full count is in
+\code{\link[=ukh_social_sales]{ukh_social_sales()}}, which is published about six months later.
+\item Replacements are starts and acquisitions, by councils, Homes England and the
+GLA. See \code{\link[=ukh_rtb_replacements]{ukh_rtb_replacements()}} for what they cover.
+\item This is not the government's former target of one replacement for each
+additional sale, which was measured against a 2012 forecast. MHCLG stopped
+reporting that in 2025.
+}
 }
 \examples{
 \donttest{

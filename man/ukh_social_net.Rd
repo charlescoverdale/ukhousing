@@ -3,6 +3,11 @@
 \name{ukh_social_net}
 \alias{ukh_social_net}
 \title{Net change in the social rented stock in England}
+\source{
+Ministry of Housing, Communities and Local Government, Affordable
+housing supply open data and Social housing sales and demolitions open data.
+\url{https://www.gov.uk/government/statistics/social-housing-sales-and-demolitions-2024-25-england}
+}
 \usage{
 ukh_social_net(
   area = NULL,
@@ -14,50 +19,62 @@ ukh_social_net(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or regions, as names or GSS codes. With \code{by = "region"},
+regions only. Not used with \code{by = "england"}.}
 
-\item{from, to}{Optional first and last financial year, as \code{"2015-16"}
-or \code{2015}.}
+\item{from, to}{First and last financial year, as \code{"2015-16"} or \code{2015}.}
 
-\item{by}{Level of the result: \code{"la"} (default, current local
-authorities), \code{"region"} or \code{"england"}. Homes MHCLG cannot place in
-a local authority count towards England only.}
+\item{by}{\code{"la"} (default, present-day councils), \code{"region"} or \code{"england"}.
+Homes that MHCLG cannot place in a council count towards England only.}
 
-\item{tenure}{Tenures counted as additions. Default: the three
-low-cost rented tenures, \code{"Social Rent"}, \code{"London Affordable Rent"}
-and \code{"Affordable Rent"}.}
+\item{tenure}{Tenures counted as additions: \code{"Social Rent"}, \code{"London Affordable Rent"} and \code{"Affordable Rent"} by default.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year}, the area columns for \code{by}
-(\code{gss_code} and \code{la_name}, or \code{region_code} and \code{region_name}),
-\code{additions}, \code{sales_to_tenants}, \code{other_sales}, \code{demolitions} and
-\code{net} (\code{additions - sales_to_tenants - other_sales - demolitions}).
-Local authority and region results include a row for every area and
-year, with zeros where nothing was recorded.
+A data frame with a row for every area and year, zero where nothing was
+recorded: \code{year}; the area columns (\code{gss_code} and \code{la_name}, or \code{region_code}
+and \code{region_name}); \code{additions}; \code{sales_to_tenants}; \code{other_sales};
+\code{demolitions}; and \code{net}, which is additions less the other three.
 }
 \description{
-New social rented homes minus homes lost from the social rented stock,
-by financial year, for local authorities, regions or England. Combines
-\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}} (additions) with \code{\link[=ukh_social_sales]{ukh_social_sales()}}
-(losses), for the years both cover.
+New low-cost rented homes less homes sold or demolished, by financial year: for
+England since 1997-98, and for councils and regions since 2011-12. It combines
+\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}} (additions) with \code{\link[=ukh_social_sales]{ukh_social_sales()}} (losses).
 }
 \details{
-Additions are completions of the tenures in \code{tenure}, new build and
-acquisitions, by any provider. Losses are sales to sitting tenants
-(Right to Buy, Preserved Right to Buy, Right to Acquire and Voluntary
-Right to Buy), other sales and demolitions. Fully staircased shared
-ownership sales are left out: those homes leave the shared ownership
-stock, not the rented stock. Changes of tenure within the stock, such
-as Social Rent homes re-let at Affordable Rent, are not recorded in
-either source, so with \code{tenure = "Social Rent"} the result overstates
-the change in Social Rent homes.
+Additions are completions, new and bought, of the tenures in \code{tenure}. Losses are
+sales to sitting tenants (Right to Buy and the like), other sales, and
+demolitions. Sales of shared ownership homes to their owners are left out,
+because those homes were not rented.
 }
+\section{What it leaves out}{
+This is a balance of two sets of statistics, not a measured change:
+\itemize{
+\item Losses are not split by rent. With \code{tenure = "Social Rent"} alone, losses of
+every tenure are taken from additions of one, so the fall in Social Rent homes
+is overstated in that respect. Conversions of Social Rent homes to Affordable
+Rent, which work the other way, are in neither source.
+\item Losses cover councils with a Housing Revenue Account and housing associations
+with 1,000 homes or more. Additions cover every provider.
+\item The series starts when the losses were first recorded: demolitions in 1997-98,
+and housing associations' sales and demolitions by council in 2011-12. Other
+sales by housing associations are missing from England's figures until 2001-02.
+\item About 100 to 2,000 losses a year have no council or region, and up to 220 new
+homes a year have a region but no council. So councils do not quite add up to
+their region, or regions to England.
+}
+
+MHCLG publishes its own estimate for England, as official statistics in
+development, in "Social housing sales and demolitions". It allows for
+conversions and other changes. For social and affordable rent it was 19,777 in
+2022-23, 23,441 in 2023-24 and 21,794 in 2024-25. This function gives 16,341,
+21,684 and 22,404. For Social Rent alone MHCLG has falls of 4,055, 1,687 and
+3,834 where this function has 12,497, 7,267 and 6,196, so use MHCLG's for that.
+(Figures as released by December 2026.)
+}
+
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())

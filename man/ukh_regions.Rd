@@ -2,32 +2,30 @@
 % Please edit documentation in R/regions.R
 \name{ukh_regions}
 \alias{ukh_regions}
-\title{List UK HPI regions}
+\title{Areas in the UK House Price Index}
 \usage{
 ukh_regions(tier = c("all", "country", "region", "county", "la"))
 }
 \arguments{
-\item{tier}{Character. Filter by tier: \code{"all"} (default), \code{"country"},
-\code{"region"} (the nine English regions), \code{"county"} (shire and
-metropolitan counties, Inner and Outer London), or \code{"la"} (local
-authorities).}
+\item{tier}{\code{"all"} (default), \code{"country"}, \code{"region"} (the nine English
+regions), \code{"county"} (counties, metropolitan counties, Inner and Outer London)
+or \code{"la"} (councils).}
 }
 \value{
-A data frame with columns \code{slug}, \code{name}, \code{gss_code}, and
-\code{tier}.
+A data frame with columns \code{slug} (Land Registry's short name), \code{name},
+\code{gss_code} and \code{tier}.
 }
 \description{
-Returns every area the UK House Price Index publishes: the UK and its
-countries, the English regions, counties, metropolitan counties, Inner
-and Outer London, and local authorities, with the slug Land Registry
-uses, the area name and the GSS code. Any of the three can be passed to
-\code{\link[=ukh_hpi]{ukh_hpi()}}.
+Every area with a UK House Price Index: the UK and its countries, English
+regions, counties, metropolitan counties, Inner and Outer London, and councils.
+\code{\link[=ukh_hpi]{ukh_hpi()}} accepts any of the short name, the name and the GSS code.
 }
 \details{
-The table was built from the Land Registry linked data service and the
-UK HPI full file by \code{data-raw/hpi_regions.R} in the GitHub repository.
-Note that \code{"west-midlands"} is the metropolitan county; the English
-region is \code{"west-midlands-region"}.
+\code{"West Midlands"} is the metropolitan county. The English region is
+\code{"West Midlands Region"}.
+
+The table comes from Land Registry's linked data and the full HPI file
+(\code{data-raw/hpi_regions.R} in the GitHub repository).
 }
 \examples{
 # All regions

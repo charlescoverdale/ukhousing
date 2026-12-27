@@ -15,7 +15,7 @@
     "planning_organisations\\.json|(homelessness_(england|",
     "index|[0-9]{6})|rtb_(replacements|sales)|",
     "social_(affordable_supply|sales|programme(_mi)?)|",
-    "dwelling_stock|waiting_list)\\.rds|ukh_dl_[0-9a-f]+)$"
+    "dwelling_stock|waiting_list)\\.rds|ukh_dl_[0-9a-f]+(\\.[a-z]+)?)$"
   )
   files <- files[grepl(pattern, basename(files)) & !dir.exists(files)]
   check <- grepl("^hpi_", basename(files))
@@ -33,8 +33,8 @@
 
 #' Clear the ukhousing cache
 #'
-#' Deletes all locally cached UK housing data files. The next call to
-#' any data function will re-download fresh data.
+#' Deletes the files that ukhousing has saved. The next call to a function
+#' downloads its data again.
 #'
 #' In a folder set with `options(ukhousing.cache_dir = )`, only files that
 #' ukhousing downloaded are deleted. Anything else there is left alone.
@@ -68,9 +68,8 @@ ukh_clear_cache <- function() {
 
 #' Inspect the local ukhousing cache
 #'
-#' Returns information about the local cache: where it lives, how many
-#' files it contains, and how much disk space they take. Useful when
-#' debugging stale results or deciding whether to call [ukh_clear_cache()].
+#' Where the saved files are, how many there are and how much space they take.
+#' Price Paid files are much the largest.
 #'
 #' @return A list with elements `dir`, `n_files`, `size_bytes`,
 #'   `size_human`, and `files` (a data frame).

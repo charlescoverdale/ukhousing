@@ -22,58 +22,73 @@
 
 #' Statutory homelessness in England
 #'
-#' Households assessed as homeless or threatened with homelessness, and
-#' households in temporary accommodation, by quarter, for local
-#' authorities, regions or England, from MHCLG's statutory homelessness
-#' statistics (H-CLIC).
+#' Households assessed as homeless or threatened with homelessness, and households
+#' in temporary accommodation, by quarter, for councils, regions or England, from
+#' MHCLG's statutory homelessness statistics.
 #'
-#' Local authority and region figures come from MHCLG's detailed local
-#' authority tables, one file per quarter from April to June 2019; England
-#' figures come from its England time series, which starts in April 2018
-#' for assessments and in 1998 for temporary accommodation. Each quarter
-#' is downloaded once and cached. With neither `from` nor `to`, only the
-#' latest quarter is returned.
+#' With neither `from` nor `to`, only the latest quarter is returned. Councils and
+#' regions start with April to June 2019. England starts with April to June 2018 for
+#' assessments and 1998 for temporary accommodation. Councils and regions come from
+#' one file per quarter, each downloaded once, so a long period takes a few minutes
+#' the first time.
 #'
-#' Assessments are counts during the quarter; temporary accommodation is
-#' the number on the last day of the quarter. MHCLG suppresses small counts
-#' for some councils (`NA`), and rounds region and England figures to the
-#' nearest 10, so local authorities do not add up exactly to them; use
-#' `by = "region"` or `"england"` for published totals. Some councils do
-#' not report every quarter; MHCLG imputes the national figures, so
-#' councils' rows are `NA` in those quarters. Councils are on current
-#' boundaries, with districts since abolished added into their successor.
+#' # Reading the figures
 #'
-#' @param area Optional character vector of English local authorities or
-#'   regions, as names or GSS codes (local authority and region results
-#'   only).
-#' @param from,to Optional first and last quarter, as `"2025-06"` (the
-#'   quarter ending June 2025) or a date.
-#' @param by Level of the result: `"la"` (default), `"region"` or
-#'   `"england"`.
-#' @param refresh Logical. Look for a new release even if the cached copy
-#'   is recent? Default `FALSE`.
+#' * Assessments are counts over the quarter. Temporary accommodation is the number
+#'   on its last day.
+#' * `NA` for a council means that it did not send usable figures that quarter.
+#'   MHCLG estimates for them in the figures for England, and in those for regions
+#'   from the detailed tables, so use `by = "region"` or `"england"` rather than
+#'   adding up councils.
+#' * Councils are on present boundaries. Districts abolished since are added to the
+#'   council that replaced them; if one of them is `NA`, so is the total.
+#' * Revisions: MHCLG's England series is revised each quarter, but the older
+#'   quarterly files for councils are not always. England totals for past quarters
+#'   differ between the two by up to 3,870 households.
 #'
-#' @return A data frame with columns `quarter_end` (date), the area columns
-#'   for `by` (`gss_code` and `la_name` with `region_code` and
-#'   `region_name`, or `region_code` and `region_name`), and:
+#' # Households in the area
+#'
+#' `area_households` is for working out rates. MHCLG takes it from the ONS household
+#' projections and it has some faults:
+#'
+#' * It moved to newer projections in September 2025, so rates before and after are
+#'   not quite comparable. The figure rose 30 per cent in Cambridge and fell 20 per
+#'   cent in Westminster. Region figures are rounded to 10,000 in September and
+#'   December 2020 and December 2023.
+#' * For the quarter to June 2021 one sheet of MHCLG's file has 13 councils' figures
+#'   against the wrong council. This function uses the other sheet, which has no
+#'   figure for 29 councils: those are `NA`.
+#' * MHCLG's figures for Somerset in the three quarters to December 2023 (183,091,
+#'   against 257,037 afterwards) and for the South West and England in the quarter to
+#'   June 2025 (about 220,000 too many) are wrong. They are returned as published.
+#'
+#' @param area Councils or English regions, as names or GSS codes. Not used with
+#'   `by = "england"`.
+#' @param from,to First and last quarter: `"2025-06"` for the quarter ending June
+#'   2025, a year, or a date. A quarter is included if its last day is in the period.
+#' @param by `"la"` (default), `"region"` or `"england"`.
+#' @param refresh `TRUE` to look for a new release now rather than when the saved
+#'   copy is `getOption("ukhousing.cache_max_age", 7)` days old.
+#'
+#' @return A data frame with `quarter_end` (date); the area columns for `by`
+#'   (`gss_code`, `la_name`, `region_code`, `region_name`, or the last two); and:
 #'   \describe{
 #'     \item{assessments}{Households given an initial assessment.}
-#'     \item{owed_prevention}{Assessed as threatened with homelessness
-#'       within 56 days and owed a prevention duty.}
+#'     \item{owed_prevention}{Assessed as threatened with homelessness and owed a
+#'       prevention duty.}
 #'     \item{owed_relief}{Assessed as homeless and owed a relief duty.}
 #'     \item{ta_households}{Households in temporary accommodation.}
 #'     \item{ta_with_children}{Of which, households with children.}
 #'     \item{ta_children}{Children in temporary accommodation.}
 #'     \item{ta_bed_and_breakfast}{Households in bed and breakfast hotels.}
-#'     \item{area_households}{Households in the area (ONS household
-#'       projections), for rates; not in the England time series.}
+#'     \item{area_households}{Households in the area. See above.}
 #'   }
-#'   Requires the \pkg{readODS} package, and \pkg{readxl} for the quarters
-#'   MHCLG published as Excel files.
+#'   Needs the \pkg{readODS} package, and \pkg{readxl} for the quarters that MHCLG
+#'   published as Excel files.
 #'
-#' @source Ministry of Housing, Communities and Local Government,
-#'   Statutory homelessness in England, detailed local authority tables
-#'   and England time series. Accredited official statistics.
+#' @source Ministry of Housing, Communities and Local Government, Statutory
+#'   homelessness in England: detailed local authority tables and England time
+#'   series.
 #'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-homelessness}
 #'
 #' @family social housing
@@ -84,12 +99,12 @@
 #' try({
 #'   # Households in temporary accommodation in England since 1998
 #'   eng <- ukh_homelessness(by = "england", from = 1998)
-#'   eng[c("quarter_end", "ta_households", "ta_children")]
+#'   tail(eng[c("quarter_end", "ta_households", "ta_children")])
 #'
 #'   # Latest quarter, London boroughs, per 1,000 households
 #'   ldn <- ukh_homelessness("London")
 #'   ldn$ta_per_1000 <- 1000 * ldn$ta_households / ldn$area_households
-#'   ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")]
+#'   head(ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")])
 #' })
 #' options(op)
 #' }
@@ -97,12 +112,11 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
                              by = c("la", "region", "england"),
                              refresh = FALSE) {
   by <- match.arg(by)
-  if (!is.null(area) && by == "england") {
-    cli_abort("Leave {.arg area} empty when {.code by = \"england\"}.", call = NULL)
-  }
+  .no_area_for_england(area, by)
   .need_readods("MHCLG's homelessness tables")
-  lo <- if (is.null(from)) NULL else .quarter_arg(from, "from", end = FALSE)
-  hi <- if (is.null(to)) NULL else .quarter_arg(to, "to", end = TRUE)
+  dr <- ukh_date_range(from, to)
+  lo <- dr$from
+  hi <- dr$to
   latest_only <- is.null(lo) && is.null(hi)
 
   if (by == "england") {
@@ -123,7 +137,8 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
   d <- do.call(rbind, lapply(seq_len(nrow(quarters)), function(i) {
     q <- quarters[i, ]
     out <- .govuk_cached(paste0("homelessness_", format(q$quarter_end, "%Y%m")),
-                         .hclic_page, NULL, .hclic_la_tidy,
+                         .hclic_page, NULL,
+                         function(path) .hclic_la_tidy(path, format(q$quarter_end, "%Y-%m")),
                          refresh = refresh, url = q$url)
     out$quarter_end <- rep(q$quarter_end, nrow(out))
     out
@@ -150,41 +165,15 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
                     row.names = NULL)
     codes_col <- "gss_code"
   }
-  if (!is.null(area)) {
-    if (by == "region") {
-      codes <- .match_area(area, d$region_code, d$region_name)
-      d <- d[d$region_code %in% codes, , drop = FALSE]
-    } else {
-      codes <- .match_area(area, c(d$gss_code, d$region_code), c(d$la_name, d$region_name))
-      d <- d[d$gss_code %in% codes | d$region_code %in% codes, , drop = FALSE]
-    }
-  }
+  d <- if (by == "la") .area_filter(d, area) else if (!is.null(area)) {
+    d[d$region_code %in% .match_area(area, d, by), , drop = FALSE]
+  } else d
   d <- d[order(d$quarter_end, d[[codes_col]]), , drop = FALSE]
   rownames(d) <- NULL
   d
 }
 
 # --- helpers --------------------------------------------------------------
-
-# "2025-06" -> the quarter ending June 2025; dates and "2025-06-30" too.
-# A bare year means its first (`from`) or last (`to`) quarter.
-.quarter_arg <- function(x, name, end) {
-  if (inherits(x, "Date")) return(x)
-  x <- as.character(x)
-  if (length(x) == 1L && grepl("^[0-9]{4}$", x)) {
-    return(as.Date(paste0(x, if (end) "-12-31" else "-01-01")))
-  }
-  if (length(x) == 1L && grepl("^[0-9]{4}-[0-9]{2}$", x)) {
-    first <- as.Date(paste0(x, "-01"))
-    if (!end) return(first)
-    return(seq(first, by = "month", length.out = 2L)[2L] - 1L)
-  }
-  d <- if (length(x) == 1L) tryCatch(as.Date(x), error = function(e) NA) else NA
-  if (is.na(d)) {
-    cli_abort("{.arg {name}} must be a quarter such as {.val 2025-06}, a year or a date.", call = NULL)
-  }
-  d
-}
 
 .in_range <- function(dates, lo, hi) {
   keep <- rep(TRUE, length(dates))
@@ -199,11 +188,7 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
   att <- att[grepl(.hclic_la_title, att$title) & !grepl("accessible", att$title, ignore.case = TRUE), , drop = FALSE]
   month <- sub(paste0(.hclic_la_title, ".*$"), "\\2", att$title)
   year <- sub(paste0(.hclic_la_title, ".*$"), "\\3", att$title)
-  end_month <- match(month, month.name)
-  first <- as.Date(sprintf("%s-%02d-01", year, end_month))
-  quarter_end <- as.Date(vapply(first, function(f) {
-    as.character(seq(f, by = "month", length.out = 2L)[2L] - 1L)
-  }, character(1L)))
+  quarter_end <- .month_end(as.Date(paste(year, match(month, month.name), "01", sep = "-")))
   out <- data.frame(quarter_end = quarter_end, url = att$url, stringsAsFactors = FALSE)
   out <- out[!duplicated(out$quarter_end), , drop = FALSE]
   out[order(out$quarter_end), , drop = FALSE]
@@ -271,8 +256,8 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
 }
 
 # One quarter's detailed local authority file: England, region and local
-# authority rows.
-.hclic_la_tidy <- function(path) {
+# authority rows. `period` is the quarter's last month, "2021-06".
+.hclic_la_tidy <- function(path, period = "") {
   sheets <- .sheet_names(path)
   code_re <- "^E(92|12|0[6-9])[0-9]{6}$"
   by_sheet <- split(names(.hclic_measures), vapply(.hclic_measures, `[[`, "", "sheet"))
@@ -291,10 +276,23 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
       d[[m]] <- if (is.null(p)) NA_real_ else p[[m]][match(d$gss_code, p$code)]
     }
   }
-  # Households in area appear in TA1 when A1 lacks them.
-  if (all(is.na(d$area_households)) && !is.null(parts$TA1)) {
+  # Both sheets give the households in each area. A1's are used unless it has none.
+  # In the file for the quarter to June 2021 the A1 column is out of line with the
+  # names, and TA1's are right. (In the file for June 2020 it is TA1 that is faulty,
+  # with zeros and an older projection.)
+  if (!is.null(parts$TA1)) {
     ta <- .hclic_sheet(path, sheets, "TA1", "area_households", code_re)
-    d$area_households <- ta$area_households[match(d$gss_code, ta$code)]
+    other <- ta$area_households[match(d$gss_code, ta$code)]
+    apart <- sum(grepl("^E0", d$gss_code) & other > 0 &
+                   abs(d$area_households / other - 1) > 0.2, na.rm = TRUE)
+    if (all(is.na(d$area_households)) || (apart > 5L && identical(period, "2021-06"))) {
+      d$area_households <- other
+    } else if (apart > 5L) {
+      cli_warn(c(
+        "MHCLG's file for the quarter to {period} gives {apart} councils two very different counts of households in the area.",
+        "i" = "Check {.field area_households} before using it."
+      ))
+    }
   }
   d$area_households <- round(d$area_households * 1000)
   # London is listed on its own and again among the regions.
@@ -327,7 +325,5 @@ ukh_homelessness <- function(area = NULL, from = NULL, to = NULL,
 }
 
 .code_to_date <- function(code) {
-  first <- as.Date(paste0(substr(code, 1L, 4L), "-", substr(code, 5L, 6L), "-01"))
-  as.Date(vapply(first, function(f) as.character(seq(f, by = "month", length.out = 2L)[2L] - 1L),
-                 character(1L)))
+  .month_end(as.Date(paste(substr(code, 1L, 4L), substr(code, 5L, 6L), "01", sep = "-")))
 }

@@ -4,9 +4,7 @@
 \alias{ukh_dwelling_stock}
 \title{Dwelling stock by tenure in England}
 \source{
-Ministry of Housing, Communities and Local Government, Live
-Table 100, from Dwelling stock estimates in England. Accredited official
-statistics.
+Ministry of Housing, Communities and Local Government, Live Table 100.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-dwelling-stock-including-vacants}
 }
 \usage{
@@ -19,54 +17,49 @@ ukh_dwelling_stock(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or English regions, as names (\code{"Manchester"}, \code{"London"})
+or GSS codes. The code of an abolished district finds the council that replaced
+it.}
 
-\item{from, to}{Optional first and last year, as \code{2015} (the stock on 31
-March 2015). A financial year such as \code{"2014-15"} means its last day,
-31 March 2015.}
+\item{from, to}{First and last year: \code{2015} is 31 March 2015, and so is
+\code{"2014-15"}.}
 
-\item{tenure}{Optional character vector of tenures to keep:
-\code{"Local authority"}, \code{"Private registered provider"},
-\code{"Other public sector"} or \code{"Private sector"} (case-insensitive).}
+\item{tenure}{Tenures to keep: \code{"Local authority"}, \code{"Private registered provider"}, \code{"Other public sector"} or \code{"Private sector"}, in upper or lower
+case.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year}, \code{gss_code}, \code{la_name},
-\code{region_code}, \code{region_name}, \code{tenure} and \code{dwellings}. Summed, the
-four tenures give the total stock; for a few councils in 2012 to 2018
-MHCLG's published total differs from the sum of its tenures (Cheshire
-East in 2013, by about 5,600 dwellings). Requires the \pkg{readODS}
-package.
+A data frame with \code{year}, \code{gss_code}, \code{la_name}, \code{region_code},
+\code{region_name}, \code{tenure} and \code{dwellings}. Needs the \pkg{readODS} package.
 }
 \description{
-Dwellings in each English local authority on 31 March, by tenure, from
-MHCLG Live Table 100 (2010 onwards). Council homes (\code{"Local authority"})
-and housing association homes (\code{"Private registered provider"}) make up
-the social housing stock.
+Homes in each English council's area on 31 March, by tenure, since 2010, from
+MHCLG's Live Table 100. Council homes (\code{"Local authority"}) and housing
+association homes (\code{"Private registered provider"}) make up the social stock.
 }
 \details{
-Council stock comes from Local Authority Housing Statistics and housing
-association stock from the Regulator of Social Housing. Private sector
-stock is an estimate: total dwellings, rolled forward from the Census,
-less the other tenures, so it is not exact to the last dwelling. MHCLG
-marks the latest four years provisional until the next Census.
-
-Local authorities are on current boundaries: districts since abolished
-are added into the authority that covers the area now.
+\itemize{
+\item Private sector stock is what is left when the other tenures are taken from an
+estimate of all homes, rolled forward from the Census. It is not exact to the
+last home, and the latest four years are provisional until the next Census.
+\item Housing association stock includes bedspaces in hostels and the like, which
+puts it about 60,000 to 87,000 above MHCLG's Tables 104 and 109.
+\item For a few councils in 2012 to 2018 MHCLG's published total is not the sum of
+its tenures: Cheshire East in 2013 differs by about 5,600.
+\item Councils are on present boundaries. Districts abolished since are added to the
+council that replaced them.
+}
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  stock <- ukh_dwelling_stock("Manchester")
-  xtabs(dwellings ~ year + tenure, stock)
+  stock <- ukh_dwelling_stock("Manchester", from = 2020)
+  tapply(stock$dwellings, stock[c("year", "tenure")], sum)
 
-  # Social housing share of all dwellings in England
+  # Social housing share of all homes in England
   eng <- ukh_dwelling_stock(from = 2025)
   social <- eng$tenure \%in\% c("Local authority", "Private registered provider")
   sum(eng$dwellings[social]) / sum(eng$dwellings)

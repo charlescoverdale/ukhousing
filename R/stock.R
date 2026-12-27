@@ -11,38 +11,31 @@
 
 #' Dwelling stock by tenure in England
 #'
-#' Dwellings in each English local authority on 31 March, by tenure, from
-#' MHCLG Live Table 100 (2010 onwards). Council homes (`"Local authority"`)
-#' and housing association homes (`"Private registered provider"`) make up
-#' the social housing stock.
+#' Homes in each English council's area on 31 March, by tenure, since 2010, from
+#' MHCLG's Live Table 100. Council homes (`"Local authority"`) and housing
+#' association homes (`"Private registered provider"`) make up the social stock.
 #'
-#' Council stock comes from Local Authority Housing Statistics and housing
-#' association stock from the Regulator of Social Housing. Private sector
-#' stock is an estimate: total dwellings, rolled forward from the Census,
-#' less the other tenures, so it is not exact to the last dwelling. MHCLG
-#' marks the latest four years provisional until the next Census.
-#'
-#' Local authorities are on current boundaries: districts since abolished
-#' are added into the authority that covers the area now.
+#' * Private sector stock is what is left when the other tenures are taken from an
+#'   estimate of all homes, rolled forward from the Census. It is not exact to the
+#'   last home, and the latest four years are provisional until the next Census.
+#' * Housing association stock includes bedspaces in hostels and the like, which
+#'   puts it about 60,000 to 87,000 above MHCLG's Tables 104 and 109.
+#' * For a few councils in 2012 to 2018 MHCLG's published total is not the sum of
+#'   its tenures: Cheshire East in 2013 differs by about 5,600.
+#' * Councils are on present boundaries. Districts abolished since are added to the
+#'   council that replaced them.
 #'
 #' @inheritParams ukh_affordable_supply
-#' @param from,to Optional first and last year, as `2015` (the stock on 31
-#'   March 2015). A financial year such as `"2014-15"` means its last day,
-#'   31 March 2015.
-#' @param tenure Optional character vector of tenures to keep:
-#'   `"Local authority"`, `"Private registered provider"`,
-#'   `"Other public sector"` or `"Private sector"` (case-insensitive).
+#' @param from,to First and last year: `2015` is 31 March 2015, and so is
+#'   `"2014-15"`.
+#' @param tenure Tenures to keep: `"Local authority"`, `"Private registered
+#'   provider"`, `"Other public sector"` or `"Private sector"`, in upper or lower
+#'   case.
 #'
-#' @return A data frame with columns `year`, `gss_code`, `la_name`,
-#'   `region_code`, `region_name`, `tenure` and `dwellings`. Summed, the
-#'   four tenures give the total stock; for a few councils in 2012 to 2018
-#'   MHCLG's published total differs from the sum of its tenures (Cheshire
-#'   East in 2013, by about 5,600 dwellings). Requires the \pkg{readODS}
-#'   package.
+#' @return A data frame with `year`, `gss_code`, `la_name`, `region_code`,
+#'   `region_name`, `tenure` and `dwellings`. Needs the \pkg{readODS} package.
 #'
-#' @source Ministry of Housing, Communities and Local Government, Live
-#'   Table 100, from Dwelling stock estimates in England. Accredited official
-#'   statistics.
+#' @source Ministry of Housing, Communities and Local Government, Live Table 100.
 #'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-dwelling-stock-including-vacants}
 #'
 #' @seealso [ukh_waiting_list()] for households on housing registers.
@@ -52,10 +45,10 @@
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   stock <- ukh_dwelling_stock("Manchester")
-#'   xtabs(dwellings ~ year + tenure, stock)
+#'   stock <- ukh_dwelling_stock("Manchester", from = 2020)
+#'   tapply(stock$dwellings, stock[c("year", "tenure")], sum)
 #'
-#'   # Social housing share of all dwellings in England
+#'   # Social housing share of all homes in England
 #'   eng <- ukh_dwelling_stock(from = 2025)
 #'   social <- eng$tenure %in% c("Local authority", "Private registered provider")
 #'   sum(eng$dwellings[social]) / sum(eng$dwellings)
@@ -71,41 +64,39 @@ ukh_dwelling_stock <- function(area = NULL, from = NULL, to = NULL,
     d <- d[tolower(d$tenure) %in% .match_values(tenure, d$tenure, "tenure"), , drop = FALSE]
   }
   d <- d[.year_filter(d$year, from, to), , drop = FALSE]
-  if (!is.null(area)) {
-    codes <- .match_area(area, c(d$gss_code, d$region_code), c(d$la_name, d$region_name))
-    d <- d[d$gss_code %in% codes | d$region_code %in% codes, , drop = FALSE]
-  }
+  d <- .area_filter(d, area)
   rownames(d) <- NULL
   d
 }
 
 #' Households on housing waiting lists in England
 #'
-#' Households on each English local authority's housing register (its
-#' waiting list for social housing) on 31 March, from MHCLG Live Table 600
-#' (1987 onwards).
+#' Households on each English council's housing register (its waiting list for social
+#' housing) since 1987, from MHCLG's Live Table 600.
 #'
-#' A register is not a count of households in need. Councils decide who may
-#' join and how often to remove households who no longer need to move, and
-#' many cut their registers after the Localism Act 2011 let them restrict
-#' who qualifies, so changes over time and differences between councils
-#' partly reflect policy. Until 2018 the count is for 1 April rather than
-#' 31 March. Telford and Wrekin has had no register since March 2021.
-#' Values MHCLG imputed for councils that did not report are included;
-#' values it could not impute are `NA`.
+#' A register is not a count of households in need:
 #'
-#' Local authorities are on current boundaries: registers of districts
-#' since abolished are added into the authority that covers the area now.
+#' * Councils decide who may join and how often to remove people who no longer need
+#'   to move. The Localism Act 2011 let them restrict who qualifies. Changes over
+#'   time and differences between councils partly reflect that.
+#' * A household can be on more than one register, so England's total counts some
+#'   more than once. Council tenants waiting for a transfer are left out; tenants of
+#'   other social landlords are not.
+#' * The date is 31 March from 2019 and 1 April before. Figures before 2012 are less
+#'   reliable.
+#' * Telford and Wrekin has had no register since March 2021. Epping Forest changed
+#'   what it counts in 2022-23.
+#' * MHCLG's estimates for councils that did not report are included. Where it made
+#'   none the value is `NA`.
+#' * Councils are on present boundaries. Districts abolished since are added to the
+#'   council that replaced them.
 #'
 #' @inheritParams ukh_dwelling_stock
 #'
-#' @return A data frame with columns `year`, `gss_code`, `la_name`,
-#'   `region_code`, `region_name` and `households`. Requires the
-#'   \pkg{readODS} package.
+#' @return A data frame with `year`, `gss_code`, `la_name`, `region_code`,
+#'   `region_name` and `households`. Needs the \pkg{readODS} package.
 #'
-#' @source Ministry of Housing, Communities and Local Government, Live
-#'   Table 600, from Local Authority Housing Statistics and earlier returns.
-#'   Accredited official statistics.
+#' @source Ministry of Housing, Communities and Local Government, Live Table 600.
 #'   \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-rents-lettings-and-tenancies}
 #'
 #' @family social housing
@@ -114,10 +105,10 @@ ukh_dwelling_stock <- function(area = NULL, from = NULL, to = NULL,
 #' \donttest{
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
-#'   wl <- ukh_waiting_list(from = 2010)
+#'   wl <- ukh_waiting_list(from = 2015)
 #'   aggregate(households ~ year, wl, sum)
 #'
-#'   ukh_waiting_list("London", from = 2026)
+#'   head(ukh_waiting_list("London", from = 2025))
 #' })
 #' options(op)
 #' }
@@ -127,10 +118,7 @@ ukh_waiting_list <- function(area = NULL, from = NULL, to = NULL,
   d <- .govuk_cached("waiting_list", .waiting_page, .waiting_title,
                      .t600_tidy, refresh = refresh, ext = ".ods")
   d <- d[.year_filter(d$year, from, to), , drop = FALSE]
-  if (!is.null(area)) {
-    codes <- .match_area(area, c(d$gss_code, d$region_code), c(d$la_name, d$region_name))
-    d <- d[d$gss_code %in% codes | d$region_code %in% codes, , drop = FALSE]
-  }
+  d <- .area_filter(d, area)
   rownames(d) <- NULL
   d
 }
@@ -146,17 +134,18 @@ ukh_waiting_list <- function(area = NULL, from = NULL, to = NULL,
 # Snapshot years (stock on 31 March 2015 is 2015). A financial year
 # "2014-15" means its last day, so 2015.
 .year_filter <- function(years, from, to) {
-  keep <- rep(TRUE, length(years))
-  if (!is.null(from)) keep <- keep & years >= .year_arg(from, "from")
-  if (!is.null(to)) keep <- keep & years <= .year_arg(to, "to")
-  keep
+  lo <- if (is.null(from)) -Inf else .year_arg(from, "from")
+  hi <- if (is.null(to)) Inf else .year_arg(to, "to")
+  if (lo > hi) cli_abort("{.arg from} is after {.arg to}.", call = NULL)
+  years >= lo & years <= hi
 }
 
 .year_arg <- function(x, name) {
-  x <- as.character(x)
-  if (length(x) != 1L || !grepl("^[0-9]{4}(-[0-9]{2})?$", x)) {
-    cli_abort("{.arg {name}} must be a year such as {.val 2015}.", call = NULL)
+  if (length(x) != 1L || is.na(x) || !.is_fy(as.character(x))) {
+    cli_abort("{.arg {name}} must be a year, such as {.val 2015}, or a financial year, {.val 2014-15}.",
+              call = NULL)
   }
+  x <- as.character(x)
   .fy_start(x) + as.integer(nchar(x) == 7L)
 }
 
@@ -173,7 +162,7 @@ ukh_waiting_list <- function(area = NULL, from = NULL, to = NULL,
   cli_abort(c(
     "Could not read {what}.",
     "i" = "Its layout may have changed. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
-  ), call = NULL)
+  ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
 }
 
 # Add rows of districts since abolished into their successor. `units` is

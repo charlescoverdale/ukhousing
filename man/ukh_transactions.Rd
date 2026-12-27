@@ -2,32 +2,35 @@
 % Please edit documentation in R/hpi.R
 \name{ukh_transactions}
 \alias{ukh_transactions}
-\title{Transaction volumes for a region}
+\title{Number of homes sold each month}
 \usage{
 ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{region}{Character. Region slug, GSS code, or area name.}
+\item{region}{The area: a name (\code{"Westminster"}), a GSS code (\code{"E09000033"})
+or Land Registry's own short name (\code{"city-of-westminster"}).
+\code{\link[=ukh_regions]{ukh_regions()}} lists all 405.}
 
-\item{from, to}{Optional. Date range (YYYY-MM-DD).}
+\item{from, to}{First and last month to return, as a date (\code{"2020-01-31"}),
+month (\code{"2020-01"}) or year (\code{2020}). The month that contains the date is
+included. With neither, the whole series is returned.}
 
-\item{refresh}{Logical. Re-download? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
+to \code{getOption("ukhousing.cache_max_age", 7)} days.}
 }
 \value{
-A data frame with \code{date}, \code{region}, and \code{sales_volume}.
+A data frame with \code{date}, \code{region} and \code{sales_volume}.
 }
 \description{
-Returns monthly residential transaction counts for a UK region.
-This is a thin wrapper over \code{\link[=ukh_hpi]{ukh_hpi()}} that extracts the
-\code{sales_volume} column with its date. Transaction volumes lag the
-headline index by approximately five months because the Land
-Registry needs the full transaction set to settle.
+The \code{sales_volume} column of \code{\link[=ukh_hpi]{ukh_hpi()}}. Volumes start in 1995 in England and
+Wales, 2004 in Scotland and 2005 in Northern Ireland and the UK. The latest two
+months are \code{NA}, because many of their sales are not yet registered.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_transactions("england", from = "2020-01-01")
+  tx <- ukh_transactions("England", from = 2020)
   head(tx)
 })
 options(op)

@@ -2,29 +2,26 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_transaction}
 \alias{ukh_ppd_transaction}
-\title{Look up a single Price Paid transaction by ID}
+\title{Look up one Price Paid transaction}
 \usage{
 ukh_ppd_transaction(id)
 }
 \arguments{
-\item{id}{Character. A transaction unique identifier (GUID,
-with or without curly braces).}
+\item{id}{The sale's \code{transaction_id} from \code{\link[=ukh_ppd]{ukh_ppd()}}, with or without the
+curly brackets.}
 }
 \value{
-A one-row data frame with the same columns as \code{\link[=ukh_ppd]{ukh_ppd()}}, or
-a zero-row data frame if the transaction is not found.
+A data frame with the columns of \code{\link[=ukh_ppd]{ukh_ppd()}} and one row, or none if
+there is no such sale.
 }
 \description{
-Fetches one transaction from Land Registry's SPARQL service by its
-transaction unique identifier, as found in the \code{transaction_id}
-column of \code{\link[=ukh_ppd]{ukh_ppd()}}.
+Asks Land Registry's SPARQL service for one sale, without a download.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
-  tx
+  ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
 })
 options(op)
 }

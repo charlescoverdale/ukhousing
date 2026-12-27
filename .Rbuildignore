@@ -1,7 +1,7 @@
 ^.*\.Rproj$
 ^CRAN-SUBMISSION$
 ^LICENSE\.md$
-^README\.md$
+^README\.R?md$
 ^\.Rproj\.user$
 ^\.github$
 ^_pkgdown\.yml$

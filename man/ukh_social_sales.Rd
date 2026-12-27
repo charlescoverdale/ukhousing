@@ -4,10 +4,8 @@
 \alias{ukh_social_sales}
 \title{Social housing sales and demolitions in England}
 \source{
-Ministry of Housing, Communities and Local Government, Social
-housing sales and demolitions open data, from Local Authority Housing
-Statistics and the Regulator of Social Housing's Statistical Data
-Return. Accredited official statistics.
+Ministry of Housing, Communities and Local Government, Social housing
+sales and demolitions open data.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-social-housing-sales}
 }
 \usage{
@@ -20,42 +18,57 @@ ukh_social_sales(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or English regions, as names (\code{"Manchester"}, \code{"London"})
+or GSS codes. The code of an abolished district finds the council that replaced
+it.}
 
-\item{from, to}{Optional first and last financial year, as \code{"2015-16"}
-or \code{2015}.}
+\item{from, to}{First and last financial year, as \code{"2015-16"} or \code{2015}.}
 
-\item{provider}{Optional landlord before the sale: \code{"LA"} (local
-authority) or \code{"PRP"} (private registered provider, mostly housing
-associations).}
+\item{provider}{Who owned the home: \code{"LA"} for councils or \code{"PRP"} for private
+registered providers, mostly housing associations.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame with columns \code{year}, \code{gss_code}, \code{la_name},
-\code{region_code}, \code{region_name}, \code{provider}, \code{disposal} (\code{"sale"} or
-\code{"demolition"}), \code{route} (\code{"Sales to sitting tenants"},
-\code{"Other Sales"}, \code{"LCHO sales"} or \code{"Demolition"}), \code{scheme} (the
-finest breakdown: \code{"Right to Buy"}, \code{"Preserved Right to Buy"},
-\code{"Right to Acquire"} and so on, split out from 2022-23) and \code{units}.
+A data frame with a row for each combination of:
+\describe{
+\item{year}{Financial year.}
+\item{gss_code, la_name, region_code, region_name}{Present council and
+region.}
+\item{provider}{\code{"LA"} or \code{"PRP"}.}
+\item{disposal}{\code{"sale"} or \code{"demolition"}.}
+\item{route}{\code{"Sales to sitting tenants"}, \code{"Other Sales"}, \code{"LCHO sales"} or
+\code{"Demolition"}.}
+\item{scheme}{The same in more detail, such as \code{"Right to Buy"}.}
+\item{units}{Homes.}
+}
 }
 \description{
-Homes that left the social housing stock in England, by local
-authority, financial year, landlord and route, from the MHCLG social
-housing sales and demolitions open data (1980-81 onwards). Covers Right
-to Buy and other sales to sitting tenants, other sales, sales of
-shared ownership homes whose owners have bought the whole home ("fully
-staircased LCHO sales") and demolitions, for both council and housing
-association stock.
+Homes sold or demolished by councils and housing associations, by council,
+financial year and kind of sale, from MHCLG's social housing sales and
+demolitions open data.
 }
-\details{
-Local authorities are on current boundaries, as in
-\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}.
+\section{What is recorded from when}{
+\tabular{lll}{
+    \tab Council homes \tab Housing association homes \cr
+   Sales to sitting tenants \tab 1980-81 \tab 1996-97 \cr
+   Other sales \tab 1990-91 \tab 2001-02 \cr
+   Demolitions \tab 1997-98 \tab 1997-98 \cr
+   Shared ownership bought in full ("LCHO sales") \tab 2018-19 \tab 2001-02 \cr
 }
+
+\itemize{
+\item \strong{Housing association figures by council start in 2011-12.} Before that they
+are recorded for England only, and \code{gss_code} is \code{NA}: 16,161 homes in 2002-03,
+for example, against 75,549 with a council. Adding up councils misses them.
+\item \code{scheme} splits sales to sitting tenants by housing associations (Preserved
+Right to Buy, Right to Acquire, Voluntary Right to Buy) only from 2022-23.
+Earlier ones are \code{"Unspecified sales to sitting tenants"}.
+\item Councils are on present boundaries, as in \code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}.
+}
+}
+
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())

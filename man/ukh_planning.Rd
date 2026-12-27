@@ -2,7 +2,11 @@
 % Please edit documentation in R/planning.R
 \name{ukh_planning}
 \alias{ukh_planning}
-\title{Query planning.data.gov.uk}
+\title{Planning data for England}
+\source{
+Ministry of Housing, Communities and Local Government, Planning Data.
+\url{https://www.planning.data.gov.uk/}
+}
 \usage{
 ukh_planning(
   dataset,
@@ -12,51 +16,55 @@ ukh_planning(
 )
 }
 \arguments{
-\item{dataset}{Character. Dataset slug. Common values:
-\code{"brownfield-land"}, \code{"local-plan"}, \code{"conservation-area"},
-\code{"listed-building"}, \code{"article-4-direction-area"},
-\code{"tree-preservation-zone"}, \code{"flood-risk-zone"}. See
-\code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}} for the full list.}
+\item{dataset}{Name of the dataset, such as \code{"brownfield-land"},
+\code{"conservation-area"}, \code{"listed-building"}, \code{"article-4-direction-area"},
+\code{"tree-preservation-zone"} or \code{"flood-risk-zone"}.
+\code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}} lists them all.}
 
-\item{la}{Optional. The local planning authority: its name (e.g.
-\code{"Westminster"}, \code{"Manchester City Council"}), its GSS code (e.g.
-\code{"E09000033"}), or its planning.data.gov.uk organisation entity
-number. England only.}
+\item{la}{One authority whose records to return: its name (\code{"Westminster"},
+\code{"Manchester City Council"}, \code{"Peak District"}), GSS code (\code{"E09000033"}) or
+entity number on planning.data.gov.uk. This is the authority that supplied the
+record, not the place: the records of a county council do not include those of
+its districts, and records from national bodies such as Historic England
+(listed buildings) are not under any council.}
 
-\item{limit}{Integer. Maximum records to return. Default \code{1000}.}
+\item{limit}{The most records to return, 1,000 by default. \code{Inf} for as many as
+the service allows.}
 
-\item{format}{Character. Response format. \code{"data.frame"} (default)
-returns tidy data. \code{"raw"} returns the parsed JSON records as a list.
-\code{"sf"} returns an \pkg{sf} object with geometries.}
+\item{format}{\code{"data.frame"} (default), \code{"raw"} for a list of the records as
+the service sends them, or \code{"sf"} for an \pkg{sf} object with the boundaries
+or points.}
 }
 \value{
-A data frame (or list if \code{format = "raw"}, or sf object if
-\code{format = "sf"}).
+With \code{format = "data.frame"}, a data frame with a row for each record
+and a column for each field, all of them text. The fields depend on the
+dataset. A search that finds nothing gives a warning and no rows. With
+\code{format = "sf"}, \pkg{sf} decides the type of each column.
 }
 \description{
-Fetches records from the Digital Land planning data platform,
-which hosts over 100 datasets on brownfield land, local plans,
-conservation areas, listed buildings, flood risk zones, article 4
-directions, tree preservation zones and more.
+Records from planning.data.gov.uk, the government's collection of planning and
+housing data from local planning authorities and national bodies: brownfield
+land, conservation areas, listed buildings, article 4 directions, tree
+preservation zones, flood risk zones and others.
 }
 \details{
-Records are fetched 500 at a time. The service lets the API page through
-the first 10,000 records of a search only; for more, filter by \code{la} or
-download the whole dataset from
-\verb{https://files.planning.data.gov.uk/dataset/<dataset>.csv}.
+Coverage depends on the dataset. Some are complete for England; others hold
+only the authorities that have supplied them so far, so no records for a
+council does not mean that it has none. About half of the datasets listed hold
+nothing yet, \code{"planning-application"} among them.
 
-Some datasets are listed but hold few or no records yet; in particular
-\code{"planning-application"} is empty. A query that finds nothing returns
-an empty data frame with a warning.
+The service lets a search run through its first 10,000 records only. For more,
+choose one authority with \code{la} or download the whole dataset from
+\verb{https://files.planning.data.gov.uk/dataset/<dataset>.csv}.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   bf <- ukh_planning("brownfield-land", limit = 100)
-  head(bf)
+  head(bf[c("name", "reference", "point")])
 
-  # Conservation areas in Westminster
+  # Conservation areas supplied by Westminster
   ca <- ukh_planning("conservation-area", la = "Westminster")
   nrow(ca)
 })

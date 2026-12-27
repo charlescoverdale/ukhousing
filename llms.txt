@@ -1,33 +1,41 @@
 # ukhousing
 
-> Fetch UK housing data from official sources. Install with `install.packages("ukhousing")`.
+> Fetches UK housing data from the bodies that publish it and returns data frames. Covers the UK House Price Index (405 areas, from countries to councils, from 1968) and Price Paid Data (property sales in England and Wales from 1995) from 'HM Land Registry' (https://landregistry.data.gov.uk/), the Price Index of Private Rents from the 'Office for National Statistics' (https://www.ons.gov.uk/), conservation areas, brownfield land and other records from 'planning.data.gov.uk' (https://www.planning.data.gov.uk/), and affordable housing supply, social housing sales and demolitions, Right to Buy replacements, dwelling stock by tenure, housing waiting lists and statutory homelessness in England from the 'Ministry of Housing, Communities and Local Government' (https://www.gov.uk/). Councils can be given by name or by code, and abolished districts are matched to the councils that replaced them. Downloads are saved for later calls. Install with `install.packages("ukhousing")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ukhousing/main/llms-full.txt
 
-Version: 0.2.1. License: MIT.
+Version: 0.2.2.9000. License: MIT.
 
 ## Functions
 
+- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.html): Affordable homes funded by Homes England and the GLA, by programme
+- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.html): Affordable housing supply in England
 - [`ukh_cache_info()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_cache_info.html): Inspect the local ukhousing cache
 - [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.html): Clear the ukhousing cache
+- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.html): Dwelling stock by tenure in England
+- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.html): Statutory homelessness in England
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.html): UK House Price Index
-- [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.html): Compare UK HPI across multiple regions
+- [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.html): Compare the UK House Price Index across areas
 - [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.html): ONS Price Index of Private Rents
-- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.html): Query planning.data.gov.uk
-- [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.html): List available planning datasets
-- [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.html): Price Paid Data
-- [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.html): Look up Price Paid transactions by postcode address
-- [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.html): Download a Price Paid Data bulk file
-- [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.html): Price Paid Data summary
-- [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.html): Look up a single Price Paid transaction by ID
-- [`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.html): Price Paid Data across multiple years
-- [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.html): List valid UK HPI region slugs
+- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.html): Planning data for England
+- [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.html): Datasets on planning.data.gov.uk
+- [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.html): Price Paid Data: individual property sales
+- [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.html): Look up the sales at a postcode
+- [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.html): Download a Price Paid Data file
+- [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.html): Price Paid Data by month, type of property or district
+- [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.html): Look up one Price Paid transaction
+- [`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.html): Price Paid Data for several years
+- [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.html): Areas in the UK House Price Index
+- [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.html): Right to Buy sales against replacements in England
+- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.html): Right to Buy replacements in England
+- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.html): Net change in the social rented stock in England
+- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.html): Social housing sales and demolitions in England
 - [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.html): Run a SPARQL query
-- [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.html): Transaction volumes for a region
+- [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.html): Number of homes sold each month
+- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.html): Households on housing waiting lists in England
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/ukhousing/reference/)
 - [GitHub](https://github.com/charlescoverdale/ukhousing)
 - [CRAN](https://CRAN.R-project.org/package=ukhousing)
-

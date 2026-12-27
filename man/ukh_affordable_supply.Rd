@@ -4,8 +4,8 @@
 \alias{ukh_affordable_supply}
 \title{Affordable housing supply in England}
 \source{
-Ministry of Housing, Communities and Local Government,
-Affordable housing supply open data. Accredited official statistics.
+Ministry of Housing, Communities and Local Government, Affordable housing
+supply open data.
 \url{https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply}
 }
 \usage{
@@ -19,48 +19,62 @@ ukh_affordable_supply(
 )
 }
 \arguments{
-\item{area}{Optional character vector of English local authorities or
-regions, as names (\code{"Manchester"}, \code{"London"}) or GSS codes
-(\code{"E08000003"}, \code{"E12000007"}). Codes of abolished districts resolve
-to their successor. \code{NULL} (default) returns all of England.}
+\item{area}{Councils or English regions, as names (\code{"Manchester"}, \code{"London"})
+or GSS codes. The code of an abolished district finds the council that replaced
+it.}
 
-\item{from, to}{Optional first and last financial year, as \code{"2015-16"}
-or \code{2015}.}
+\item{from, to}{First and last financial year, as \code{"2015-16"} or \code{2015}.}
 
-\item{stage}{\code{"completions"} (default) or \code{"starts"} (starts on site,
-recorded from 2015-16 for homes funded by Homes England and the GLA,
-and section 106 homes).}
+\item{stage}{\code{"completions"} (default) or \code{"starts"}.}
 
-\item{tenure}{Optional character vector of tenures to keep, such as
-\code{"Social Rent"} or \code{"Shared Ownership"} (case-insensitive).}
+\item{tenure}{Tenures to keep, such as \code{"Social Rent"} or \code{"Shared Ownership"},
+in upper or lower case.}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
-A data frame, one row per combination of the columns below:
-\code{year} (financial year, \code{"2024-25"}), \code{gss_code} and \code{la_name}
-(current local authority; \code{NA} where MHCLG does not know it),
-\code{region_code}, \code{region_name}, \code{tenure}, \code{stage} (\code{"completion"} or
-\code{"start"}), \code{build} (\code{"new build"}, \code{"acquisition"} or \code{NA}),
-\code{provider} (\code{"LA"} local authority, \code{"PRP"} private registered
-provider, \code{"NRP"} non-registered provider, or \code{NA}), \code{s106} (\code{TRUE}
-for homes delivered through section 106 agreements), \code{funding_stream},
-\code{rural_urban} and \code{units}.
+A data frame with a row for each combination of:
+\describe{
+\item{year}{Financial year, \code{"2024-25"}.}
+\item{gss_code, la_name, region_code, region_name}{Present council and
+region.}
+\item{tenure}{Such as \code{"Social Rent"}.}
+\item{stage}{\code{"completion"} or \code{"start"}.}
+\item{build}{\code{"new build"}, \code{"acquisition"}, or \code{NA} if not known.}
+\item{provider}{\code{"LA"} council, \code{"PRP"} private registered provider (mostly
+housing associations), \code{"NRP"} other provider, or \code{NA}.}
+\item{s106}{\code{TRUE} for homes built under a section 106 planning agreement.}
+\item{funding_stream}{Programme that paid for them, such as \code{"AHP 21-26"},
+the Affordable Homes Programme 2021-26, or \code{"SAHP 26-36"}, the Social and
+Affordable Homes Programme 2026-36.}
+\item{rural_urban}{\code{"rural"} or \code{"urban"}.}
+\item{units}{Homes.}
+}
 }
 \description{
-Additional affordable homes in England by local authority, financial
-year, tenure, provider and funding programme, from the MHCLG affordable
-housing supply open data (1991-92 onwards). The funding stream column
-identifies homes funded by a named programme, such as the Affordable
-Homes Programme 2021-26 (\code{"AHP 21-26"}) and its successor, the Social and
-Affordable Homes Programme 2026-36 (\code{"SAHP 26-36"}).
+Additional affordable homes by council, financial year, tenure, provider and
+funding programme, from MHCLG's affordable housing supply open data.
+Completions start in 1991-92 and starts on site in 2015-16.
 }
-\details{
-Local authorities are on current boundaries: homes reported by a
-district since abolished (for example Carlisle or Mendip) are counted
-in the authority that covers the area now (Cumberland, Somerset).
+\section{Reading the figures}{
+\itemize{
+\item Councils are on present boundaries. Homes completed in Carlisle or Mendip are
+under Cumberland and Somerset.
+\item 6,340 completions since 1991-92 have no council (\code{gss_code} is \code{NA}). Two
+thirds of them have a region.
+\item New tenures came in over time: Intermediate Rent from 2003-04, Affordable Rent
+from 2011-12, London Affordable Rent from 2017-18 and First Homes from 2021-22.
+Shared ownership homes are labelled as such from 2012-13, but not all of them
+until 2016-17. The rest are in Affordable Home Ownership.
+\item Some London Affordable Rent homes have been counted as Social Rent since
+2020-21.
+\item Starts in 2015-16 cover only homes reported through Homes England and the
+Greater London Authority. Councils have reported others since 2016-17, but do
+not have to.
 }
+}
+
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())

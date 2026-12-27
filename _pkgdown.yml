@@ -5,18 +5,20 @@ template:
 
 navbar:
   structure:
-    left:  [intro, reference, articles, news]
+    left:  [reference, news]
     right: [search, github]
 
 reference:
   - title: "House Price Index"
-    desc: "UK HPI from HM Land Registry"
+    desc: "House prices and sales volumes from HM Land Registry"
     contents:
       - ukh_hpi
       - ukh_hpi_compare
+      - ukh_transactions
+      - ukh_regions
 
   - title: "Price Paid Data"
-    desc: "Individual property transactions"
+    desc: "Single property sales in England and Wales"
     contents:
       - ukh_ppd
       - ukh_ppd_bulk
@@ -25,15 +27,15 @@ reference:
       - ukh_ppd_summary
       - ukh_ppd_years
 
-  - title: "Planning and PIPR"
-    desc: "Planning decisions and private rented sector"
+  - title: "Rents and planning"
+    desc: "Private rents from the ONS, and records from planning.data.gov.uk"
     contents:
+      - ukh_pipr
       - ukh_planning
       - ukh_planning_datasets
-      - ukh_pipr
 
   - title: "Social and affordable housing"
-    desc: "MHCLG affordable supply, programme delivery, sales and demolitions, Right to Buy replacements, stock, waiting lists and homelessness (England)"
+    desc: "Statistics from MHCLG, for England"
     contents:
       - ukh_affordable_supply
       - ukh_affordable_programme
@@ -46,11 +48,9 @@ reference:
       - ukh_homelessness
 
   - title: "Utilities"
-    desc: "Regions, SPARQL, and cache"
+    desc: "Your own queries, and the saved files"
     contents:
-      - ukh_regions
       - ukh_sparql
-      - ukh_transactions
       - ukh_cache_info
       - ukh_clear_cache
 

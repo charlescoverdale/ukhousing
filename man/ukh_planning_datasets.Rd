@@ -2,25 +2,26 @@
 % Please edit documentation in R/planning.R
 \name{ukh_planning_datasets}
 \alias{ukh_planning_datasets}
-\title{List available planning datasets}
+\title{Datasets on planning.data.gov.uk}
 \usage{
 ukh_planning_datasets()
 }
 \value{
-A data frame with one row per dataset, including \code{dataset}
-(the slug to pass to \code{\link[=ukh_planning]{ukh_planning()}}), \code{name}, \code{typology},
-\code{entity.count} (records held) and \code{phase}.
+A data frame with a row for each dataset. All columns are text. The
+useful ones are \code{dataset} (the name to give \code{\link[=ukh_planning]{ukh_planning()}}), \code{name},
+\code{typology}, \code{entity.count} (records held) and \code{phase}.
 }
 \description{
-Returns a data frame of datasets hosted by planning.data.gov.uk,
-with their slugs, names, and descriptions.
+Lists every dataset that \code{\link[=ukh_planning]{ukh_planning()}} can fetch and how many records it
+holds.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   ds <- ukh_planning_datasets()
-  head(ds)
+  ds$records <- as.numeric(ds$entity.count)
+  head(ds[order(-ds$records), c("dataset", "records")])
 })
 options(op)
 }

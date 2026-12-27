@@ -7,33 +7,48 @@
 
 #' ONS Price Index of Private Rents
 #'
-#' Downloads the ONS Price Index of Private Rents (PIPR), UK: monthly
-#' price statistics. PIPR replaced the Index of Private Housing Rental
-#' Prices in 2024 and is published monthly from January 2015 for the UK,
-#' its countries, the English regions and local authorities (around 350
-#' areas in all), including average rents in pounds.
+#' Average private rents, the rent index and rent inflation each month since
+#' January 2015, from the Office for National Statistics' Price Index of Private
+#' Rents (PIPR).
 #'
-#' The ONS stopped updating the rental index on its Beta API at January
-#' 2024, so this function reads the monthly workbook from the ONS website
-#' instead. The cached copy is refreshed once it is more than
-#' `getOption("ukhousing.cache_max_age", 7)` days old.
+#' # Areas
 #'
-#' @param property Which series to return: `"all"` (default, all
-#'   private rented property), a bedroom count (`"one bed"`, `"two bed"`,
-#'   `"three bed"`, `"four or more bed"`) or a property type
-#'   (`"detached"`, `"semidetached"`, `"terraced"`, `"flat maisonette"`).
-#' @param refresh Logical. Re-download even if cached? Default `FALSE`.
+#' The UK, Great Britain, the four countries, the English regions, and local areas.
+#' In England and Wales these are local authorities. In Scotland (18) and Northern
+#' Ireland (8) they are rental market areas, which are groups of councils. The ONS
+#' gives Northern Ireland's rental market areas no code, so `gss_code` is `NA` for
+#' them: pick them by `region`.
 #'
-#' @return A data frame with columns `date` (first of the month),
-#'   `gss_code`, `region` (area name), `parent_region` (the region or
-#'   country an area belongs to; `NA` for the UK and its countries),
-#'   `index` (January 2023 = 100), `monthly_change_pct`,
-#'   `annual_change_pct` and `rental_price_gbp` (average monthly rent,
-#'   rounded to the nearest pound). Values the ONS marks as unavailable
-#'   or not applicable are `NA`. Requires the \pkg{readxl} package.
+#' # Reading the figures
 #'
-#' @source Office for National Statistics, Price Index of Private Rents,
-#'   UK: monthly price statistics. Official statistics in development.
+#' * Rents cover both new and existing tenancies. Scotland's have been mainly for
+#'   homes newly advertised, though the Scottish Government now collects more on
+#'   existing tenancies.
+#' * Nothing is seasonally adjusted.
+#' * Northern Ireland's figures stop two months before the others. The UK figures
+#'   for those two months rest on an estimate for Northern Ireland.
+#' * Rents are rounded to the nearest pound, so take changes from `index` or the
+#'   change columns.
+#'
+#' @param property The series to return: `"all"` (default), a number of bedrooms
+#'   (`"one bed"`, `"two bed"`, `"three bed"`, `"four or more bed"`) or a type of
+#'   property (`"detached"`, `"semidetached"`, `"terraced"`, `"flat maisonette"`).
+#' @inheritParams ukh_hpi
+#'
+#' @return A data frame with a row for each area and month:
+#'   \describe{
+#'     \item{date}{First day of the month.}
+#'     \item{gss_code, region}{Code and name of the area.}
+#'     \item{parent_region}{Region or country it is in. `NA` for the UK, Great
+#'       Britain, the countries and the English regions.}
+#'     \item{index}{Rent index, January 2023 = 100.}
+#'     \item{monthly_change_pct, annual_change_pct}{Change in the index, per cent.}
+#'     \item{rental_price_gbp}{Average monthly rent, GBP.}
+#'   }
+#'   Figures the ONS does not publish are `NA`. Needs the \pkg{readxl} package.
+#'
+#' @source Office for National Statistics, Price Index of Private Rents, UK:
+#'   monthly price statistics.
 #'   \url{https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics}
 #'
 #' @family ons
@@ -43,23 +58,23 @@
 #' op <- options(ukhousing.cache_dir = tempdir())
 #' try({
 #'   rents <- ukh_pipr()
-#'   tail(rents[rents$region == "United Kingdom", ])
-#'   flats <- ukh_pipr(property = "flat maisonette")
+#'   uk <- rents[rents$region == "United Kingdom", ]
+#'   tail(uk[c("date", "rental_price_gbp", "annual_change_pct")])
 #' })
 #' options(op)
 #' }
 ukh_pipr <- function(property = "all", refresh = FALSE) {
-  property <- match.arg(property, .pipr_measures)
+  if (!is.character(property) || length(property) != 1L || !property %in% .pipr_measures) {
+    cli_abort("{.arg property} must be one of {.val {(.pipr_measures)}}.", call = NULL)
+  }
   if (!requireNamespace("readxl", quietly = TRUE)) {
-    cli_abort("The {.pkg readxl} package is required to read the ONS rents workbook.")
+    cli_abort("The {.pkg readxl} package is required to read the ONS rents workbook.", call = NULL)
   }
   cache_path <- file.path(ukh_cache_dir(), "pipr.xlsx")
 
   if (ukh_cache_stale(cache_path, refresh)) {
-    cli_inform(c("i" = "Downloading ONS Price Index of Private Rents..."))
-    ukh_download(.pipr_xlsx_url(), cache_path)
-  } else {
-    cli_inform(c("i" = "Loading PIPR from cache. Use {.code refresh = TRUE} to re-download."))
+    cli_inform(c("i" = "Downloading the ONS Price Index of Private Rents."))
+    ukh_download(.pipr_xlsx_url(), cache_path, what = "the ONS Price Index of Private Rents")
   }
 
   raw <- as.data.frame(readxl::read_excel(cache_path, sheet = "Table 1",
@@ -68,30 +83,24 @@ ukh_pipr <- function(property = "all", refresh = FALSE) {
   .pipr_tidy(raw, property)
 }
 
-# The dataset landing page lists every release, newest first; each
-# release lists its download file. Both are read through the ONS
-# website's JSON view (append /data to a page path).
-#' @noRd
+# The dataset's page lists every release, newest first, and each release lists its
+# file. Both are read through the ONS website's JSON view (/data after the path).
 .pipr_xlsx_url <- function() {
-  get_json <- function(url) {
-    resp <- tryCatch(httr2::req_perform(ukh_request(url)), error = function(e) {
-      cli_abort(c("Failed to query the ONS website.", "x" = conditionMessage(e)))
-    })
-    httr2::resp_body_json(resp)
-  }
-  landing <- get_json(paste0(.ons_pipr_landing, "/data"))
-  release <- landing$datasets[[1]]$uri
-  if (is.null(release)) {
-    cli_abort("The ONS rents page lists no releases.")
-  }
-  file <- get_json(paste0("https://www.ons.gov.uk", release, "/data"))$downloads[[1]]$file
-  if (is.null(file)) {
-    cli_abort("The latest ONS rents release has no download file.")
-  }
+  what <- "the list of ONS private rents releases"
+  get_json <- function(url) ukh_json(ukh_perform(ukh_request(url), what), what)
+  layout <- function() cli_abort(c(
+    "Could not find the workbook on the ONS private rents page.",
+    "i" = "The page may have changed. Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
+  ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
+  releases <- get_json(paste0(.ons_pipr_landing, "/data"))$datasets
+  release <- if (length(releases)) releases[[1]]$uri
+  if (is.null(release)) layout()
+  files <- get_json(paste0("https://www.ons.gov.uk", release, "/data"))$downloads
+  file <- if (length(files)) files[[1]]$file
+  if (is.null(file) || !grepl("\\.xlsx$", file)) layout()
   paste0("https://www.ons.gov.uk/file?uri=", release, "/", file)
 }
 
-#' @noRd
 .pipr_tidy <- function(raw, property = "all") {
   suffix <- if (property == "all") "" else paste0(" ", property)
   cols <- c(
@@ -105,10 +114,10 @@ ukh_pipr <- function(property = "all", refresh = FALSE) {
   missing <- setdiff(needed, names(raw))
   if (length(missing) > 0L) {
     cli_abort(c(
-      "Unexpected layout in the ONS rents workbook.",
+      "The ONS rents workbook has changed.",
       "x" = "Missing column{?s}: {.val {missing}}.",
-      "i" = "The ONS may have changed the table. Please file an issue at https://github.com/charlescoverdale/ukhousing/issues."
-    ))
+      "i" = "Please report this at {.url https://github.com/charlescoverdale/ukhousing/issues}."
+    ), class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
   }
   raw <- raw[!is.na(raw[["Area code"]]), , drop = FALSE]
 
@@ -117,14 +126,13 @@ ukh_pipr <- function(property = "all", refresh = FALSE) {
   num <- function(v) suppressWarnings(as.numeric(ifelse(grepl("^\\[", v), NA, v)))
   serial <- num(raw[["Time period"]])
   date <- as.Date(serial, origin = "1899-12-30")
-  parent <- raw[["Region or country name"]]
-  parent[grepl("^\\[", parent)] <- NA_character_
+  text <- function(v) ifelse(grepl("^\\[", v), NA_character_, v)
 
   out <- data.frame(
     date               = date,
-    gss_code           = raw[["Area code"]],
+    gss_code           = text(raw[["Area code"]]),
     region             = raw[["Area name"]],
-    parent_region      = parent,
+    parent_region      = text(raw[["Region or country name"]]),
     index              = num(raw[[cols[["index"]]]]),
     monthly_change_pct = num(raw[[cols[["monthly_change_pct"]]]]),
     annual_change_pct  = num(raw[[cols[["annual_change_pct"]]]]),
@@ -132,7 +140,8 @@ ukh_pipr <- function(property = "all", refresh = FALSE) {
     stringsAsFactors = FALSE
   )
   if (anyNA(out$date)) {
-    cli_abort("Could not read the time period column of the ONS rents workbook.")
+    cli_abort("Could not read the months in the ONS rents workbook.",
+              class = c("ukhousing_layout", "ukhousing_error"), call = NULL)
   }
   out <- out[order(out$region, out$date), , drop = FALSE]
   rownames(out) <- NULL

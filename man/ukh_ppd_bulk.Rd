@@ -2,7 +2,7 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_bulk}
 \alias{ukh_ppd_bulk}
-\title{Download a Price Paid Data bulk file}
+\title{Download a Price Paid Data file}
 \usage{
 ukh_ppd_bulk(
   year = as.integer(format(Sys.Date(), "\%Y")),
@@ -11,34 +11,29 @@ ukh_ppd_bulk(
 )
 }
 \arguments{
-\item{year}{Integer. Year to download. Ignored when \code{full = TRUE}.
-Defaults to the current year.}
+\item{year}{Year of the file. Ignored when \code{full = TRUE}.}
 
-\item{full}{Logical. If \code{TRUE}, download the complete file
-(\code{pp-complete.csv}, ~5.3 GB) instead of a single year. Default
-\code{FALSE}.}
+\item{full}{\code{TRUE} for the complete file, 1995 to now: 5.6 GB in November 2026.
+It is too large to read into most computers' memory. A year is 110 to 240 MB.}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.
-A cached yearly file more than \code{getOption("ukhousing.cache_max_age", 7)} days old is re-downloaded when Land Registry's copy has changed
-size; for the complete file you are warned instead.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved file more than
+\code{getOption("ukhousing.cache_max_age", 7)} days old is replaced when the size of
+Land Registry's file has changed. The complete file is never replaced without
+\code{refresh = TRUE}; a warning says when there is a newer one.}
 }
 \value{
-Character. The path to the cached CSV file.
+The path of the file in the cache folder.
 }
 \description{
-Downloads and caches a yearly (or the complete) Price Paid Data CSV
-from HM Land Registry. Returns the path to the cached file. Yearly
-files are typically 100-200 MB; the complete file (1995-present) is
-approximately 5.3 GB.
+Downloads HM Land Registry's Price Paid Data for one year, or for every year
+since 1995, as a CSV file, and returns its path. The file has no header; the
+columns are those of \code{\link[=ukh_ppd]{ukh_ppd()}}.
 }
 \examples{
-\donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  path <- ukh_ppd_bulk(2025)
-})
-options(op)
-}
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+path <- ukh_ppd_bulk(2025)
+file.size(path)
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other price paid data:

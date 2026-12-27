@@ -2,7 +2,7 @@
 % Please edit documentation in R/hpi.R
 \name{ukh_hpi_compare}
 \alias{ukh_hpi_compare}
-\title{Compare UK HPI across multiple regions}
+\title{Compare the UK House Price Index across areas}
 \usage{
 ukh_hpi_compare(
   regions,
@@ -13,34 +13,31 @@ ukh_hpi_compare(
 )
 }
 \arguments{
-\item{regions}{Character vector of region slugs, GSS codes, or names.
-Columns of the result are named by slug.}
+\item{regions}{Areas, as in \code{\link[=ukh_hpi]{ukh_hpi()}}.}
 
-\item{measure}{Character. Which measure to return. One of
-\code{"avg_price"}, \code{"hpi"}, \code{"pct_change_annual"}, \code{"pct_change_monthly"},
-or \code{"sales_volume"}. Default \code{"avg_price"}.}
+\item{measure}{The column of \code{\link[=ukh_hpi]{ukh_hpi()}} to return, \code{"avg_price"} by default.}
 
-\item{from, to}{Optional character or Date. Date range.}
+\item{from, to}{First and last month to return, as a date (\code{"2020-01-31"}),
+month (\code{"2020-01"}) or year (\code{2020}). The month that contains the date is
+included. With neither, the whole series is returned.}
 
-\item{refresh}{Logical. Re-download even if cached? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
+to \code{getOption("ukhousing.cache_max_age", 7)} days.}
 }
 \value{
-A wide data frame with a \code{date} column and one column per
-region.
+A data frame with \code{date} and a column for each area, named by Land
+Registry's short name. Months one area has and another does not are \code{NA}.
 }
 \description{
-Fetches the UK House Price Index for several regions and returns a
-wide data frame with one measure (e.g. average price or annual \%
-change) as a column per region. Useful for regional comparison charts.
+One measure from \code{\link[=ukh_hpi]{ukh_hpi()}}, with a column for each area.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   prices <- ukh_hpi_compare(
-    c("london", "manchester", "newcastle-upon-tyne"),
-    measure = "avg_price",
-    from = "2015-01-01"
+    c("London", "Manchester", "Newcastle upon Tyne"),
+    from = 2015
   )
   head(prices)
 })

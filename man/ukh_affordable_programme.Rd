@@ -28,8 +28,8 @@ October to March; for all programmes from 2022-23) or \code{"quarter"}
 (April to June and October to December, from the management
 information, from 2025-26).}
 
-\item{refresh}{Logical. Look for a new release even if the cached copy
-is recent? Default \code{FALSE}.}
+\item{refresh}{\code{TRUE} to look for a new release now rather than when the saved
+copy is \code{getOption("ukhousing.cache_max_age", 7)} days old.}
 }
 \value{
 A data frame with columns \code{programme}, \code{year} (financial year,
@@ -41,18 +41,20 @@ have not yet confirmed are counted as \code{"Unknown"}. Requires the
 \pkg{readODS} package.
 }
 \description{
-Starts and completions of affordable homes funded by Homes England and
-the Greater London Authority, England, by tenure, from MHCLG Live Table
-1012. Separates the Social and Affordable Homes Programme 2026-36
-(including its bridge funding) and the Affordable Homes Programme
-2021-26 from all programmes together. Table 1012 is published twice a
-year with half-year figures; MHCLG also publishes the April to June and
-October to December quarters in between, as management information.
+Starts and completions of affordable homes in England paid for by Homes England
+and the Greater London Authority (GLA), by tenure, from MHCLG's Live Table 1012.
+It gives the Social and Affordable Homes Programme 2026-36, the Affordable Homes
+Programme 2021-26, and all programmes together since 2009-10.
 }
 \details{
-Table 1012 is England-wide and comes out sooner than the local authority
-figures in \code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}, which count all affordable homes,
-including those built without grant through planning obligations.
+Half-year figures come out twice a year, sooner than the figures by council in
+\code{\link[=ukh_affordable_supply]{ukh_affordable_supply()}}. Those count all affordable homes, including the ones
+built without grant under planning agreements. In between, MHCLG publishes April
+to June and October to December as management information.
+
+Some homes counted here as Social Rent since 2020-21 are London Affordable Rent.
+Homes with no recorded date are put in October to March. The figures include
+affordable pitches, which the main tables leave out.
 }
 \examples{
 \donttest{
