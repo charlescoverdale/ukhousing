@@ -72,9 +72,9 @@ areas <- c("London", "Bristol", "Manchester", "Sunderland")
 prices <- ukh_hpi_compare(areas, from = 1995)
 
 colours <- c("#1f4e79", "#c0504d", "#4f7942", "#7f6084")
-par(mar = c(2.5, 4, 2.5, 6), las = 1, bty = "n")
+par(mar = c(2.5, 4, 2.5, 6), las = 1, bty = "l")
 matplot(prices$date, prices[-1] / 1000, type = "l", lty = 1, lwd = 2, col = colours,
-        xaxt = "n", xlab = "", ylab = "GBP thousand")
+        ylim = c(0, 600), yaxs = "i", xaxt = "n", xlab = "", ylab = "GBP thousand")
 axis.Date(1, prices$date)
 mtext(areas, side = 4, at = unlist(tail(prices[-1], 1)) / 1000, line = 0.3, col = colours)
 title("Average house price, not adjusted for inflation", adj = 0, font.main = 1)
