@@ -1,10 +1,8 @@
 # ONS Price Index of Private Rents
 
-Downloads the ONS Price Index of Private Rents (PIPR), UK: monthly price
-statistics. PIPR replaced the Index of Private Housing Rental Prices in
-2024 and is published monthly from January 2015 for the UK, its
-countries, the English regions and local authorities (around 350 areas
-in all), including average rents in pounds.
+Average private rents, the rent index and rent inflation each month
+since January 2015, from the Office for National Statistics' Price Index
+of Private Rents (PIPR).
 
 ## Usage
 
@@ -15,38 +13,76 @@ ukh_pipr(property = "all", refresh = FALSE)
 ## Source
 
 Office for National Statistics, Price Index of Private Rents, UK:
-monthly price statistics. Official statistics in development.
+monthly price statistics.
 <https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics>
 
 ## Arguments
 
 - property:
 
-  Which series to return: `"all"` (default, all private rented
-  property), a bedroom count (`"one bed"`, `"two bed"`, `"three bed"`,
-  `"four or more bed"`) or a property type (`"detached"`,
-  `"semidetached"`, `"terraced"`, `"flat maisonette"`).
+  The series to return: `"all"` (default), a number of bedrooms
+  (`"one bed"`, `"two bed"`, `"three bed"`, `"four or more bed"`) or a
+  type of property (`"detached"`, `"semidetached"`, `"terraced"`,
+  `"flat maisonette"`).
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`.
+  `TRUE` to download again. Otherwise a saved copy is used for up to
+  `getOption("ukhousing.cache_max_age", 7)` days.
 
 ## Value
 
-A data frame with columns `date` (first of the month), `gss_code`,
-`region` (area name), `parent_region` (the region or country an area
-belongs to; `NA` for the UK and its countries), `index` (January 2023 =
-100), `monthly_change_pct`, `annual_change_pct` and `rental_price_gbp`
-(average monthly rent, rounded to the nearest pound). Values the ONS
-marks as unavailable or not applicable are `NA`. Requires the readxl
-package.
+A data frame with a row for each area and month:
 
-## Details
+- date:
 
-The ONS stopped updating the rental index on its Beta API at January
-2024, so this function reads the monthly workbook from the ONS website
-instead. The cached copy is refreshed once it is more than
-`getOption("ukhousing.cache_max_age", 7)` days old.
+  First day of the month.
+
+- gss_code, region:
+
+  Code and name of the area.
+
+- parent_region:
+
+  Region or country it is in. `NA` for the UK, Great Britain, the
+  countries and the English regions.
+
+- index:
+
+  Rent index, January 2023 = 100.
+
+- monthly_change_pct, annual_change_pct:
+
+  Change in the index, per cent.
+
+- rental_price_gbp:
+
+  Average monthly rent, GBP.
+
+Figures the ONS does not publish are `NA`. Needs the readxl package.
+
+## Areas
+
+The UK, Great Britain, the four countries, the English regions, and
+local areas. In England and Wales these are local authorities. In
+Scotland (18) and Northern Ireland (8) they are rental market areas,
+which are groups of councils. The ONS gives Northern Ireland's rental
+market areas no code, so `gss_code` is `NA` for them: pick them by
+`region`.
+
+## Reading the figures
+
+- Rents cover both new and existing tenancies. Scotland's have been
+  mainly for homes newly advertised, though the Scottish Government now
+  collects more on existing tenancies.
+
+- Nothing is seasonally adjusted.
+
+- Northern Ireland's figures stop two months before the others. The UK
+  figures for those two months rest on an estimate for Northern Ireland.
+
+- Rents are rounded to the nearest pound, so take changes from `index`
+  or the change columns.
 
 ## Examples
 
@@ -55,11 +91,17 @@ instead. The cached copy is refreshed once it is more than
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   rents <- ukh_pipr()
-  tail(rents[rents$region == "United Kingdom", ])
-  flats <- ukh_pipr(property = "flat maisonette")
+  uk <- rents[rents$region == "United Kingdom", ]
+  tail(uk[c("date", "rental_price_gbp", "annual_change_pct")])
 })
-#> ℹ Downloading ONS Price Index of Private Rents...
-#> ℹ Loading PIPR from cache. Use `refresh = TRUE` to re-download.
+#> ℹ Downloading the ONS Price Index of Private Rents.
+#>             date rental_price_gbp annual_change_pct
+#> 45040 2026-06-01             1388          3.267715
+#> 45041 2026-07-01             1393          3.677038
+#> 45042 2026-08-01             1400          3.825583
+#> 45043 2026-09-01             1406          3.787043
+#> 45044 2026-10-01             1411          3.794205
+#> 45045 2026-11-01             1415          3.585678
 options(op)
 # }
 ```

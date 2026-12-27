@@ -1,9 +1,9 @@
-# Price Paid Data summary
+# Price Paid Data by month, type of property or district
 
-Returns summary statistics from Price Paid Data for a given year,
-aggregated by month, property type, or local authority. Useful when the
-user wants counts and median prices without loading 150 MB of individual
-transactions.
+Number of sales, median and mean price, and total value for one year. It
+reads the same file as
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
+which is downloaded on the first call.
 
 ## Usage
 
@@ -21,32 +21,44 @@ ukh_ppd_summary(
 
 - year:
 
-  Integer. Year to summarise.
+  Year of the sales, 1995 or later. The current year by default; Land
+  Registry has no file for it until its first sales are published.
 
 - by:
 
-  Character. Aggregation dimension: `"month"`, `"property_type"`, or
-  `"la"`. Default `"month"`.
+  `"month"` (default), `"property_type"` or `"la"`. `"la"` groups by the
+  district name on the record, so sales in a council formed since are
+  under the districts it replaced.
 
 - la:
 
-  Optional character. Restrict to one local authority.
+  Councils: names (`"Westminster"`, `"Somerset"`), GSS codes
+  (`"E06000066"`) or old district names (`"Mendip"`). See the section on
+  councils below.
 
 - category:
 
-  Character or `NULL`. Price Paid category to include: `"A"` (default,
-  standard market sales, as in Land Registry's House Price Index), `"B"`
-  (additional price paid), or `NULL` for both. See
+  `"A"` (default), `"B"`, or `NULL` for both. See
   [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`.
+  `TRUE` to download the year again. Otherwise a saved copy more than
+  `getOption("ukhousing.cache_max_age", 7)` days old is replaced only
+  when the size of Land Registry's file has changed.
 
 ## Value
 
-A data frame with one row per group and columns `n`, `median_price`,
-`mean_price`, `total_value`.
+A data frame with a row for each group: the group (`month` as
+`"2024-01"`, `property_type`, or `la`), `n`, `median_price`,
+`mean_price` and `total_value` (GBP).
+
+## Details
+
+Medians and means are of the prices paid. They depend on which homes
+happened to sell, so they move differently from the average price in
+[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
+which allows for that.
 
 ## See also
 
@@ -60,21 +72,8 @@ Other price paid data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Monthly transaction counts and medians, nationally
-  s <- ukh_ppd_summary(2025, by = "month")
-  head(s)
-})
-#> ℹ Loading pp-2025.csv from cache.
-#>     month      n median_price mean_price total_value
-#> 1 2025-01  57483       299950   377396.6 21693889214
-#> 2 2025-02  65606       300000   368903.7 24202297535
-#> 3 2025-03 123861       326000   387690.5 48019735882
-#> 4 2025-04  34052       252000   337649.4 11497638519
-#> 5 2025-05  53938       275000   352551.6 19015930724
-#> 6 2025-06  64529       290000   362070.9 23364075063
-options(op)
-# }
+if (FALSE) { # interactive()
+s <- ukh_ppd_summary(2025)
+head(s)
+}
 ```

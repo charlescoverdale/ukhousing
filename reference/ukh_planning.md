@@ -1,9 +1,9 @@
-# Query planning.data.gov.uk
+# Planning data for England
 
-Fetches records from the Digital Land planning data platform, which
-hosts over 100 datasets on brownfield land, local plans, conservation
-areas, listed buildings, flood risk zones, article 4 directions, tree
-preservation zones and more.
+Records from planning.data.gov.uk, the government's collection of
+planning and housing data from local planning authorities and national
+bodies: brownfield land, conservation areas, listed buildings, article 4
+directions, tree preservation zones, flood risk zones and others.
 
 ## Usage
 
@@ -16,49 +16,60 @@ ukh_planning(
 )
 ```
 
+## Source
+
+Ministry of Housing, Communities and Local Government, Planning Data.
+<https://www.planning.data.gov.uk/>
+
 ## Arguments
 
 - dataset:
 
-  Character. Dataset slug. Common values: `"brownfield-land"`,
-  `"local-plan"`, `"conservation-area"`, `"listed-building"`,
-  `"article-4-direction-area"`, `"tree-preservation-zone"`,
-  `"flood-risk-zone"`. See
+  Name of the dataset, such as `"brownfield-land"`,
+  `"conservation-area"`, `"listed-building"`,
+  `"article-4-direction-area"`, `"tree-preservation-zone"` or
+  `"flood-risk-zone"`.
   [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.md)
-  for the full list.
+  lists them all.
 
 - la:
 
-  Optional. The local planning authority: its name (e.g.
-  `"Westminster"`, `"Manchester City Council"`), its GSS code (e.g.
-  `"E09000033"`), or its planning.data.gov.uk organisation entity
-  number. England only.
+  One authority whose records to return: its name (`"Westminster"`,
+  `"Manchester City Council"`, `"Peak District"`), GSS code
+  (`"E09000033"`) or entity number on planning.data.gov.uk. This is the
+  authority that supplied the record, not the place: the records of a
+  county council do not include those of its districts, and records from
+  national bodies such as Historic England (listed buildings) are not
+  under any council.
 
 - limit:
 
-  Integer. Maximum records to return. Default `1000`.
+  The most records to return, 1,000 by default. `Inf` for as many as the
+  service allows.
 
 - format:
 
-  Character. Response format. `"data.frame"` (default) returns tidy
-  data. `"raw"` returns the parsed JSON records as a list. `"sf"`
-  returns an sf object with geometries.
+  `"data.frame"` (default), `"raw"` for a list of the records as the
+  service sends them, or `"sf"` for an sf object with the boundaries or
+  points.
 
 ## Value
 
-A data frame (or list if `format = "raw"`, or sf object if
-`format = "sf"`).
+With `format = "data.frame"`, a data frame with a row for each record
+and a column for each field, all of them text. The fields depend on the
+dataset. A search that finds nothing gives a warning and no rows. With
+`format = "sf"`, sf decides the type of each column.
 
 ## Details
 
-Records are fetched 500 at a time. The service lets the API page through
-the first 10,000 records of a search only; for more, filter by `la` or
-download the whole dataset from
-`https://files.planning.data.gov.uk/dataset/<dataset>.csv`.
+Coverage depends on the dataset. Some are complete for England; others
+hold only the authorities that have supplied them so far, so no records
+for a council does not mean that it has none. About half of the datasets
+listed hold nothing yet, `"planning-application"` among them.
 
-Some datasets are listed but hold few or no records yet; in particular
-`"planning-application"` is empty. A query that finds nothing returns an
-empty data frame with a warning.
+The service lets a search run through its first 10,000 records only. For
+more, choose one authority with `la` or download the whole dataset from
+`https://files.planning.data.gov.uk/dataset/<dataset>.csv`.
 
 ## See also
 
@@ -72,12 +83,13 @@ Other planning:
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   bf <- ukh_planning("brownfield-land", limit = 100)
-  head(bf)
+  head(bf[c("name", "reference", "point")])
 
-  # Conservation areas in Westminster
+  # Conservation areas supplied by Westminster
   ca <- ukh_planning("conservation-area", la = "Westminster")
   nrow(ca)
 })
+#> ℹ Records supplied by City of Westminster.
 #> [1] 56
 options(op)
 # }

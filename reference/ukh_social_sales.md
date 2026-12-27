@@ -1,11 +1,8 @@
 # Social housing sales and demolitions in England
 
-Homes that left the social housing stock in England, by local authority,
-financial year, landlord and route, from the MHCLG social housing sales
-and demolitions open data (1980-81 onwards). Covers Right to Buy and
-other sales to sitting tenants, other sales, sales of shared ownership
-homes whose owners have bought the whole home ("fully staircased LCHO
-sales") and demolitions, for both council and housing association stock.
+Homes sold or demolished by councils and housing associations, by
+council, financial year and kind of sale, from MHCLG's social housing
+sales and demolitions open data.
 
 ## Usage
 
@@ -22,47 +19,86 @@ ukh_social_sales(
 ## Source
 
 Ministry of Housing, Communities and Local Government, Social housing
-sales and demolitions open data, from Local Authority Housing Statistics
-and the Regulator of Social Housing's Statistical Data Return.
-Accredited official statistics.
+sales and demolitions open data.
 <https://www.gov.uk/government/statistical-data-sets/live-tables-on-social-housing-sales>
 
 ## Arguments
 
 - area:
 
-  Optional character vector of English local authorities or regions, as
-  names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`,
-  `"E12000007"`). Codes of abolished districts resolve to their
-  successor. `NULL` (default) returns all of England.
+  Councils or English regions, as names (`"Manchester"`, `"London"`) or
+  GSS codes. The code of an abolished district finds the council that
+  replaced it.
 
 - from, to:
 
-  Optional first and last financial year, as `"2015-16"` or `2015`.
+  First and last financial year, as `"2015-16"` or `2015`.
 
 - provider:
 
-  Optional landlord before the sale: `"LA"` (local authority) or `"PRP"`
-  (private registered provider, mostly housing associations).
+  Who owned the home: `"LA"` for councils or `"PRP"` for private
+  registered providers, mostly housing associations.
 
 - refresh:
 
-  Logical. Look for a new release even if the cached copy is recent?
-  Default `FALSE`.
+  `TRUE` to look for a new release now rather than when the saved copy
+  is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 ## Value
 
-A data frame with columns `year`, `gss_code`, `la_name`, `region_code`,
-`region_name`, `provider`, `disposal` (`"sale"` or `"demolition"`),
-`route` (`"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"`
-or `"Demolition"`), `scheme` (the finest breakdown: `"Right to Buy"`,
-`"Preserved Right to Buy"`, `"Right to Acquire"` and so on, split out
-from 2022-23) and `units`.
+A data frame with a row for each combination of:
 
-## Details
+- year:
 
-Local authorities are on current boundaries, as in
-[`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md).
+  Financial year.
+
+- gss_code, la_name, region_code, region_name:
+
+  Present council and region.
+
+- provider:
+
+  `"LA"` or `"PRP"`.
+
+- disposal:
+
+  `"sale"` or `"demolition"`.
+
+- route:
+
+  `"Sales to sitting tenants"`, `"Other Sales"`, `"LCHO sales"` or
+  `"Demolition"`.
+
+- scheme:
+
+  The same in more detail, such as `"Right to Buy"`.
+
+- units:
+
+  Homes.
+
+## What is recorded from when
+
+|  |  |  |
+|----|----|----|
+|  | Council homes | Housing association homes |
+| Sales to sitting tenants | 1980-81 | 1996-97 |
+| Other sales | 1990-91 | 2001-02 |
+| Demolitions | 1997-98 | 1997-98 |
+| Shared ownership bought in full ("LCHO sales") | 2018-19 | 2001-02 |
+
+- **Housing association figures by council start in 2011-12.** Before
+  that they are recorded for England only, and `gss_code` is `NA`:
+  16,161 homes in 2002-03, for example, against 75,549 with a council.
+  Adding up councils misses them.
+
+- `scheme` splits sales to sitting tenants by housing associations
+  (Preserved Right to Buy, Right to Acquire, Voluntary Right to Buy)
+  only from 2022-23. Earlier ones are
+  `"Unspecified sales to sitting tenants"`.
+
+- Councils are on present boundaries, as in
+  [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md).
 
 ## See also
 

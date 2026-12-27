@@ -1,12 +1,10 @@
 # Affordable homes funded by Homes England and the GLA, by programme
 
-Starts and completions of affordable homes funded by Homes England and
-the Greater London Authority, England, by tenure, from MHCLG Live Table
-1012. Separates the Social and Affordable Homes Programme 2026-36
-(including its bridge funding) and the Affordable Homes Programme
-2021-26 from all programmes together. Table 1012 is published twice a
-year with half-year figures; MHCLG also publishes the April to June and
-October to December quarters in between, as management information.
+Starts and completions of affordable homes in England paid for by Homes
+England and the Greater London Authority (GLA), by tenure, from MHCLG's
+Live Table 1012. It gives the Social and Affordable Homes Programme
+2026-36, the Affordable Homes Programme 2021-26, and all programmes
+together since 2009-10.
 
 ## Usage
 
@@ -44,8 +42,8 @@ Greater London Authority.
 
 - refresh:
 
-  Logical. Look for a new release even if the cached copy is recent?
-  Default `FALSE`.
+  `TRUE` to look for a new release now rather than when the saved copy
+  is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 ## Value
 
@@ -59,11 +57,17 @@ package.
 
 ## Details
 
-Table 1012 is England-wide and comes out sooner than the local authority
-figures in
-[`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md),
-which count all affordable homes, including those built without grant
-through planning obligations.
+Half-year figures come out twice a year, sooner than the figures by
+council in
+[`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md).
+Those count all affordable homes, including the ones built without grant
+under planning agreements. In between, MHCLG publishes April to June and
+October to December as management information.
+
+Some homes counted here as Social Rent since 2020-21 are London
+Affordable Rent. Homes with no recorded date are put in October to
+March. The figures include affordable pitches, which the main tables
+leave out.
 
 ## See also
 
@@ -91,7 +95,7 @@ try({
   all <- ukh_affordable_programme("all")
   all[all$stage == "start" & all$tenure == "Social Rent", ]
 })
-#> ℹ Downloading Live_Table_1012.ods from GOV.UK...
+#> ℹ Downloading Live_Table_1012.ods from GOV.UK.
 #>          programme    year period stage      tenure units              status
 #> 5   All programmes 2009-10   year start Social Rent 39492 official statistics
 #> 14  All programmes 2010-11   year start Social Rent 35645 official statistics

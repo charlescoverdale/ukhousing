@@ -1,8 +1,8 @@
-# Price Paid Data
+# Price Paid Data: individual property sales
 
-Fetches individual property transaction records from the HM Land
-Registry Price Paid Data, filtered by local authority, postcode,
-property type, and other criteria.
+Every sale of a home in England and Wales recorded in HM Land Registry's
+Price Paid Data in one year, filtered by council, postcode, type of
+property and so on. Price Paid Data starts in 1995.
 
 ## Usage
 
@@ -21,83 +21,123 @@ ukh_ppd(
 )
 ```
 
+## Source
+
+HM Land Registry, Price Paid Data.
+<https://www.gov.uk/guidance/about-the-price-paid-data>
+
 ## Arguments
 
 - year:
 
-  Integer. Year of transactions to fetch. Defaults to the current
-  calendar year.
+  Year of the sales, 1995 or later. The current year by default; Land
+  Registry has no file for it until its first sales are published.
 
 - la:
 
-  Optional character. Local authority name, matched against the
-  `district` field ignoring case, spacing and a leading "City of" or
-  "The", so `"Westminster"` finds "CITY OF WESTMINSTER" and
-  `"Vale of Glamorgan"` finds "THE VALE OF GLAMORGAN". The City of
-  London keeps its prefix, so `"London"` does not match it.
+  Councils: names (`"Westminster"`, `"Somerset"`), GSS codes
+  (`"E06000066"`) or old district names (`"Mendip"`). See the section on
+  councils below.
 
 - postcode:
 
-  Optional character. Postcode or postcode prefix.
+  Postcodes, in full (`"E1 6AN"`) or in part: a sector (`"E1 6"`), a
+  district (`"E1"`) or an area (`"E"`). A district does not run into its
+  neighbours: `"E1"` finds E1 and E1W, not E10 to E18.
 
 - property_type:
 
-  Optional character. One of `"detached"`, `"semi"`, `"terraced"`,
-  `"flat"`, or `"other"`. Also accepts the single-letter codes `"D"`,
-  `"S"`, `"T"`, `"F"`, `"O"`.
+  `"detached"`, `"semi"`, `"terraced"`, `"flat"` or `"other"`, or the
+  letters the data use (`"D"`, `"S"`, `"T"`, `"F"`, `"O"`).
 
 - new_build:
 
-  Optional logical. If `TRUE`, only newly built properties. If `FALSE`,
-  only established properties.
+  `TRUE` for newly built homes only, `FALSE` for others only.
 
 - tenure:
 
-  Optional character. `"freehold"` or `"leasehold"`.
+  `"freehold"` or `"leasehold"`.
 
 - category:
 
-  Optional character. `"A"` (standard price paid: a sale at full market
-  value to a private individual) or `"B"` (additional price paid:
-  repossessions, buy-to-let and other sales to companies, transfers
-  under a power of sale, and every "other" property type). `"standard"`
-  and `"additional"` also work. Default `NULL` keeps both. Land
-  Registry's House Price Index uses category A only; category B was
-  about 17% of 2025 sales.
+  `"A"` or `"standard"` for single homes sold at full value; `"B"` or
+  `"additional"` for the rest: repossessions, buy-to-let purchases that
+  can be identified by a mortgage, sales to companies and other bodies,
+  and every property of type "other". `NULL`, the default, keeps both.
+  Category B has been recorded only since October 2013. The House Price
+  Index counts about the same sales as category A: 755,379 in 2024,
+  against 764,804 in category A and 932,974 in both.
 
 - from, to:
 
-  Optional character or Date. Date range within the year (YYYY-MM-DD).
+  First and last day of sale, as a date, month or year.
 
 - refresh:
 
-  Logical. Re-download the yearly file even if cached? Default `FALSE`.
-  Land Registry republishes every yearly file each month as late
-  registrations arrive; a cached copy more than
-  `getOption("ukhousing.cache_max_age", 7)` days old is re-downloaded
-  when the published file has changed.
+  `TRUE` to download the year again. Otherwise a saved copy more than
+  `getOption("ukhousing.cache_max_age", 7)` days old is replaced only
+  when the size of Land Registry's file has changed.
 
 ## Value
 
-A data frame of individual transactions with columns `transaction_id`,
-`price`, `date`, `postcode`, `property_type`, `new_build`, `tenure`,
-`paon`, `saon`, `street`, `locality`, `town`, `district`, `county`,
-`category`, `record_status`. Codes are as published: `property_type` D,
-S, T, F or O; `new_build` Y or N; `tenure` F or L; `category` A or B.
+A data frame with a row for each sale and the columns of Land Registry's
+file: `transaction_id`, `price` (GBP), `date` (of the transfer deed),
+`postcode`, `property_type` (D, S, T, F or O), `new_build` (Y or N),
+`tenure` (F freehold, L leasehold), `paon` (house name or number),
+`saon` (flat), `street`, `locality`, `town`, `district`, `county`,
+`category` (A or B) and `record_status`.
 
 ## Details
 
-The full yearly CSV is ~150 MB (about 900,000 transactions). This
-function downloads the yearly file, caches it, and then filters in
-memory. Memory footprint during the call is roughly 1 GB because R data
-frames are considerably larger than the source CSV; on
-memory-constrained machines, prefer
+The first call for a year downloads the whole of England and Wales for
+that year: 110 to 240 MB, 0.6 to 1.3 million sales, and about 1 GB of
+memory while R reads it. Later calls read a saved copy in a few seconds.
+For one postcode,
 [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
-for postcode lookups or
-[`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-for aggregated stats. Subsequent queries against the same year use the
-cache. For multi-year queries, call the function once per year or use
-[`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.md).
+needs no download.
+
+The latest two months are incomplete, because sales reach the data only
+when they are registered, usually 2 weeks to 2 months later. Late
+registrations are added to the file for the year of the sale.
+
+## Councils and old districts
+
+A record keeps the name its district had when the sale was registered.
+Sales in Somerset registered until 2023 are under Mendip, Sedgemoor and
+other districts that no longer exist, so looking for "SOMERSET" alone
+would silently miss them. `la` therefore includes the districts a
+council replaced, and says so in a message. The `district` column is
+left as recorded. To get an old district alone, ask for it by name:
+`la = "Mendip"`.
+
+Which old district belongs to which council was worked out from the
+postcodes sold in both periods (`data-raw/ppd_districts.R` in the GitHub
+repository) and agrees with the Ministry of Housing's own list for all
+375 English districts the two share. Nearly all old districts lie wholly
+in one council. Five that were split between councils in 1996 to 1998
+are given to the one with most of their sales: Boothferry (72 per cent
+in the East Riding of Yorkshire), Glyndwr (77 per cent in Denbighshire),
+Leominster (89 per cent in Herefordshire), Lliw Valley (70 per cent in
+Swansea) and Taff-Ely (95 per cent in Rhondda Cynon Taf).
+
+Names cannot show where a boundary moved but the districts stayed. That
+matters most for York before April 1996: 39 per cent of the sales of
+1995 in what is now York were recorded under Ryedale, Selby and
+Harrogate. For Herefordshire (Malvern Hills) and Gloucester (Stroud) the
+figure is 13 to 14 per cent.
+
+## Using the data
+
+Land Registry asks anyone who publishes Price Paid Data to add:
+"Contains HM Land Registry data © Crown copyright and database right
+2021. This data is licensed under the Open Government Licence v3.0."
+
+That licence does not cover the address columns, from `postcode` and
+`paon` to `county`, which rest on Royal Mail and Ordnance Survey data.
+They may be used for personal or non-commercial purposes, and to show
+residential property prices. For anything else, [Royal Mail's
+permission](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads)
+is needed.
 
 ## See also
 
@@ -111,35 +151,9 @@ Other price paid data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  # Westminster flats sold in 2024
-  wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat")
-  head(wm)
-})
-#> ℹ Downloading pp-2024.csv from HM Land Registry...
-#>                           transaction_id   price       date postcode
-#> 1 {1EAE3DF6-CA9C-9EB1-E063-4704A8C09D02} 1200000 2024-03-25   W2 2SN
-#> 2 {2131FCF5-ADC7-86E8-E063-4804A8C0372B}  600000 2024-07-12 SW1P 4RL
-#> 3 {2131FCF5-ADC8-86E8-E063-4804A8C0372B}  475000 2024-04-05   W2 5SX
-#> 4 {2131FCF5-ADCA-86E8-E063-4804A8C0372B}  700000 2024-07-31  NW6 5FZ
-#> 5 {2131FCF5-ADCC-86E8-E063-4804A8C0372B} 5300000 2024-03-27  W1G 9XE
-#> 6 {2131FCF5-ADCE-86E8-E063-4804A8C0372B}  585000 2024-03-08 SW1P 2BW
-#>   property_type new_build tenure               paon    saon             street
-#> 1             F         N      L                 17    <NA>      CLIFTON PLACE
-#> 2             F         N      L                 50  FLAT 3           MILLBANK
-#> 3             F         N      L PRINCETHORPE HOUSE FLAT 63 WOODCHESTER SQUARE
-#> 4             F         N      L   ST. DAVIDS HOUSE FLAT 13   TOLLGATE GARDENS
-#> 5             F         N      L  WELBECK HOUSE, 62 FLAT 12     WELBECK STREET
-#> 6             F         N      L    VESTRY COURT, 5  FLAT 9       MONCK STREET
-#>   locality   town            district         county category record_status
-#> 1     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-#> 2     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-#> 3     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-#> 4     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-#> 5     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-#> 6     <NA> LONDON CITY OF WESTMINSTER GREATER LONDON        A             A
-options(op)
-# }
+if (FALSE) { # interactive()
+# Flats sold in Westminster in 2024
+wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
+median(wm$price)
+}
 ```

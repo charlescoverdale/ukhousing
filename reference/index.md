@@ -2,46 +2,48 @@
 
 ## House Price Index
 
-UK HPI from HM Land Registry
+House prices and sales volumes from HM Land Registry
 
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   : UK House Price Index
 - [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
-  : Compare UK HPI across multiple regions
+  : Compare the UK House Price Index across areas
+- [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
+  : Number of homes sold each month
+- [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
+  : Areas in the UK House Price Index
 
 ## Price Paid Data
 
-Individual property transactions
+Single property sales in England and Wales
 
 - [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
-  : Price Paid Data
+  : Price Paid Data: individual property sales
 - [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.md)
-  : Download a Price Paid Data bulk file
+  : Download a Price Paid Data file
 - [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
-  : Look up Price Paid transactions by postcode
+  : Look up the sales at a postcode
 - [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
-  : Look up a single Price Paid transaction by ID
+  : Look up one Price Paid transaction
 - [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-  : Price Paid Data summary
+  : Price Paid Data by month, type of property or district
 - [`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.md)
-  : Price Paid Data across multiple years
+  : Price Paid Data for several years
 
-## Planning and PIPR
+## Rents and planning
 
-Planning decisions and private rented sector
+Private rents from the ONS, and records from planning.data.gov.uk
 
-- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
-  : Query planning.data.gov.uk
-- [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.md)
-  : List available planning datasets
 - [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
   : ONS Price Index of Private Rents
+- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
+  : Planning data for England
+- [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.md)
+  : Datasets on planning.data.gov.uk
 
 ## Social and affordable housing
 
-MHCLG affordable supply, programme delivery, sales and demolitions,
-Right to Buy replacements, stock, waiting lists and homelessness
-(England)
+Statistics from MHCLG, for England
 
 - [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md)
   : Affordable housing supply in England
@@ -64,14 +66,10 @@ Right to Buy replacements, stock, waiting lists and homelessness
 
 ## Utilities
 
-Regions, SPARQL, and cache
+Your own queries, and the saved files
 
-- [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
-  : List UK HPI regions
 - [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.md)
   : Run a SPARQL query
-- [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
-  : Transaction volumes for a region
 - [`ukh_cache_info()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_cache_info.md)
   : Inspect the local ukhousing cache
 - [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.md)

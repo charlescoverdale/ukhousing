@@ -1,9 +1,8 @@
 # Statutory homelessness in England
 
 Households assessed as homeless or threatened with homelessness, and
-households in temporary accommodation, by quarter, for local
-authorities, regions or England, from MHCLG's statutory homelessness
-statistics (H-CLIC).
+households in temporary accommodation, by quarter, for councils, regions
+or England, from MHCLG's statutory homelessness statistics.
 
 ## Usage
 
@@ -20,36 +19,37 @@ ukh_homelessness(
 ## Source
 
 Ministry of Housing, Communities and Local Government, Statutory
-homelessness in England, detailed local authority tables and England
-time series. Accredited official statistics.
+homelessness in England: detailed local authority tables and England
+time series.
 <https://www.gov.uk/government/statistical-data-sets/live-tables-on-homelessness>
 
 ## Arguments
 
 - area:
 
-  Optional character vector of English local authorities or regions, as
-  names or GSS codes (local authority and region results only).
+  Councils or English regions, as names or GSS codes. Not used with
+  `by = "england"`.
 
 - from, to:
 
-  Optional first and last quarter, as `"2025-06"` (the quarter ending
-  June 2025) or a date.
+  First and last quarter: `"2025-06"` for the quarter ending June 2025,
+  a year, or a date. A quarter is included if its last day is in the
+  period.
 
 - by:
 
-  Level of the result: `"la"` (default), `"region"` or `"england"`.
+  `"la"` (default), `"region"` or `"england"`.
 
 - refresh:
 
-  Logical. Look for a new release even if the cached copy is recent?
-  Default `FALSE`.
+  `TRUE` to look for a new release now rather than when the saved copy
+  is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 ## Value
 
-A data frame with columns `quarter_end` (date), the area columns for
-`by` (`gss_code` and `la_name` with `region_code` and `region_name`, or
-`region_code` and `region_name`), and:
+A data frame with `quarter_end` (date); the area columns for `by`
+(`gss_code`, `la_name`, `region_code`, `region_name`, or the last two);
+and:
 
 - assessments:
 
@@ -57,8 +57,7 @@ A data frame with columns `quarter_end` (date), the area columns for
 
 - owed_prevention:
 
-  Assessed as threatened with homelessness within 56 days and owed a
-  prevention duty.
+  Assessed as threatened with homelessness and owed a prevention duty.
 
 - owed_relief:
 
@@ -82,29 +81,55 @@ A data frame with columns `quarter_end` (date), the area columns for
 
 - area_households:
 
-  Households in the area (ONS household projections), for rates; not in
-  the England time series.
+  Households in the area. See above.
 
-Requires the readODS package, and readxl for the quarters MHCLG
+Needs the readODS package, and readxl for the quarters that MHCLG
 published as Excel files.
 
 ## Details
 
-Local authority and region figures come from MHCLG's detailed local
-authority tables, one file per quarter from April to June 2019; England
-figures come from its England time series, which starts in April 2018
-for assessments and in 1998 for temporary accommodation. Each quarter is
-downloaded once and cached. With neither `from` nor `to`, only the
-latest quarter is returned.
+With neither `from` nor `to`, only the latest quarter is returned.
+Councils and regions start with April to June 2019. England starts with
+April to June 2018 for assessments and 1998 for temporary accommodation.
+Councils and regions come from one file per quarter, each downloaded
+once, so a long period takes a few minutes the first time.
 
-Assessments are counts during the quarter; temporary accommodation is
-the number on the last day of the quarter. MHCLG suppresses small counts
-for some councils (`NA`), and rounds region and England figures to the
-nearest 10, so local authorities do not add up exactly to them; use
-`by = "region"` or `"england"` for published totals. Some councils do
-not report every quarter; MHCLG imputes the national figures, so
-councils' rows are `NA` in those quarters. Councils are on current
-boundaries, with districts since abolished added into their successor.
+## Reading the figures
+
+- Assessments are counts over the quarter. Temporary accommodation is
+  the number on its last day.
+
+- `NA` for a council means that it did not send usable figures that
+  quarter. MHCLG estimates for them in the figures for England, and in
+  those for regions from the detailed tables, so use `by = "region"` or
+  `"england"` rather than adding up councils.
+
+- Councils are on present boundaries. Districts abolished since are
+  added to the council that replaced them; if one of them is `NA`, so is
+  the total.
+
+- Revisions: MHCLG's England series is revised each quarter, but the
+  older quarterly files for councils are not always. England totals for
+  past quarters differ between the two by up to 3,870 households.
+
+## Households in the area
+
+`area_households` is for working out rates. MHCLG takes it from the ONS
+household projections and it has some faults:
+
+- It moved to newer projections in September 2025, so rates before and
+  after are not quite comparable. The figure rose 30 per cent in
+  Cambridge and fell 20 per cent in Westminster. Region figures are
+  rounded to 10,000 in September and December 2020 and December 2023.
+
+- For the quarter to June 2021 one sheet of MHCLG's file has 13
+  councils' figures against the wrong council. This function uses the
+  other sheet, which has no figure for 29 councils: those are `NA`.
+
+- MHCLG's figures for Somerset in the three quarters to December 2023
+  (183,091, against 257,037 afterwards) and for the South West and
+  England in the quarter to June 2025 (about 220,000 too many) are
+  wrong. They are returned as published.
 
 ## See also
 
@@ -126,52 +151,25 @@ op <- options(ukhousing.cache_dir = tempdir())
 try({
   # Households in temporary accommodation in England since 1998
   eng <- ukh_homelessness(by = "england", from = 1998)
-  eng[c("quarter_end", "ta_households", "ta_children")]
+  tail(eng[c("quarter_end", "ta_households", "ta_children")])
 
   # Latest quarter, London boroughs, per 1,000 households
   ldn <- ukh_homelessness("London")
   ldn$ta_per_1000 <- 1000 * ldn$ta_households / ldn$area_households
-  ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")]
+  head(ldn[order(-ldn$ta_per_1000), c("la_name", "ta_households", "ta_per_1000")])
 })
 #> ℹ Downloading StatutoryHomelessness_EnglandTimeSeries_Apr-Jun2026_202606.ods
-#>   from GOV.UK...
+#>   from GOV.UK.
 #> ℹ Downloading
 #>   StatutoryHomelessness_Apr-Jun2026_DetailedLocalAuthorityData_202606.ods from
-#>   GOV.UK...
-#>                   la_name ta_households ta_per_1000
-#> 25                 Newham          7774   61.464263
-#> 33            Westminster          5240   50.737337
-#> 12                Hackney          3645   32.404897
-#> 32             Wandsworth          4468   31.057325
-#> 22                Lambeth          4194   30.501375
-#> 28              Southwark          4253   30.309509
-#> 26              Redbridge          2917   27.051088
-#> 14               Haringey          2758   25.756444
-#> 20 Kensington and Chelsea          1810   25.449586
-#> 10                Enfield          3036   24.883410
-#> 30          Tower Hamlets          3108   22.113914
-#> 9                  Ealing          2942   21.052330
-#> 8                 Croydon          3224   20.314548
-#> 19              Islington          2090   20.308613
-#> 5                   Brent          2458   20.015798
-#> 3                  Barnet          3007   19.192106
-#> 23               Lewisham          2209   17.553200
-#> 13 Hammersmith and Fulham          1441   16.963918
-#> 15                 Harrow          1513   16.245410
-#> 11              Greenwich          1802   14.800578
-#> 31         Waltham Forest          1507   14.176325
-#> 7                  Camden          1368   13.463507
-#> 2    Barking and Dagenham          1031   13.418189
-#> 17             Hillingdon          1530   13.117171
-#> 29                 Sutton          1109   13.024687
-#> 16               Havering          1314   12.545830
-#> 21   Kingston upon Thames           828   12.099072
-#> 6                 Bromley          1504   10.853563
-#> 27   Richmond upon Thames           721    8.709728
-#> 24                 Merton           686    8.184302
-#> 1          City of London            40    5.423729
-#> 18               Hounslow           492    4.539625
-#> 4                  Bexley           264    2.683745
+#>   GOV.UK.
+#>        la_name ta_households ta_per_1000
+#> 25      Newham          7774    61.46426
+#> 33 Westminster          5240    50.73734
+#> 12     Hackney          3645    32.40490
+#> 32  Wandsworth          4468    31.05733
+#> 22     Lambeth          4194    30.50137
+#> 28   Southwark          4253    30.30951
 options(op)
 # }
 ```

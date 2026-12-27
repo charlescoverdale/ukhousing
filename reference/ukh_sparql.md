@@ -1,42 +1,36 @@
 # Run a SPARQL query
 
-Runs a SPARQL query against one of the supported endpoints and returns
-the result as a data frame. Useful for queries that aren't covered by
-the dedicated helpers, including custom HPI aggregations and Price Paid
-Data lookups by postcode.
+Sends a SPARQL query to Land Registry's linked data service, or to
+another endpoint, and returns the answer as a data frame. Use it for
+questions the other functions do not cover. The service holds the UK
+House Price Index and Price Paid Data. It needs no key.
 
 ## Usage
 
 ``` r
-ukh_sparql(query, endpoint = "land-registry", timeout = 60L)
+ukh_sparql(query, endpoint = "land-registry", timeout = 60)
 ```
 
 ## Arguments
 
 - query:
 
-  Character. A SPARQL query string.
+  A SPARQL `SELECT` or `ASK` query.
 
 - endpoint:
 
-  Character. `"land-registry"` (default), or a full URL to any SPARQL
-  endpoint.
+  `"land-registry"` (default) or the address of another SPARQL endpoint.
 
 - timeout:
 
-  Integer. Request timeout in seconds. Default `60`.
+  Seconds to wait for an answer.
 
 ## Value
 
-A data frame of bindings. Column names match the SELECT variables in the
-query.
-
-## Details
-
-The Land Registry endpoint is free, requires no authentication, and
-covers HPI and Price Paid Data. MHCLG's Open Data Communities endpoint
-was retired in 2026, so `endpoint = "opendatacommunities"` now stops
-with an error.
+For `SELECT`, a data frame with a column for each variable and a row for
+each result. Every column is text, and a variable with no value is `NA`.
+A query that finds nothing gives no rows. For `ASK`, one row with the
+column `boolean`.
 
 ## See also
 
@@ -49,7 +43,7 @@ Other helpers:
 # \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All HPI observations for Westminster in January 2020
+  # Westminster's index and average price in January 2020
   q <- '
   PREFIX ukhpi: <http://landregistry.data.gov.uk/def/ukhpi/>
   SELECT ?hpi ?avgPrice WHERE {

@@ -1,9 +1,9 @@
-# Download a Price Paid Data bulk file
+# Download a Price Paid Data file
 
-Downloads and caches a yearly (or the complete) Price Paid Data CSV from
-HM Land Registry. Returns the path to the cached file. Yearly files are
-typically 100-200 MB; the complete file (1995-present) is approximately
-5.3 GB.
+Downloads HM Land Registry's Price Paid Data for one year, or for every
+year since 1995, as a CSV file, and returns its path. The file has no
+header; the columns are those of
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 ## Usage
 
@@ -19,24 +19,25 @@ ukh_ppd_bulk(
 
 - year:
 
-  Integer. Year to download. Ignored when `full = TRUE`. Defaults to the
-  current year.
+  Year of the file. Ignored when `full = TRUE`.
 
 - full:
 
-  Logical. If `TRUE`, download the complete file (`pp-complete.csv`,
-  ~5.3 GB) instead of a single year. Default `FALSE`.
+  `TRUE` for the complete file, 1995 to now: 5.6 GB in November 2026. It
+  is too large to read into most computers' memory. A year is 110 to 240
+  MB.
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`. A cached yearly
-  file more than `getOption("ukhousing.cache_max_age", 7)` days old is
-  re-downloaded when Land Registry's copy has changed size; for the
-  complete file you are warned instead.
+  `TRUE` to download again. Otherwise a saved file more than
+  `getOption("ukhousing.cache_max_age", 7)` days old is replaced when
+  the size of Land Registry's file has changed. The complete file is
+  never replaced without `refresh = TRUE`; a warning says when there is
+  a newer one.
 
 ## Value
 
-Character. The path to the cached CSV file.
+The path of the file in the cache folder.
 
 ## See also
 
@@ -50,12 +51,8 @@ Other price paid data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  path <- ukh_ppd_bulk(2025)
-})
-#> ℹ Downloading pp-2025.csv from HM Land Registry...
-options(op)
-# }
+if (FALSE) { # interactive()
+path <- ukh_ppd_bulk(2025)
+file.size(path)
+}
 ```

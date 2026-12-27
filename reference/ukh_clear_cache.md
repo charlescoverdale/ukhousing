@@ -1,7 +1,7 @@
 # Clear the ukhousing cache
 
-Deletes all locally cached UK housing data files. The next call to any
-data function will re-download fresh data.
+Deletes the files that ukhousing has saved. The next call to a function
+downloads its data again.
 
 ## Usage
 
@@ -13,6 +13,11 @@ ukh_clear_cache()
 
 Invisibly returns `NULL`.
 
+## Details
+
+In a folder set with `options(ukhousing.cache_dir = )`, only files that
+ukhousing downloaded are deleted. Anything else there is left alone.
+
 ## See also
 
 Other configuration:
@@ -22,11 +27,11 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_clear_cache()
 })
-#> Removed 4 cached files from /tmp/RtmplIXhf8.
+#> Removed 0 cached files from /tmp/RtmpMhJgpz/ukhousing.
 options(op)
 # }
 ```

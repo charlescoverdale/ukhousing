@@ -1,31 +1,35 @@
-# Price Paid Data across multiple years
+# Price Paid Data for several years
 
-Convenience wrapper that calls
+Calls
 [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
-for each year in a vector and row-binds the results. Caches each year
-independently.
+for each year and joins the results.
 
 ## Usage
 
 ``` r
-ukh_ppd_years(years, ...)
+ukh_ppd_years(years, ..., from = NULL, to = NULL)
 ```
 
 ## Arguments
 
 - years:
 
-  Integer vector. Years to fetch.
+  Years, from 1995.
 
 - ...:
 
-  Additional arguments passed to
-  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
-  (e.g. `la`, `postcode`, `property_type`).
+  Other arguments of
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
+  such as `la`, `postcode` and `property_type`.
+
+- from, to:
+
+  First and last day of sale. Years outside them are not downloaded.
 
 ## Value
 
-A single data frame combining transactions from all requested years.
+A data frame as from
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 ## See also
 
@@ -39,19 +43,9 @@ Other price paid data:
 ## Examples
 
 ``` r
-# \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
-try({
-  five_year <- ukh_ppd_years(2020:2024, la = "Westminster",
-                             property_type = "flat")
-  nrow(five_year)
-})
-#> ℹ Downloading pp-2020.csv from HM Land Registry...
-#> ℹ Downloading pp-2021.csv from HM Land Registry...
-#> ℹ Downloading pp-2022.csv from HM Land Registry...
-#> ℹ Downloading pp-2023.csv from HM Land Registry...
-#> ℹ Loading pp-2024.csv from cache.
-#> [1] 13838
-options(op)
-# }
+if (FALSE) { # interactive()
+# Both years' sales in what is now Somerset, under old and new names
+som <- ukh_ppd_years(2021:2022, la = "Somerset", category = "A")
+table(som$district, format(som$date, "%Y"))
+}
 ```

@@ -1,9 +1,6 @@
-# Look up a single Price Paid transaction by ID
+# Look up one Price Paid transaction
 
-Fetches one transaction from Land Registry's SPARQL service by its
-transaction unique identifier, as found in the `transaction_id` column
-of
-[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
+Asks Land Registry's SPARQL service for one sale, without a download.
 
 ## Usage
 
@@ -15,14 +12,15 @@ ukh_ppd_transaction(id)
 
 - id:
 
-  Character. A transaction unique identifier (GUID, with or without
-  curly braces).
+  The sale's `transaction_id` from
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
+  with or without the curly brackets.
 
 ## Value
 
-A one-row data frame with the same columns as
-[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
-or a zero-row data frame if the transaction is not found.
+A data frame with the columns of
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+and one row, or none if there is no such sale.
 
 ## See also
 
@@ -39,8 +37,7 @@ Other price paid data:
 # \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
-  tx
+  ukh_ppd_transaction("{42C129E4-C259-60A9-E063-4804A8C0C25D}")
 })
 #>                           transaction_id  price       date postcode
 #> 1 {42C129E4-C259-60A9-E063-4804A8C0C25D} 635000 2025-05-14 LN11 8GN

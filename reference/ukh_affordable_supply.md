@@ -1,11 +1,8 @@
 # Affordable housing supply in England
 
-Additional affordable homes in England by local authority, financial
-year, tenure, provider and funding programme, from the MHCLG affordable
-housing supply open data (1991-92 onwards). The funding stream column
-identifies homes funded by a named programme, such as the Affordable
-Homes Programme 2021-26 (`"AHP 21-26"`) and its successor, the Social
-and Affordable Homes Programme 2026-36 (`"SAHP 26-36"`).
+Additional affordable homes by council, financial year, tenure, provider
+and funding programme, from MHCLG's affordable housing supply open data.
+Completions start in 1991-92 and starts on site in 2015-16.
 
 ## Usage
 
@@ -23,54 +20,102 @@ ukh_affordable_supply(
 ## Source
 
 Ministry of Housing, Communities and Local Government, Affordable
-housing supply open data. Accredited official statistics.
+housing supply open data.
 <https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply>
 
 ## Arguments
 
 - area:
 
-  Optional character vector of English local authorities or regions, as
-  names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`,
-  `"E12000007"`). Codes of abolished districts resolve to their
-  successor. `NULL` (default) returns all of England.
+  Councils or English regions, as names (`"Manchester"`, `"London"`) or
+  GSS codes. The code of an abolished district finds the council that
+  replaced it.
 
 - from, to:
 
-  Optional first and last financial year, as `"2015-16"` or `2015`.
+  First and last financial year, as `"2015-16"` or `2015`.
 
 - stage:
 
-  `"completions"` (default) or `"starts"` (starts on site, recorded from
-  2015-16 for homes funded by Homes England and the GLA, and section 106
-  homes).
+  `"completions"` (default) or `"starts"`.
 
 - tenure:
 
-  Optional character vector of tenures to keep, such as `"Social Rent"`
-  or `"Shared Ownership"` (case-insensitive).
+  Tenures to keep, such as `"Social Rent"` or `"Shared Ownership"`, in
+  upper or lower case.
 
 - refresh:
 
-  Logical. Look for a new release even if the cached copy is recent?
-  Default `FALSE`.
+  `TRUE` to look for a new release now rather than when the saved copy
+  is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 ## Value
 
-A data frame, one row per combination of the columns below: `year`
-(financial year, `"2024-25"`), `gss_code` and `la_name` (current local
-authority; `NA` where MHCLG does not know it), `region_code`,
-`region_name`, `tenure`, `stage` (`"completion"` or `"start"`), `build`
-(`"new build"`, `"acquisition"` or `NA`), `provider` (`"LA"` local
-authority, `"PRP"` private registered provider, `"NRP"` non-registered
-provider, or `NA`), `s106` (`TRUE` for homes delivered through section
-106 agreements), `funding_stream`, `rural_urban` and `units`.
+A data frame with a row for each combination of:
 
-## Details
+- year:
 
-Local authorities are on current boundaries: homes reported by a
-district since abolished (for example Carlisle or Mendip) are counted in
-the authority that covers the area now (Cumberland, Somerset).
+  Financial year, `"2024-25"`.
+
+- gss_code, la_name, region_code, region_name:
+
+  Present council and region.
+
+- tenure:
+
+  Such as `"Social Rent"`.
+
+- stage:
+
+  `"completion"` or `"start"`.
+
+- build:
+
+  `"new build"`, `"acquisition"`, or `NA` if not known.
+
+- provider:
+
+  `"LA"` council, `"PRP"` private registered provider (mostly housing
+  associations), `"NRP"` other provider, or `NA`.
+
+- s106:
+
+  `TRUE` for homes built under a section 106 planning agreement.
+
+- funding_stream:
+
+  Programme that paid for them, such as `"AHP 21-26"`, the Affordable
+  Homes Programme 2021-26, or `"SAHP 26-36"`, the Social and Affordable
+  Homes Programme 2026-36.
+
+- rural_urban:
+
+  `"rural"` or `"urban"`.
+
+- units:
+
+  Homes.
+
+## Reading the figures
+
+- Councils are on present boundaries. Homes completed in Carlisle or
+  Mendip are under Cumberland and Somerset.
+
+- 6,340 completions since 1991-92 have no council (`gss_code` is `NA`).
+  Two thirds of them have a region.
+
+- New tenures came in over time: Intermediate Rent from 2003-04,
+  Affordable Rent from 2011-12, London Affordable Rent from 2017-18 and
+  First Homes from 2021-22. Shared ownership homes are labelled as such
+  from 2012-13, but not all of them until 2016-17. The rest are in
+  Affordable Home Ownership.
+
+- Some London Affordable Rent homes have been counted as Social Rent
+  since 2020-21.
+
+- Starts in 2015-16 cover only homes reported through Homes England and
+  the Greater London Authority. Councils have reported others since
+  2016-17, but do not have to.
 
 ## See also
 
@@ -103,7 +148,7 @@ try({
   sahp <- sahp[grepl("SAHP", sahp$funding_stream), ]
   aggregate(units ~ year + tenure, sahp, sum)
 })
-#> ℹ Downloading AHS_199192_to_202526_open_data.csv from GOV.UK...
+#> ℹ Downloading AHS_199192_to_202526_open_data.csv from GOV.UK.
 #>      year           tenure units
 #> 1 2025-26  Affordable Rent    65
 #> 2 2025-26 Shared Ownership   498

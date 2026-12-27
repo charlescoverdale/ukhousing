@@ -1,8 +1,7 @@
-# Look up Price Paid transactions by postcode
+# Look up the sales at a postcode
 
-Fetches every Price Paid transaction recorded at a postcode from Land
-Registry's SPARQL service, back to 1995. Faster than downloading the
-yearly bulk file when you only want one postcode.
+Asks Land Registry's SPARQL service for every sale recorded at one
+postcode since 1995, without a download.
 
 ## Usage
 
@@ -14,14 +13,15 @@ ukh_ppd_address(postcode)
 
 - postcode:
 
-  Character. Full UK postcode (e.g. `"SW1A 1AA"`); the space is
-  optional.
+  A full postcode, such as `"SW1A 1AA"`, with or without the space. For
+  part of a postcode use
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
 
 ## Value
 
-A data frame with the same columns as
+A data frame with the columns of
 [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md),
-one row per transaction, oldest first. Zero rows if none are recorded.
+oldest sale first. It has no rows if nothing is recorded there.
 
 ## See also
 

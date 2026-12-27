@@ -2,81 +2,126 @@
 
 ## ukhousing (development version)
 
-### New: social and affordable housing (England)
+Every function was checked against the publishers’ own figures. Several
+returned wrong or incomplete results without saying so. **Results
+change.**
 
-- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md)
-  reads the MHCLG affordable housing supply open data: completions from
-  1991-92 and starts from 2015-16, by local authority, tenure, provider,
-  new build or acquisition, section 106 and funding programme. The
-  funding stream identifies homes funded by the Social and Affordable
-  Homes Programme 2026-36 (`"SAHP 26-36"`).
+### Wrong results, now fixed
 
-- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.md)
-  reads MHCLG Live Table 1012: starts and completions funded by Homes
-  England and the GLA, by tenure, for the Social and Affordable Homes
-  Programme 2026-36 (including bridge funding), the Affordable Homes
-  Programme 2021-26, or all programmes since 2009-10. Yearly or
-  half-yearly, plus the quarterly management information published
-  between releases (`period = "quarter"`). Needs the readODS package.
+- [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
+  [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
+  and
+  [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
+  returned only the last 12 months when called without `from`, and
+  nothing for a `to` before that. They now return the whole series: from
+  1968 for the UK, 1995 for most councils.
 
-- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md)
-  reads the MHCLG social housing sales and demolitions open data from
-  1980-81: Right to Buy and other sales to sitting tenants, other sales,
-  fully staircased shared ownership sales and demolitions, for council
-  and housing association homes.
+- `ukh_ppd(la = )` missed sales recorded under districts that have since
+  been replaced. Somerset in 2022 came to 2,848 sales and is 11,745. A
+  council now includes the districts it replaced, in every year since
+  1995, and a message names them. For an old district alone, ask for it
+  by name.
 
-- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.md)
-  combines the two into the net change in the social rented stock (new
-  low-cost rented homes minus sales to tenants, other sales and
-  demolitions) by local authority, region or England.
+- `ukh_ppd(postcode = "E1")` also returned E10 to E18: 7,378 sales in
+  2024, of which 787 are in E1. A full postcode without its space
+  (`"SW1A1AA"`) found nothing.
 
-- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.md)
-  reads the MHCLG Right to Buy replacements open data from 2012-13:
-  homes started, acquired and completed with Right to Buy receipts, by
-  local authority and provider (councils, or Homes England and the GLA).
+- `ukh_ppd(la = )` found nothing for councils whose official name
+  differs from Land Registry’s (“Bristol, City of”, “St. Helens”,
+  “Telford and Wrekin”, “Rhondda Cynon Taf”), or for a GSS code. All
+  English and Welsh councils are now found by either.
 
-- [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.md)
-  sets eligible Right to Buy sales against those replacements by local
-  authority, region or England. Eligible sales come out about six months
-  before the full Right to Buy count in
-  [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md),
-  so 2025-26 is already there.
+- [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+  read `from = "01/02/2024"` as a day in the year 1, and gave no rows
+  and no explanation when `from` and `to` left out the whole of `year`.
+  Dates may now be days, months or years, and anything else is an error.
+  This applies to every function with `from` and `to`.
 
-- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.md)
-  reads MHCLG Live Table 100: dwellings on 31 March by tenure (council,
-  housing association, other public sector, private) for every local
-  authority, from 2010.
+- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
+  matched names such as “Kent” and “Dorset” to a resilience forum, which
+  has no planning records. Names now match planning authorities only.
+  GSS codes for Barnsley and Sheffield work. “London” and other regions
+  are an error, because the service holds records by authority.
 
-- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.md)
-  reads MHCLG Live Table 600: households on each council’s housing
-  register on 31 March, from 1987.
+- `ukh_planning(format = "sf")` failed for some datasets of more than
+  500 records and left out pages it could not read.
 
-- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.md)
-  reads MHCLG’s statutory homelessness statistics (H-CLIC): households
-  assessed, owed a prevention or relief duty, and in temporary
-  accommodation (with children, children, bed and breakfast), quarterly
-  by local authority or region from April to June 2019, and for England
-  from the England time series (temporary accommodation from 1998). Each
-  quarter is a separate MHCLG file in one of several layouts; columns
-  are found by their headings, and the England row of every quarter is
-  checked against the England series.
+- [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
+  gives `NA` for the GSS code of Northern Ireland’s rental market areas,
+  not `"[z]"`.
 
-- All of these put local authorities on current boundaries, so districts
-  abolished in 2009, 2019-21 and 2023 count towards their successors.
-  The files are found through the GOV.UK Content API and re-downloaded
-  only when GOV.UK lists a new release.
+### Other changes
 
-### Fixes
+- [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+  has a new column, `frequency`. In Northern Ireland and in the early
+  years of other series, the figures for each month repeat a quarterly
+  one.
+
+- A failed download says why: no connection, refused, not found, or a
+  web page in place of the file. Errors have classes
+  (`ukhousing_connection`, `ukhousing_refused`, `ukhousing_not_found`,
+  `ukhousing_layout`, `ukhousing_unknown_area`, all with
+  `ukhousing_error`).
+  [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.md)
+  no longer hides them behind a search for part files that Land Registry
+  does not publish.
+
+- When GOV.UK cannot be reached, a saved copy is used with a warning
+  that gives its date.
+
+- [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.md)
+  keeps its columns when there are no results, returns the answer to an
+  `ASK` query, and passes on the reason when a query is rejected.
+
+- Requests are spaced at two a second, and one that is told to wait more
+  than 20 seconds fails instead of waiting. This needs httr2 1.2.2.
+
+- [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.md)
+  deletes only files that ukhousing saved. If you had pointed
+  `options(ukhousing.cache_dir = )` at a folder with your own work in
+  it, it deleted that too, subfolders included. The default folder was
+  never affected.
 
 - [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
   and
   [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
-  stopped working in December 2026, when Land Registry’s linked-data API
-  under `/data/ppi/` began refusing every client with HTTP 403. They now
-  query Land Registry’s SPARQL service, which serves the same records,
-  and return the same columns and codes as before. At four 2024
-  postcodes, from 8 to 102 sales each, they return exactly the
-  transactions in the bulk file.
+  stopped working in December 2026, when Land Registry closed the
+  service they used. They now use its SPARQL service.
+
+- The help pages have been rewritten from the publishers’ notes. They
+  say what each series covers, when it starts and what to be careful
+  with.
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+  gives the limits on using the addresses in Price Paid Data.
+
+### Social and affordable housing in England
+
+New functions read MHCLG’s open data and live tables, for councils on
+present boundaries:
+
+- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md):
+  new affordable homes since 1991-92, and starts since 2015-16, by
+  tenure, provider and funding.
+- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.md):
+  starts and completions by programme, yearly, half-yearly or quarterly
+  (Table 1012).
+- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md):
+  homes sold or demolished since 1980-81.
+- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.md):
+  new low-cost rented homes less sales and demolitions, for England
+  since 1997-98 and for councils and regions since 2011-12.
+- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.md)
+  and
+  [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.md):
+  homes paid for by Right to Buy receipts since 2012-13, and how they
+  compare with sales.
+- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.md):
+  dwellings by tenure since 2010 (Table 100).
+- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.md):
+  households on housing registers since 1987 (Table 600).
+- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.md):
+  homelessness assessments and temporary accommodation by quarter since
+  2019, and for England since 1998.
 
 ## ukhousing 0.2.2
 

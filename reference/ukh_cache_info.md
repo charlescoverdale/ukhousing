@@ -1,9 +1,7 @@
 # Inspect the local ukhousing cache
 
-Returns information about the local cache: where it lives, how many
-files it contains, and how much disk space they take. Useful when
-debugging stale results or deciding whether to call
-[`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.md).
+Where the saved files are, how many there are and how much space they
+take. Price Paid files are much the largest.
 
 ## Usage
 
@@ -25,28 +23,25 @@ Other configuration:
 
 ``` r
 # \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
+op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 try({
   ukh_cache_info()
 })
 #> $dir
-#> [1] "/tmp/RtmplIXhf8"
+#> [1] "/tmp/RtmpMhJgpz/ukhousing"
 #> 
 #> $n_files
-#> [1] 4
+#> [1] 0
 #> 
 #> $size_bytes
-#> [1] 529565
+#> [1] 0
 #> 
 #> $size_human
-#> [1] "517.2 KB"
+#> [1] "0 B"
 #> 
 #> $files
-#>                                     name size_bytes            modified
-#> 1           social_affordable_supply.rds     518819 2026-12-23 10:22:52
-#> 2 bslib-212b6d9daf40e18d5f9f1b3279be9899       4096 2026-12-23 10:22:44
-#> 3                                downlit       4096 2026-12-23 10:22:46
-#> 4                   social_programme.rds       2554 2026-12-23 10:22:48
+#> [1] name       size_bytes modified  
+#> <0 rows> (or 0-length row.names)
 #> 
 options(op)
 # }

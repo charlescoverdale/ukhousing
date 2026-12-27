@@ -1,11 +1,10 @@
-# Transaction volumes for a region
+# Number of homes sold each month
 
-Returns monthly residential transaction counts for a UK region. This is
-a thin wrapper over
-[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
-that extracts the `sales_volume` column with its date. Transaction
-volumes lag the headline index by approximately five months because the
-Land Registry needs the full transaction set to settle.
+The `sales_volume` column of
+[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md).
+Volumes start in 1995 in England and Wales, 2004 in Scotland and 2005 in
+Northern Ireland and the UK. The latest two months are `NA`, because
+many of their sales are not yet registered.
 
 ## Usage
 
@@ -17,19 +16,25 @@ ukh_transactions(region, from = NULL, to = NULL, refresh = FALSE)
 
 - region:
 
-  Character. Region slug, GSS code, or area name.
+  The area: a name (`"Westminster"`), a GSS code (`"E09000033"`) or Land
+  Registry's own short name (`"city-of-westminster"`).
+  [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
+  lists all 405.
 
 - from, to:
 
-  Optional. Date range (YYYY-MM-DD).
+  First and last month to return, as a date (`"2020-01-31"`), month
+  (`"2020-01"`) or year (`2020`). The month that contains the date is
+  included. With neither, the whole series is returned.
 
 - refresh:
 
-  Logical. Re-download? Default `FALSE`.
+  `TRUE` to download again. Otherwise a saved copy is used for up to
+  `getOption("ukhousing.cache_max_age", 7)` days.
 
 ## Value
 
-A data frame with `date`, `region`, and `sales_volume`.
+A data frame with `date`, `region` and `sales_volume`.
 
 ## See also
 
@@ -43,10 +48,10 @@ Other house price index:
 # \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_transactions("england", from = "2020-01-01")
+  tx <- ukh_transactions("England", from = 2020)
   head(tx)
 })
-#> ℹ Downloading UK HPI for "england"...
+#> ℹ Downloading the UK House Price Index for "england".
 #>         date  region sales_volume
 #> 1 2020-01-01 england        56603
 #> 2 2020-02-01 england        56568

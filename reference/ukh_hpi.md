@@ -1,9 +1,8 @@
 # UK House Price Index
 
-Fetches monthly UK House Price Index data for a region from the HM Land
-Registry linked data service. Coverage: 405 areas (countries, regions,
-counties, local authorities) from January 1995 (England and Wales),
-January 2004 (Scotland), January 2005 (Northern Ireland).
+Monthly house prices, the price index, price changes and sales volumes
+for the UK, its countries and regions, and local authorities, from the
+UK House Price Index on HM Land Registry's linked data service.
 
 ## Usage
 
@@ -11,40 +10,110 @@ January 2004 (Scotland), January 2005 (Northern Ireland).
 ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 ```
 
+## Source
+
+HM Land Registry, Registers of Scotland, Land and Property Services
+Northern Ireland and the Office for National Statistics, UK House Price
+Index.
+<https://www.gov.uk/government/publications/about-the-uk-house-price-index>
+
 ## Arguments
 
 - region:
 
-  Character. Region slug, GSS code, or area name (e.g.
-  `"city-of-westminster"`, `"Westminster"`, `"E09000033"`). See
+  The area: a name (`"Westminster"`), a GSS code (`"E09000033"`) or Land
+  Registry's own short name (`"city-of-westminster"`).
   [`ukh_regions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_regions.md)
-  for all 405 areas.
+  lists all 405.
 
 - from, to:
 
-  Optional character or Date. Start and end dates in ISO format
-  (YYYY-MM-DD). Default returns the full available history.
+  First and last month to return, as a date (`"2020-01-31"`), month
+  (`"2020-01"`) or year (`2020`). The month that contains the date is
+  included. With neither, the whole series is returned.
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`.
+  `TRUE` to download again. Otherwise a saved copy is used for up to
+  `getOption("ukhousing.cache_max_age", 7)` days.
 
 ## Value
 
-A data frame with one row per month. Columns include `date`, `region`,
-`hpi`, `avg_price`, `pct_change_monthly`, `pct_change_annual`,
-`sales_volume`, plus property-type and buyer-type average prices.
+A data frame with one row per month, in date order:
 
-## Details
+- date:
 
-The returned data frame includes the headline index, average price,
-monthly and annual percentage change, sales volume, and breakdowns by
-property type (detached, semi-detached, terraced, flat) and by buyer
-type (cash, mortgage, first-time buyer, former owner occupier, new
-build, existing property).
+  First day of the month.
 
-Sales volumes lag the headline index by approximately five months
-because the Land Registry needs the full transaction set to settle.
+- region:
+
+  Land Registry's short name for the area.
+
+- hpi:
+
+  House price index, January 2023 = 100.
+
+- avg_price:
+
+  Average price, GBP. This is a mix-adjusted figure, not the mean of the
+  prices paid.
+
+- pct_change_monthly, pct_change_annual:
+
+  Change in the price, per cent.
+
+- sales_volume:
+
+  Number of sales.
+
+- avg_price_detached, avg_price_semi, avg_price_terraced,
+  avg_price_flat:
+
+  Average price by type of property, GBP.
+
+- avg_price_cash, avg_price_mortgage, avg_price_new_build,
+  avg_price_existing, avg_price_first_time_buyer,
+  avg_price_former_owner:
+
+  Average price by type of buyer and by age of the property, GBP.
+
+- frequency:
+
+  `"monthly"` or `"quarterly"`.
+
+## Where each series starts
+
+|  |  |  |
+|----|----|----|
+| Area | Prices from | Sales volumes from |
+| United Kingdom | April 1968 | January 2005 |
+| England, Wales | April 1968 | January 1995 |
+| Scotland | April 1968 | January 2004 |
+| Northern Ireland | April 1968 | January 2005 |
+| English regions | April 1968, but April 1992 for the North East, South East and East of England, and January 1995 for the North West | January 1995 |
+| Counties and local authorities, England and Wales | January 1995 | January 1995 |
+| Local authorities, Scotland | January 2004 | January 2004 |
+| Local authorities, Northern Ireland | January 2005 | January 2005 |
+
+Prices by type of property start with the sales volumes; there are none
+for local authorities in Northern Ireland. Prices by type of buyer
+(cash, mortgage, first-time buyer, former owner-occupier) start in
+January 2012, or January 2011 for first-time buyers in Scotland; there
+are none for the UK or Northern Ireland.
+
+## Reading the figures
+
+- Some prices are quarterly, and the same figure is repeated in each of
+  the three months: Northern Ireland, the UK before 2002, England, Wales
+  and the English regions before 1995, and Scotland before 2004.
+  `frequency` says which. Northern Ireland's sales volume in a month is
+  a third of the quarter's.
+
+- Prices for areas smaller than a region are averages of three months.
+
+- The latest two months have no sales volume or new-build price. Land
+  Registry holds them back because many sales are not yet registered.
+  The latest prices are revised for the same reason.
 
 ## See also
 
@@ -58,44 +127,23 @@ Other house price index:
 # \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # All UK average house prices
+  # The UK since 1968
   uk <- ukh_hpi("united-kingdom")
-  head(uk)
+  range(uk$date)
 
-  # London, last 10 years
-  london <- ukh_hpi("london", from = "2016-01-01")
-  tail(london)
+  # London since 2016
+  london <- ukh_hpi("London", from = 2016)
+  tail(london[c("date", "avg_price", "sales_volume")])
 })
-#> ℹ Downloading UK HPI for "united-kingdom"...
-#> ℹ Downloading UK HPI for "london"...
-#>           date region  hpi avg_price pct_change_monthly pct_change_annual
-#> 125 2026-05-01 london 96.3    549606               -0.5              -2.8
-#> 126 2026-06-01 london 97.0    553980                0.8              -2.5
-#> 127 2026-07-01 london 96.9    552902               -0.2              -2.8
-#> 128 2026-08-01 london 97.0    553650                0.1              -2.4
-#> 129 2026-09-01 london 95.6    545815               -1.4              -3.5
-#> 130 2026-10-01 london 93.9    536220               -1.8              -3.8
-#>     sales_volume avg_price_detached avg_price_semi avg_price_terraced
-#> 125         5291            1145628         717585             636649
-#> 126         5527            1158916         718255             643113
-#> 127         6195            1168539         727400             644927
-#> 128         4711            1160135         728180             646243
-#> 129           NA            1162960         718665             637398
-#> 130           NA            1128258         707489             624780
-#>     avg_price_flat avg_price_cash avg_price_mortgage avg_price_new_build
-#> 125         427393         583837             542602              505086
-#> 126         431042         591645             546137              488301
-#> 127         426818         589016             545440              491883
-#> 128         427604         583431             547768              491252
-#> 129         420666         575295             539985                  NA
-#> 130         413999         564405             530688                  NA
-#>     avg_price_existing avg_price_first_time_buyer avg_price_former_owner
-#> 125             551579                     468787                 688881
-#> 126             556941                     471362                 696084
-#> 127             555642                     469436                 696241
-#> 128             556456                     472787                 693132
-#> 129                 NA                     465793                 683771
-#> 130                 NA                     458859                 669894
+#> ℹ Downloading the UK House Price Index for "united-kingdom".
+#> ℹ Downloading the UK House Price Index for "london".
+#>           date avg_price sales_volume
+#> 125 2026-05-01    549606         5291
+#> 126 2026-06-01    553980         5527
+#> 127 2026-07-01    552902         6195
+#> 128 2026-08-01    553650         4711
+#> 129 2026-09-01    545815           NA
+#> 130 2026-10-01    536220           NA
 options(op)
 # }
 ```

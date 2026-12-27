@@ -1,10 +1,10 @@
-# List UK HPI regions
+# Areas in the UK House Price Index
 
-Returns every area the UK House Price Index publishes: the UK and its
-countries, the English regions, counties, metropolitan counties, Inner
-and Outer London, and local authorities, with the slug Land Registry
-uses, the area name and the GSS code. Any of the three can be passed to
-[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md).
+Every area with a UK House Price Index: the UK and its countries,
+English regions, counties, metropolitan counties, Inner and Outer
+London, and councils.
+[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+accepts any of the short name, the name and the GSS code.
 
 ## Usage
 
@@ -16,20 +16,22 @@ ukh_regions(tier = c("all", "country", "region", "county", "la"))
 
 - tier:
 
-  Character. Filter by tier: `"all"` (default), `"country"`, `"region"`
-  (the nine English regions), `"county"` (shire and metropolitan
-  counties, Inner and Outer London), or `"la"` (local authorities).
+  `"all"` (default), `"country"`, `"region"` (the nine English regions),
+  `"county"` (counties, metropolitan counties, Inner and Outer London)
+  or `"la"` (councils).
 
 ## Value
 
-A data frame with columns `slug`, `name`, `gss_code`, and `tier`.
+A data frame with columns `slug` (Land Registry's short name), `name`,
+`gss_code` and `tier`.
 
 ## Details
 
-The table was built from the Land Registry linked data service and the
-UK HPI full file by `data-raw/hpi_regions.R` in the GitHub repository.
-Note that `"west-midlands"` is the metropolitan county; the English
-region is `"west-midlands-region"`.
+`"West Midlands"` is the metropolitan county. The English region is
+`"West Midlands Region"`.
+
+The table comes from Land Registry's linked data and the full HPI file
+(`data-raw/hpi_regions.R` in the GitHub repository).
 
 ## See also
 

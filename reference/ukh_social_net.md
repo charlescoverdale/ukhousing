@@ -1,11 +1,12 @@
 # Net change in the social rented stock in England
 
-New social rented homes minus homes lost from the social rented stock,
-by financial year, for local authorities, regions or England. Combines
+New low-cost rented homes less homes sold or demolished, by financial
+year: for England since 1997-98, and for councils and regions since
+2011-12. It combines
 [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md)
 (additions) with
 [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md)
-(losses), for the years both cover.
+(losses).
 
 ## Usage
 
@@ -20,56 +21,84 @@ ukh_social_net(
 )
 ```
 
+## Source
+
+Ministry of Housing, Communities and Local Government, Affordable
+housing supply open data and Social housing sales and demolitions open
+data.
+<https://www.gov.uk/government/statistics/social-housing-sales-and-demolitions-2024-25-england>
+
 ## Arguments
 
 - area:
 
-  Optional character vector of English local authorities or regions, as
-  names (`"Manchester"`, `"London"`) or GSS codes (`"E08000003"`,
-  `"E12000007"`). Codes of abolished districts resolve to their
-  successor. `NULL` (default) returns all of England.
+  Councils or regions, as names or GSS codes. With `by = "region"`,
+  regions only. Not used with `by = "england"`.
 
 - from, to:
 
-  Optional first and last financial year, as `"2015-16"` or `2015`.
+  First and last financial year, as `"2015-16"` or `2015`.
 
 - by:
 
-  Level of the result: `"la"` (default, current local authorities),
-  `"region"` or `"england"`. Homes MHCLG cannot place in a local
-  authority count towards England only.
+  `"la"` (default, present-day councils), `"region"` or `"england"`.
+  Homes that MHCLG cannot place in a council count towards England only.
 
 - tenure:
 
-  Tenures counted as additions. Default: the three low-cost rented
-  tenures, `"Social Rent"`, `"London Affordable Rent"` and
-  `"Affordable Rent"`.
+  Tenures counted as additions: `"Social Rent"`,
+  `"London Affordable Rent"` and `"Affordable Rent"` by default.
 
 - refresh:
 
-  Logical. Look for a new release even if the cached copy is recent?
-  Default `FALSE`.
+  `TRUE` to look for a new release now rather than when the saved copy
+  is `getOption("ukhousing.cache_max_age", 7)` days old.
 
 ## Value
 
-A data frame with columns `year`, the area columns for `by` (`gss_code`
-and `la_name`, or `region_code` and `region_name`), `additions`,
-`sales_to_tenants`, `other_sales`, `demolitions` and `net`
-(`additions - sales_to_tenants - other_sales - demolitions`). Local
-authority and region results include a row for every area and year, with
-zeros where nothing was recorded.
+A data frame with a row for every area and year, zero where nothing was
+recorded: `year`; the area columns (`gss_code` and `la_name`, or
+`region_code` and `region_name`); `additions`; `sales_to_tenants`;
+`other_sales`; `demolitions`; and `net`, which is additions less the
+other three.
 
 ## Details
 
-Additions are completions of the tenures in `tenure`, new build and
-acquisitions, by any provider. Losses are sales to sitting tenants
-(Right to Buy, Preserved Right to Buy, Right to Acquire and Voluntary
-Right to Buy), other sales and demolitions. Fully staircased shared
-ownership sales are left out: those homes leave the shared ownership
-stock, not the rented stock. Changes of tenure within the stock, such as
-Social Rent homes re-let at Affordable Rent, are not recorded in either
-source, so with `tenure = "Social Rent"` the result overstates the
-change in Social Rent homes.
+Additions are completions, new and bought, of the tenures in `tenure`.
+Losses are sales to sitting tenants (Right to Buy and the like), other
+sales, and demolitions. Sales of shared ownership homes to their owners
+are left out, because those homes were not rented.
+
+## What it leaves out
+
+This is a balance of two sets of statistics, not a measured change:
+
+- Losses are not split by rent. With `tenure = "Social Rent"` alone,
+  losses of every tenure are taken from additions of one, so the fall in
+  Social Rent homes is overstated in that respect. Conversions of Social
+  Rent homes to Affordable Rent, which work the other way, are in
+  neither source.
+
+- Losses cover councils with a Housing Revenue Account and housing
+  associations with 1,000 homes or more. Additions cover every provider.
+
+- The series starts when the losses were first recorded: demolitions in
+  1997-98, and housing associations' sales and demolitions by council in
+  2011-12. Other sales by housing associations are missing from
+  England's figures until 2001-02.
+
+- About 100 to 2,000 losses a year have no council or region, and up to
+  220 new homes a year have a region but no council. So councils do not
+  quite add up to their region, or regions to England.
+
+MHCLG publishes its own estimate for England, as official statistics in
+development, in "Social housing sales and demolitions". It allows for
+conversions and other changes. For social and affordable rent it was
+19,777 in 2022-23, 23,441 in 2023-24 and 21,794 in 2024-25. This
+function gives 16,341, 21,684 and 22,404. For Social Rent alone MHCLG
+has falls of 4,055, 1,687 and 3,834 where this function has 12,497,
+7,267 and 6,196, so use MHCLG's for that. (Figures as released by
+December 2026.)
 
 ## See also
 
@@ -94,8 +123,7 @@ try({
 
   ukh_social_net("Manchester", from = 2015)
 })
-#> ℹ Downloading AHS_199192_to_202526_open_data.csv from GOV.UK...
-#> ℹ Downloading SHSD_Open_Data_1980_2025.csv from GOV.UK...
+#> ℹ Downloading SHSD_Open_Data_1980_2025.csv from GOV.UK.
 #>       year  gss_code    la_name additions sales_to_tenants other_sales
 #> 1  2015-16 E08000003 Manchester        79              358         115
 #> 2  2016-17 E08000003 Manchester       142              389           9

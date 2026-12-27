@@ -1,8 +1,8 @@
-# Compare UK HPI across multiple regions
+# Compare the UK House Price Index across areas
 
-Fetches the UK House Price Index for several regions and returns a wide
-data frame with one measure (e.g. average price or annual % change) as a
-column per region. Useful for regional comparison charts.
+One measure from
+[`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
+with a column for each area.
 
 ## Usage
 
@@ -20,26 +20,31 @@ ukh_hpi_compare(
 
 - regions:
 
-  Character vector of region slugs, GSS codes, or names. Columns of the
-  result are named by slug.
+  Areas, as in
+  [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md).
 
 - measure:
 
-  Character. Which measure to return. One of `"avg_price"`, `"hpi"`,
-  `"pct_change_annual"`, `"pct_change_monthly"`, or `"sales_volume"`.
-  Default `"avg_price"`.
+  The column of
+  [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+  to return, `"avg_price"` by default.
 
 - from, to:
 
-  Optional character or Date. Date range.
+  First and last month to return, as a date (`"2020-01-31"`), month
+  (`"2020-01"`) or year (`2020`). The month that contains the date is
+  included. With neither, the whole series is returned.
 
 - refresh:
 
-  Logical. Re-download even if cached? Default `FALSE`.
+  `TRUE` to download again. Otherwise a saved copy is used for up to
+  `getOption("ukhousing.cache_max_age", 7)` days.
 
 ## Value
 
-A wide data frame with a `date` column and one column per region.
+A data frame with `date` and a column for each area, named by Land
+Registry's short name. Months one area has and another does not are
+`NA`.
 
 ## See also
 
@@ -54,15 +59,13 @@ Other house price index:
 op <- options(ukhousing.cache_dir = tempdir())
 try({
   prices <- ukh_hpi_compare(
-    c("london", "manchester", "newcastle-upon-tyne"),
-    measure = "avg_price",
-    from = "2015-01-01"
+    c("London", "Manchester", "Newcastle upon Tyne"),
+    from = 2015
   )
   head(prices)
 })
-#> ℹ Downloading UK HPI for "london"...
-#> ℹ Downloading UK HPI for "manchester"...
-#> ℹ Downloading UK HPI for "newcastle-upon-tyne"...
+#> ℹ Downloading the UK House Price Index for "manchester".
+#> ℹ Downloading the UK House Price Index for "newcastle-upon-tyne".
 #>         date london manchester newcastle-upon-tyne
 #> 1 2015-01-01 431270     128873              142419
 #> 2 2015-02-01 433331     128736              143341
