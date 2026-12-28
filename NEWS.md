@@ -1,93 +1,106 @@
 # ukhousing (development version)
 
-Every function was checked against the publishers' own figures. Several returned
-wrong or incomplete results without saying so. **Results change.**
+## Cut to eight functions
 
-## Wrong results, now fixed
+The package had 31 functions. It now does four things: house prices, single sales,
+private rents and planning records. The rest is gone. Some functions were a line of R
+around another one. Others read files that the ministry rearranges at almost every
+release. Fewer functions can be checked more thoroughly.
 
-* `ukh_hpi()`, `ukh_hpi_compare()` and `ukh_transactions()` returned only the last
-  12 months when called without `from`, and nothing for a `to` before that. They
-  now return the whole series: from 1968 for the UK, 1995 for most councils.
+| Removed | Use instead |
+|---|---|
+| `ukh_transactions()` | `ukh_hpi()`, column `sales_volume` |
+| `ukh_ppd_years()` | `do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))` |
+| `ukh_ppd_summary()` | `ukh_ppd(category = "A")`, then `tapply()` or `aggregate()` |
+| `ukh_ppd_transaction()` | `ukh_ppd_address()`, column `transaction_id` |
+| `ukh_ppd_bulk()` | `ukh_ppd()`, or the files on [GOV.UK](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads) |
+| `ukh_sparql()` | [Land Registry's query page](https://landregistry.data.gov.uk/qonsole) |
+| `ukh_planning_datasets()` | The [list of datasets](https://www.planning.data.gov.uk/dataset/) |
+| `ukh_cache_info()` | `list.files(tools::R_user_dir("ukhousing", "cache"))` |
+| `ukh_epc_*()`, six functions that only gave an error | The [new certificates service](https://get-energy-performance-data.communities.gov.uk/) |
+| Nine functions for social housing and homelessness, which were never on CRAN | The ministry's [live tables](https://www.gov.uk/government/collections/housing-statistics) |
+
+These arguments are gone too:
+
+| Removed | Use instead |
+|---|---|
+| `ukh_ppd()`: `new_build`, `tenure`, `from`, `to` | Filter the columns `new_build`, `tenure` and `date` |
+| `ukh_planning()`: `format` | `sf::st_as_sf(d, wkt = "geometry", crs = 4326)` for a map |
+
+`property_type` in `ukh_ppd()` now takes `"detached"`, `"semi"`, `"terraced"`, `"flat"`
+or `"other"`, not the letters D, S, T, F and O. `la` in `ukh_planning()` takes a name
+or a GSS code, not the service's own number.
+
+The package now needs readxl and rlang, and no longer uses sf or readODS.
+
+## If you used a removed function
+
+These faults are in version 0.2.1:
+
+* `ukh_transactions()` returned only the last 12 months unless you gave `from`.
+* `ukh_ppd_summary()` and `ukh_ppd_years()` missed sales recorded under districts that
+  have since been replaced, as `ukh_ppd()` did (see below).
+* `ukh_ppd_summary()` mixed ordinary sales with repossessions, sales to companies and
+  buy-to-lets. In 2025 the median is GBP 299,999 for ordinary sales and GBP 215,000
+  for the others.
+* `ukh_ppd_transaction()` returned two rows for one sale, one of them nearly empty,
+  with web addresses in place of codes.
+
+## Corrections: results change
+
+* `ukh_hpi()` and `ukh_hpi_compare()` returned only the last 12 months when called
+  without `from`, and nothing for a `to` before that. They now return the whole
+  series: from 1968 for the UK, 1995 for most councils.
 
 * `ukh_ppd(la = )` missed sales recorded under districts that have since been
   replaced. Somerset in 2022 came to 2,848 sales and is 11,745. A council now
-  includes the districts it replaced, in every year since 1995, and a message
-  names them. For an old district alone, ask for it by name.
+  includes the districts it replaced, in every year since 1995, and a message names
+  them. For an old district alone, ask for it by name.
 
-* `ukh_ppd(postcode = "E1")` also returned E10 to E18: 7,378 sales in 2024, of
-  which 787 are in E1. A full postcode without its space (`"SW1A1AA"`) found
-  nothing.
+* `ukh_ppd(postcode = "E1")` also returned E10 to E18: 7,378 sales in 2024, of which
+  787 are in E1. A full postcode without its space (`"SW1A1AA"`) found nothing.
 
-* `ukh_ppd(la = )` found nothing for councils whose official name differs from
-  Land Registry's ("Bristol, City of", "St. Helens", "Telford and Wrekin",
-  "Rhondda Cynon Taf"), or for a GSS code. All English and Welsh councils are now
-  found by either.
+* `ukh_ppd(la = )` found nothing for councils whose official name differs from Land
+  Registry's ("Bristol, City of", "St. Helens", "Telford and Wrekin", "Rhondda Cynon
+  Taf"), or for a GSS code. All English and Welsh councils are now found by either.
+  A name that is not a council is an error, with suggestions, before the download.
 
-* `ukh_ppd()` read `from = "01/02/2024"` as a day in the year 1, and gave no rows
-  and no explanation when `from` and `to` left out the whole of `year`. Dates may
-  now be days, months or years, and anything else is an error. This applies to
-  every function with `from` and `to`.
+* `ukh_planning()` did not say when there were more records than it returned: 500 of
+  382,404 listed buildings, for example. A warning now gives the total, or "more than
+  10,000", and says how to get the rest.
 
-* `ukh_planning()` matched names such as "Kent" and "Dorset" to a resilience forum,
-  which has no planning records. Names now match planning authorities only. GSS
-  codes for Barnsley and Sheffield work. "London" and other regions are an error,
+* `ukh_planning(la = )` matched names such as "Kent" and "Dorset" to a resilience
+  forum, which has no planning records. Names now match planning authorities only.
+  GSS codes for Barnsley and Sheffield work. "London" and other regions are an error,
   because the service holds records by authority.
 
-* `ukh_planning(format = "sf")` failed for some datasets of more than 500 records
-  and left out pages it could not read.
-
-* `ukh_pipr()` gives `NA` for the GSS code of Northern Ireland's rental market
-  areas, not `"[z]"`.
+* `ukh_pipr()` gives `NA` for the GSS code of Northern Ireland's rental market areas,
+  not `"[z]"`.
 
 ## Other changes
 
-* `ukh_hpi()` has a new column, `frequency`. In Northern Ireland and in the early
-  years of other series, the figures for each month repeat a quarterly one.
+* When a site is down or sends something else, a saved copy is used with a warning
+  that gives its date. `ukh_hpi()` and `ukh_pipr()` used to fail once the copy was a
+  week old. With no saved copy, one clear error says what happened.
 
-* A failed download says why: no connection, refused, not found, or a web page in
-  place of the file. Errors have classes (`ukhousing_connection`,
-  `ukhousing_refused`, `ukhousing_not_found`, `ukhousing_layout`,
-  `ukhousing_unknown_area`, all with `ukhousing_error`). `ukh_ppd_bulk()` no longer
-  hides them behind a search for part files that Land Registry does not publish.
+* `ukh_hpi()` has a new column, `frequency`. In Northern Ireland and in the early years
+  of other series, the figures for each month repeat a quarterly one.
 
-* When GOV.UK cannot be reached, a saved copy is used with a warning that gives its
-  date.
+* `from` and `to` in `ukh_hpi()` and `ukh_hpi_compare()` can be days, months or years.
+  Anything else is an error: `"01/02/2024"` was read as a day in the year 1.
 
-* `ukh_sparql()` keeps its columns when there are no results, returns the answer to
-  an `ASK` query, and passes on the reason when a query is rejected.
+* `ukh_ppd_address()` asks a different Land Registry service. The sales and the columns
+  are the same as in 0.2.2.
 
-* Requests are spaced at two a second, and one that is told to wait more than 20
-  seconds fails instead of waiting. This needs httr2 1.2.2.
+* `ukh_planning()` has the same first 13 columns whatever it finds.
 
 * `ukh_clear_cache()` deletes only files that ukhousing saved. If you had pointed
-  `options(ukhousing.cache_dir = )` at a folder with your own work in it, it
-  deleted that too, subfolders included. The default folder was never affected.
-
-* `ukh_ppd_address()` and `ukh_ppd_transaction()` stopped working in December 2026,
-  when Land Registry closed the service they used. They now use its SPARQL service.
+  `options(ukhousing.cache_dir = )` at a folder with your own work in it, it deleted
+  that too, subfolders included. The default folder was never affected.
 
 * The help pages have been rewritten from the publishers' notes. They say what each
   series covers, when it starts and what to be careful with. `ukh_ppd()` gives the
   limits on using the addresses in Price Paid Data.
-
-## Social and affordable housing in England
-
-New functions read MHCLG's open data and live tables, for councils on present
-boundaries:
-
-* `ukh_affordable_supply()`: new affordable homes since 1991-92, and starts since
-  2015-16, by tenure, provider and funding.
-* `ukh_affordable_programme()`: starts and completions by programme, yearly,
-  half-yearly or quarterly (Table 1012).
-* `ukh_social_sales()`: homes sold or demolished since 1980-81.
-* `ukh_social_net()`: new low-cost rented homes less sales and demolitions, for
-  England since 1997-98 and for councils and regions since 2011-12.
-* `ukh_rtb_replacements()` and `ukh_rtb_ratio()`: homes paid for by Right to Buy
-  receipts since 2012-13, and how they compare with sales.
-* `ukh_dwelling_stock()`: dwellings by tenure since 2010 (Table 100).
-* `ukh_waiting_list()`: households on housing registers since 1987 (Table 600).
-* `ukh_homelessness()`: homelessness assessments and temporary accommodation by
-  quarter since 2019, and for England since 1998.
 
 # ukhousing 0.2.2
 

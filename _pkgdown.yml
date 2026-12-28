@@ -9,52 +9,25 @@ navbar:
     right: [search, github]
 
 reference:
-  - title: "House Price Index"
-    desc: "House prices and sales volumes from HM Land Registry"
+  - title: "House prices"
+    desc: "The UK House Price Index, from HM Land Registry"
     contents:
       - ukh_hpi
       - ukh_hpi_compare
-      - ukh_transactions
       - ukh_regions
 
-  - title: "Price Paid Data"
-    desc: "Single property sales in England and Wales"
+  - title: "Single sales"
+    desc: "Price Paid Data for England and Wales, from HM Land Registry"
     contents:
       - ukh_ppd
-      - ukh_ppd_bulk
       - ukh_ppd_address
-      - ukh_ppd_transaction
-      - ukh_ppd_summary
-      - ukh_ppd_years
 
   - title: "Rents and planning"
     desc: "Private rents from the ONS, and records from planning.data.gov.uk"
     contents:
       - ukh_pipr
       - ukh_planning
-      - ukh_planning_datasets
 
-  - title: "Social and affordable housing"
-    desc: "Statistics from MHCLG, for England"
+  - title: "Saved files"
     contents:
-      - ukh_affordable_supply
-      - ukh_affordable_programme
-      - ukh_social_sales
-      - ukh_social_net
-      - ukh_rtb_replacements
-      - ukh_rtb_ratio
-      - ukh_dwelling_stock
-      - ukh_waiting_list
-      - ukh_homelessness
-
-  - title: "Utilities"
-    desc: "Your own queries, and the saved files"
-    contents:
-      - ukh_sparql
-      - ukh_cache_info
       - ukh_clear_cache
-
-
-  - title: "Package"
-    contents:
-      - ukhousing-package
