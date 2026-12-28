@@ -21,7 +21,6 @@ planning records from their official sources into R.
 
 ## The UK has world-class housing data. It is also a mess.
 
-The UK publishes some of the richest housing data anywhere in the world.
 Most homes sold in England and Wales since 1995 are on the public
 record, with their price and address. House prices go back to 1968.
 Rents, conservation areas and listed buildings are free as well, and
@@ -39,11 +38,11 @@ its own format and quirks:
 - **planning.data.gov.uk** has 113 datasets, and warns that they may not
   cover all of England yet
 
-Then councils themselves keep changing. Somerset became one council in
-April 2023, and sales registered before that are filed under districts
-that no longer exist. Look for “SOMERSET” in the district column of the
-2022 file and you find 2,848 sales. With the four districts it replaced
-there were 11,745.
+Then councils themselves keep changing. Cumberland became a council in
+April 2023, and sales registered before that are filed under three
+districts that no longer exist, in a county called Cumbria. Look for
+“CUMBERLAND” in the 2022 file and you find 1,222 sales. With the
+districts it replaced there were 5,688.
 
 `ukhousing` puts all of this behind a few functions. It finds the
 current file, saves it, adds the sales of abolished districts to today’s
@@ -59,12 +58,11 @@ looks like this:
 url <- "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2022.csv"
 download.file(url, "pp-2022.csv")                  # about 190 MB
 raw <- read.csv("pp-2022.csv", header = FALSE)     # 16 columns, no names
-somerset <- raw[raw$V13 %in% c("SOMERSET", "MENDIP", "SEDGEMOOR", "SOUTH SOMERSET",
-                               "SOMERSET WEST AND TAUNTON"), ]
+cumberland <- raw[raw$V13 %in% c("CUMBERLAND", "ALLERDALE", "CARLISLE", "COPELAND"), ]
 # ... name the columns, turn the dates into dates, repeat for each year ...
 
 # With ukhousing
-somerset <- ukh_ppd(2022, la = "Somerset")
+cumberland <- ukh_ppd(2022, la = "Cumberland")
 ```
 
 [uklr](https://github.com/kvasilopoulos/uklr) by Kostas Vasilopoulos

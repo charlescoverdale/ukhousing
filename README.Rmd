@@ -18,8 +18,8 @@ fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 planning <- jsonlite::fromJSON("https://www.planning.data.gov.uk/dataset.json")$datasets
 planning <- planning[planning$`entity-count` > 0, ]
 
-somerset <- ukh_ppd(2022, la = "Somerset")
-stopifnot(length(setdiff(somerset$district, "SOMERSET")) == 4)
+cumberland <- ukh_ppd(2022, la = "Cumberland")
+stopifnot(length(setdiff(cumberland$district, "CUMBERLAND")) == 3, !any(cumberland$county[cumberland$district != "CUMBERLAND"] == "CUMBERLAND"))
 ```
 
 # ukhousing
@@ -32,7 +32,7 @@ Download UK house prices, individual property sales, private rents and planning 
 
 ## The UK has world-class housing data. It is also a mess.
 
-The UK publishes some of the richest housing data anywhere in the world. Most homes sold in England and Wales since 1995 are on the public record, with their price and address. House prices go back to 1968. Rents, conservation areas and listed buildings are free as well, and none of it needs a password.
+Most homes sold in England and Wales since 1995 are on the public record, with their price and address. House prices go back to 1968. Rents, conservation areas and listed buildings are free as well, and none of it needs a password.
 
 The catch is that the data are scattered across publishers, each with its own format and quirks:
 
@@ -41,7 +41,7 @@ The catch is that the data are scattered across publishers, each with its own fo
 - **ONS private rents** come as a workbook at an address that changes each month
 - **planning.data.gov.uk** has `r nrow(planning)` datasets, and warns that they may not cover all of England yet
 
-Then councils themselves keep changing. Somerset became one council in April 2023, and sales registered before that are filed under districts that no longer exist. Look for "SOMERSET" in the district column of the 2022 file and you find `r fmt(sum(somerset$district == "SOMERSET"))` sales. With the four districts it replaced there were `r fmt(nrow(somerset))`.
+Then councils themselves keep changing. Cumberland became a council in April 2023, and sales registered before that are filed under three districts that no longer exist, in a county called Cumbria. Look for "CUMBERLAND" in the 2022 file and you find `r fmt(sum(cumberland$district == "CUMBERLAND"))` sales. With the districts it replaced there were `r fmt(nrow(cumberland))`.
 
 `ukhousing` puts all of this behind a few functions. It finds the current file, saves it, adds the sales of abolished districts to today's councils, and returns a data frame.
 
@@ -54,12 +54,11 @@ You can download the files yourself. For one council and one year that looks lik
 url <- "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2022.csv"
 download.file(url, "pp-2022.csv")                  # about 190 MB
 raw <- read.csv("pp-2022.csv", header = FALSE)     # 16 columns, no names
-somerset <- raw[raw$V13 %in% c("SOMERSET", "MENDIP", "SEDGEMOOR", "SOUTH SOMERSET",
-                               "SOMERSET WEST AND TAUNTON"), ]
+cumberland <- raw[raw$V13 %in% c("CUMBERLAND", "ALLERDALE", "CARLISLE", "COPELAND"), ]
 # ... name the columns, turn the dates into dates, repeat for each year ...
 
 # With ukhousing
-somerset <- ukh_ppd(2022, la = "Somerset")
+cumberland <- ukh_ppd(2022, la = "Cumberland")
 ```
 
 [uklr](https://github.com/kvasilopoulos/uklr) by Kostas Vasilopoulos also reads Land Registry data. It asks Land Registry's query service for the price index, for sales by postcode, and for the number of applications to the register, which `ukhousing` does not have. It left CRAN in March 2026 and is available from GitHub. `ukhousing` reads the whole file of sales for a year, so you can take a council, a type of home or the entire country, and adds rents and planning.
