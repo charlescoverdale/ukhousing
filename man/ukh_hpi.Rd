@@ -12,16 +12,15 @@ Northern Ireland and the Office for National Statistics, UK House Price Index.
 ukh_hpi(region, from = NULL, to = NULL, refresh = FALSE)
 }
 \arguments{
-\item{region}{The area: a name (\code{"Westminster"}), a GSS code (\code{"E09000033"})
-or Land Registry's own short name (\code{"city-of-westminster"}).
+\item{region}{One area: a name (\code{"Westminster"}) or a GSS code (\code{"E09000033"}).
 \code{\link[=ukh_regions]{ukh_regions()}} lists all 405.}
 
 \item{from, to}{First and last month to return, as a date (\code{"2020-01-31"}),
-month (\code{"2020-01"}) or year (\code{2020}). The month that contains the date is
-included. With neither, the whole series is returned.}
+month (\code{"2020-01"}) or year (\code{2020}). A date stands for its month. Leave both
+out for the whole series.}
 
-\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
-to \code{getOption("ukhousing.cache_max_age", 7)} days.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for a
+week, or for \code{getOption("ukhousing.cache_max_age")} days if you set that.}
 }
 \value{
 A data frame with one row per month, in date order:
@@ -29,8 +28,8 @@ A data frame with one row per month, in date order:
 \item{date}{First day of the month.}
 \item{region}{Land Registry's short name for the area.}
 \item{hpi}{House price index, January 2023 = 100.}
-\item{avg_price}{Average price, GBP. This is a mix-adjusted figure, not the
-mean of the prices paid.}
+\item{avg_price}{Average price, GBP. It is adjusted for the mix of homes
+sold, so it is not the mean of the prices paid.}
 \item{pct_change_monthly, pct_change_annual}{Change in the price, per cent.}
 \item{sales_volume}{Number of sales.}
 \item{avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat}{
@@ -40,31 +39,30 @@ avg_price_first_time_buyer, avg_price_former_owner}{Average price by type of
 buyer and by age of the property, GBP.}
 \item{frequency}{\code{"monthly"} or \code{"quarterly"}.}
 }
+A period with no data gives a warning and no rows.
 }
 \description{
-Monthly house prices, the price index, price changes and sales volumes for
-the UK, its countries and regions, and local authorities, from the UK House
-Price Index on HM Land Registry's linked data service.
+Monthly average prices, the price index, price changes and the number of sales
+for one area, from the UK House Price Index.
 }
 \section{Where each series starts}{
 \tabular{lll}{
-   Area \tab Prices from \tab Sales volumes from \cr
+   Area \tab Prices from \tab Number of sales from \cr
    United Kingdom \tab April 1968 \tab January 2005 \cr
    England, Wales \tab April 1968 \tab January 1995 \cr
    Scotland \tab April 1968 \tab January 2004 \cr
    Northern Ireland \tab April 1968 \tab January 2005 \cr
    English regions \tab April 1968, but April 1992 for the North East, South East and East of England, and January 1995 for the North West \tab January 1995 \cr
-   Counties and local authorities, England and Wales \tab January 1995 \tab January 1995 \cr
-   Local authorities, Scotland \tab January 2004 \tab January 2004 \cr
-   Local authorities, Northern Ireland \tab January 2005 \tab January 2005 \cr
+   Counties and councils, England and Wales \tab January 1995 \tab January 1995 \cr
+   Councils, Scotland \tab January 2004 \tab January 2004 \cr
+   Councils, Northern Ireland \tab January 2005 \tab January 2005 \cr
 }
 
 
-Prices by type of property start with the sales volumes; there are none for
-local authorities in Northern Ireland. Prices by type of buyer (cash,
-mortgage, first-time buyer, former owner-occupier) start in January 2012, or
-January 2011 for first-time buyers in Scotland; there are none for the UK or
-Northern Ireland.
+Prices by type of property start with the number of sales; there are none for
+councils in Northern Ireland. Prices by type of buyer (cash, mortgage, first-time
+buyer, former owner-occupier) start in January 2012, or January 2011 for
+first-time buyers in Scotland; there are none for the UK or Northern Ireland.
 }
 
 \section{Reading the figures}{
@@ -72,11 +70,12 @@ Northern Ireland.
 \item Some prices are quarterly, and the same figure is repeated in each of the
 three months: Northern Ireland, the UK before 2002, England, Wales and the
 English regions before 1995, and Scotland before 2004. \code{frequency} says
-which. Northern Ireland's sales volume in a month is a third of the quarter's.
+which. Northern Ireland's number of sales in a month is a third of the
+quarter's.
 \item Prices for areas smaller than a region are averages of three months.
-\item The latest two months have no sales volume or new-build price. Land Registry
-holds them back because many sales are not yet registered. The latest prices
-are revised for the same reason.
+\item The latest two months have no number of sales or new-build price. Land
+Registry holds them back because many sales are not yet registered. The latest
+prices are revised for the same reason.
 }
 }
 
@@ -84,20 +83,9 @@ are revised for the same reason.
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  # The UK since 1968
-  uk <- ukh_hpi("united-kingdom")
-  range(uk$date)
-
-  # London since 2016
   london <- ukh_hpi("London", from = 2016)
   tail(london[c("date", "avg_price", "sales_volume")])
 })
 options(op)
 }
 }
-\seealso{
-Other house price index:
-\code{\link[=ukh_hpi_compare]{ukh_hpi_compare()}},
-\code{\link[=ukh_transactions]{ukh_transactions()}}
-}
-\concept{house price index}

@@ -4,10 +4,11 @@
 # ukhpi:Region). GSS codes come from the UK HPI full file, because the
 # owl:sameAs links on the endpoint cover fewer than half the regions and
 # still carry pre-reorganisation codes for nine of them (Sheffield E08000019,
-# Buckinghamshire E10000002, ...). Those older codes are kept as aliases so
-# that code lists from before the changes still resolve.
+# Buckinghamshire E10000002, ...). Those are kept in `old_code`, so that lists of
+# codes from before the changes still work.
 #
-# Run from the package root: Rscript data-raw/hpi_regions.R
+# Run it from the package root when Land Registry adds an area, which the weekly live
+# test reports: Rscript data-raw/hpi_regions.R
 
 sparql <- function(query) {
   resp <- httr2::request("http://landregistry.data.gov.uk/landregistry/query") |>
@@ -73,13 +74,12 @@ tier_order <- match(hpi_regions$tier, c("country", "region", "county", "la"))
 hpi_regions <- hpi_regions[order(tier_order, hpi_regions$name), ]
 rownames(hpi_regions) <- NULL
 
-legacy <- regions[regions$sparql_gss != "" & regions$sparql_gss != regions$gss_code, ]
-hpi_gss_aliases <- stats::setNames(legacy$slug, legacy$sparql_gss)
+old <- regions$sparql_gss[match(hpi_regions$slug, regions$slug)]
+hpi_regions$old_code <- ifelse(!is.na(old) & nzchar(old) & old != hpi_regions$gss_code, old, NA)
 
-# R/sysdata.rda holds every internal table; keep the ones other scripts in
-# data-raw/ built.
+# R/sysdata.rda also holds the table made by data-raw/ppd_districts.R.
 sys <- new.env()
-if (file.exists("R/sysdata.rda")) load("R/sysdata.rda", envir = sys)
+load("R/sysdata.rda", envir = sys)
 assign("hpi_regions", hpi_regions, envir = sys)
-assign("hpi_gss_aliases", hpi_gss_aliases, envir = sys)
-save(list = ls(sys), envir = sys, file = "R/sysdata.rda", compress = "bzip2")
+save(list = c("hpi_regions", "ppd_districts"), envir = sys, file = "R/sysdata.rda",
+     compress = "bzip2", version = 2)

@@ -2,7 +2,7 @@
 % Please edit documentation in R/hpi.R
 \name{ukh_hpi_compare}
 \alias{ukh_hpi_compare}
-\title{Compare the UK House Price Index across areas}
+\title{Compare house prices across areas}
 \usage{
 ukh_hpi_compare(
   regions,
@@ -13,20 +13,20 @@ ukh_hpi_compare(
 )
 }
 \arguments{
-\item{regions}{Areas, as in \code{\link[=ukh_hpi]{ukh_hpi()}}.}
+\item{regions}{Names or GSS codes of areas, as in \code{\link[=ukh_hpi]{ukh_hpi()}}.}
 
 \item{measure}{The column of \code{\link[=ukh_hpi]{ukh_hpi()}} to return, \code{"avg_price"} by default.}
 
 \item{from, to}{First and last month to return, as a date (\code{"2020-01-31"}),
-month (\code{"2020-01"}) or year (\code{2020}). The month that contains the date is
-included. With neither, the whole series is returned.}
+month (\code{"2020-01"}) or year (\code{2020}). A date stands for its month. Leave both
+out for the whole series.}
 
-\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
-to \code{getOption("ukhousing.cache_max_age", 7)} days.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for a
+week, or for \code{getOption("ukhousing.cache_max_age")} days if you set that.}
 }
 \value{
 A data frame with \code{date} and a column for each area, named by Land
-Registry's short name. Months one area has and another does not are \code{NA}.
+Registry's short name. Months that one area has and another does not are \code{NA}.
 }
 \description{
 One measure from \code{\link[=ukh_hpi]{ukh_hpi()}}, with a column for each area.
@@ -35,18 +35,9 @@ One measure from \code{\link[=ukh_hpi]{ukh_hpi()}}, with a column for each area.
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  prices <- ukh_hpi_compare(
-    c("London", "Manchester", "Newcastle upon Tyne"),
-    from = 2015
-  )
+  prices <- ukh_hpi_compare(c("London", "Manchester", "Sunderland"), from = 2015)
   head(prices)
 })
 options(op)
 }
 }
-\seealso{
-Other house price index:
-\code{\link[=ukh_hpi]{ukh_hpi()}},
-\code{\link[=ukh_transactions]{ukh_transactions()}}
-}
-\concept{house price index}

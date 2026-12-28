@@ -15,8 +15,8 @@
 # every other year (about 29,000 sales each, in no particular order). Set
 # UKHOUSING_RAW to a folder to keep them.
 #
-# Run from the package root, after lad_successors.R:
-#   Rscript data-raw/ppd_districts.R
+# Run it from the package root when councils have been reorganised, after
+# hpi_regions.R: Rscript data-raw/ppd_districts.R
 
 pkgload::load_all(".", quiet = TRUE)
 raw <- Sys.getenv("UKHOUSING_RAW", tempfile("ppd_"))
@@ -100,12 +100,12 @@ stopifnot(!anyNA(out$now), all(out$now %in% districts_now))
 
 # --- Codes and names of the councils ------------------------------------------
 
-wales <- hpi_regions[grepl("^W06", hpi_regions$gss_code), c("gss_code", "name")]
-names(wales)[2] <- "la_name"
-wales$la_name[wales$la_name == "Rhondda Cynon Taff"] <- "Rhondda Cynon Taf"
-councils <- rbind(lad_regions[c("gss_code", "la_name")], wales)
+councils <- hpi_regions[grepl("^(E0|W0)", hpi_regions$gss_code), c("gss_code", "name")]
+names(councils)[2] <- "la_name"
+# The one council with no House Price Index.
+councils <- rbind(councils, data.frame(gss_code = "E06000053", la_name = "Isles of Scilly"))
 district_key <- function(x) {
-  x <- .region_key(x)
+  x <- .area_key(x)
   same <- c("wrekin" = "telford and wrekin", "rhondda cynon taff" = "rhondda cynon taf")
   ifelse(x %in% names(same), same[x], x)
 }
@@ -140,7 +140,9 @@ f$is <- ppd_districts$la_name[match(f$now, ppd_districts$district)]
 lost <- top(f$is, ifelse(f$home == f$is, "own", f$district))
 print(lost[lost$value != "own" & lost$share > 0.025, c("group", "value", "share")])
 
+ppd_districts <- ppd_districts[c("district", "gss_code", "current")]
 sys <- new.env()
 load("R/sysdata.rda", envir = sys)
 assign("ppd_districts", ppd_districts, envir = sys)
-save(list = ls(sys), envir = sys, file = "R/sysdata.rda", compress = "bzip2", version = 2)
+save(list = c("hpi_regions", "ppd_districts"), envir = sys, file = "R/sysdata.rda",
+     compress = "bzip2", version = 2)

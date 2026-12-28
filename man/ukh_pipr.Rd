@@ -2,7 +2,7 @@
 % Please edit documentation in R/pipr.R
 \name{ukh_pipr}
 \alias{ukh_pipr}
-\title{ONS Price Index of Private Rents}
+\title{Private rents}
 \source{
 Office for National Statistics, Price Index of Private Rents, UK:
 monthly price statistics.
@@ -16,8 +16,8 @@ ukh_pipr(property = "all", refresh = FALSE)
 (\code{"one bed"}, \code{"two bed"}, \code{"three bed"}, \code{"four or more bed"}) or a type of
 property (\code{"detached"}, \code{"semidetached"}, \code{"terraced"}, \code{"flat maisonette"}).}
 
-\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for up
-to \code{getOption("ukhousing.cache_max_age", 7)} days.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for a
+week, or for \code{getOption("ukhousing.cache_max_age")} days if you set that.}
 }
 \value{
 A data frame with a row for each area and month:
@@ -30,19 +30,18 @@ Britain, the countries and the English regions.}
 \item{monthly_change_pct, annual_change_pct}{Change in the index, per cent.}
 \item{rental_price_gbp}{Average monthly rent, GBP.}
 }
-Figures the ONS does not publish are \code{NA}. Needs the \pkg{readxl} package.
+Figures that the ONS does not publish are \code{NA}.
 }
 \description{
-Average private rents, the rent index and rent inflation each month since
-January 2015, from the Office for National Statistics' Price Index of Private
-Rents (PIPR).
+Average rents, the rent index and the change in rents each month since January
+2015, from the Office for National Statistics' Price Index of Private Rents.
 }
 \section{Areas}{
 The UK, Great Britain, the four countries, the English regions, and local areas.
-In England and Wales these are local authorities. In Scotland (18) and Northern
-Ireland (8) they are rental market areas, which are groups of councils. The ONS
-gives Northern Ireland's rental market areas no code, so \code{gss_code} is \code{NA} for
-them: pick them by \code{region}.
+In England and Wales these are councils. In Scotland (18) and Northern Ireland
+(8) they are rental market areas, which are groups of councils. The ONS gives
+Northern Ireland's rental market areas no code, so \code{gss_code} is \code{NA} for them:
+pick them by \code{region}.
 }
 
 \section{Reading the figures}{
@@ -69,4 +68,3 @@ try({
 options(op)
 }
 }
-\concept{ons}

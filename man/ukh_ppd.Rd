@@ -2,7 +2,7 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd}
 \alias{ukh_ppd}
-\title{Price Paid Data: individual property sales}
+\title{Price Paid Data: homes sold in a year}
 \source{
 HM Land Registry, Price Paid Data.
 \url{https://www.gov.uk/guidance/about-the-price-paid-data}
@@ -13,46 +13,33 @@ ukh_ppd(
   la = NULL,
   postcode = NULL,
   property_type = NULL,
-  new_build = NULL,
-  tenure = NULL,
   category = NULL,
-  from = NULL,
-  to = NULL,
   refresh = FALSE
 )
 }
 \arguments{
-\item{year}{Year of the sales, 1995 or later. The current year by default; Land
+\item{year}{Year of the sales, from 1995. The current year by default; Land
 Registry has no file for it until its first sales are published.}
 
 \item{la}{Councils: names (\code{"Westminster"}, \code{"Somerset"}), GSS codes
-(\code{"E06000066"}) or old district names (\code{"Mendip"}). See the section on
-councils below.}
+(\code{"E06000066"}) or names of old districts (\code{"Mendip"}). For a county or for
+London, leave it out and use the \code{county} column.}
 
 \item{postcode}{Postcodes, in full (\code{"E1 6AN"}) or in part: a sector (\code{"E1 6"}),
-a district (\code{"E1"}) or an area (\code{"E"}). A district does not run into its
-neighbours: \code{"E1"} finds E1 and E1W, not E10 to E18.}
+a district (\code{"E1"}) or an area (\code{"E"}). \code{"E1"} finds E1 and E1W, not E10 to E18.}
 
 \item{property_type}{\code{"detached"}, \code{"semi"}, \code{"terraced"}, \code{"flat"} or
-\code{"other"}, or the letters the data use (\code{"D"}, \code{"S"}, \code{"T"}, \code{"F"}, \code{"O"}).}
+\code{"other"}.}
 
-\item{new_build}{\code{TRUE} for newly built homes only, \code{FALSE} for others only.}
+\item{category}{\code{"A"} for single homes sold at full value; \code{"B"} for the rest:
+repossessions, buy-to-let purchases that can be identified by a mortgage, sales
+to companies and other bodies, and every property of type "other". Both by
+default. Category B has been recorded only since October 2013. The House Price
+Index counts about the same sales as category A: 755,379 in 2024, against
+764,804 in category A and 932,974 in both.}
 
-\item{tenure}{\code{"freehold"} or \code{"leasehold"}.}
-
-\item{category}{\code{"A"} or \code{"standard"} for single homes sold at full value;
-\code{"B"} or \code{"additional"} for the rest: repossessions, buy-to-let purchases that
-can be identified by a mortgage, sales to companies and other bodies, and
-every property of type "other". \code{NULL}, the default, keeps both. Category B
-has been recorded only since October 2013. The House Price Index counts about
-the same sales as category A: 755,379 in 2024, against 764,804 in category A
-and 932,974 in both.}
-
-\item{from, to}{First and last day of sale, as a date, month or year.}
-
-\item{refresh}{\code{TRUE} to download the year again. Otherwise a saved copy more
-than \code{getOption("ukhousing.cache_max_age", 7)} days old is replaced only when
-the size of Land Registry's file has changed.}
+\item{refresh}{\code{TRUE} to download again. Otherwise a saved copy is used for a
+week, or for \code{getOption("ukhousing.cache_max_age")} days if you set that.}
 }
 \value{
 A data frame with a row for each sale and the columns of Land
@@ -60,41 +47,38 @@ Registry's file: \code{transaction_id}, \code{price} (GBP), \code{date} (of the 
 deed), \code{postcode}, \code{property_type} (D, S, T, F or O), \code{new_build} (Y or N),
 \code{tenure} (F freehold, L leasehold), \code{paon} (house name or number), \code{saon}
 (flat), \code{street}, \code{locality}, \code{town}, \code{district}, \code{county}, \code{category} (A or
-B) and \code{record_status}.
+B) and \code{record_status}. If nothing matches, a warning and no rows.
 }
 \description{
-Every sale of a home in England and Wales recorded in HM Land Registry's Price
-Paid Data in one year, filtered by council, postcode, type of property and so
-on. Price Paid Data starts in 1995.
+The homes sold in England and Wales in one year, from HM Land Registry's Price
+Paid Data. Choose a council, a postcode or a type of property, or leave these out
+for every sale. The data start in 1995.
 }
 \details{
 The first call for a year downloads the whole of England and Wales for that
 year: 110 to 240 MB, 0.6 to 1.3 million sales, and about 1 GB of memory while R
-reads it. Later calls read a saved copy in a few seconds. For one postcode,
-\code{\link[=ukh_ppd_address]{ukh_ppd_address()}} needs no download.
+reads it. Later calls read the saved copy, which takes about 10 seconds. For one
+postcode, \code{\link[=ukh_ppd_address]{ukh_ppd_address()}} needs no download.
 
 The latest two months are incomplete, because sales reach the data only when
 they are registered, usually 2 weeks to 2 months later. Late registrations are
 added to the file for the year of the sale.
 }
 \section{Councils and old districts}{
-A record keeps the name its district had when the sale was registered.
-Sales in Somerset registered until 2023 are under Mendip, Sedgemoor and other
-districts that no longer exist, so looking for "SOMERSET" alone would silently
-miss them.
+A sale keeps the name its district had when it was registered. Sales in Somerset
+registered until 2023 are under Mendip, Sedgemoor and other districts that no
+longer exist, so looking for "SOMERSET" alone would silently miss them.
 \code{la} therefore includes the districts a council replaced, and says so in a
-message. The \code{district} column is left as recorded. To get an old district
-alone, ask for it by name: \code{la = "Mendip"}.
+message. The \code{district} column is left as recorded. For an old district alone,
+ask for it by name: \code{la = "Mendip"}.
 
 Which old district belongs to which council was worked out from the postcodes
-sold in both periods (\code{data-raw/ppd_districts.R} in the GitHub repository) and
-agrees with the Ministry of Housing's own list for all 375 English districts
-the two share. Nearly all old districts lie wholly in one council. Five that
-were split between councils in 1996 to 1998 are given to the one with most of
-their sales: Boothferry (72 per cent in the East Riding of Yorkshire), Glyndwr
-(77 per cent in Denbighshire), Leominster (89 per cent in Herefordshire), Lliw
-Valley (70 per cent in Swansea) and Taff-Ely (95 per cent in Rhondda Cynon
-Taf).
+sold in both periods (\code{data-raw/ppd_districts.R} in the GitHub repository).
+Nearly all old districts lie wholly in one council. Five that were split between
+councils in 1996 to 1998 are given to the one with most of their sales:
+Boothferry (72 per cent in the East Riding of Yorkshire), Glyndwr (77 per cent in
+Denbighshire), Leominster (89 per cent in Herefordshire), Lliw Valley (70 per
+cent in Swansea) and Taff-Ely (95 per cent in Rhondda Cynon Taf).
 
 Names cannot show where a boundary moved but the districts stayed. That matters
 most for York before April 1996: 39 per cent of the sales of 1995 in what is now
@@ -118,16 +102,10 @@ is needed.
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # Flats sold in Westminster in 2024
-wm <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
-median(wm$price)
+flats <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
+median(flats$price)
+
+# Several years: join the results
+somerset <- do.call(rbind, lapply(2021:2022, ukh_ppd, la = "Somerset"))
 \dontshow{\}) # examplesIf}
 }
-\seealso{
-Other price paid data:
-\code{\link[=ukh_ppd_address]{ukh_ppd_address()}},
-\code{\link[=ukh_ppd_bulk]{ukh_ppd_bulk()}},
-\code{\link[=ukh_ppd_summary]{ukh_ppd_summary()}},
-\code{\link[=ukh_ppd_transaction]{ukh_ppd_transaction()}},
-\code{\link[=ukh_ppd_years]{ukh_ppd_years()}}
-}
-\concept{price paid data}

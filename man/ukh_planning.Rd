@@ -2,77 +2,58 @@
 % Please edit documentation in R/planning.R
 \name{ukh_planning}
 \alias{ukh_planning}
-\title{Planning data for England}
+\title{Planning records for England}
 \source{
 Ministry of Housing, Communities and Local Government, Planning Data.
 \url{https://www.planning.data.gov.uk/}
 }
 \usage{
-ukh_planning(
-  dataset,
-  la = NULL,
-  limit = 1000L,
-  format = c("data.frame", "raw", "sf")
-)
+ukh_planning(dataset, la = NULL, limit = 1000)
 }
 \arguments{
-\item{dataset}{Name of the dataset, such as \code{"brownfield-land"},
-\code{"conservation-area"}, \code{"listed-building"}, \code{"article-4-direction-area"},
-\code{"tree-preservation-zone"} or \code{"flood-risk-zone"}.
-\code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}} lists them all.}
+\item{dataset}{Name of the dataset, such as \code{"conservation-area"},
+\code{"brownfield-land"}, \code{"listed-building"}, \code{"article-4-direction-area"},
+\code{"tree-preservation-zone"} or \code{"flood-risk-zone"}. All the names are at
+\url{https://www.planning.data.gov.uk/dataset/}.}
 
-\item{la}{One authority whose records to return: its name (\code{"Westminster"},
-\code{"Manchester City Council"}, \code{"Peak District"}), GSS code (\code{"E09000033"}) or
-entity number on planning.data.gov.uk. This is the authority that supplied the
-record, not the place: the records of a county council do not include those of
-its districts, and records from national bodies such as Historic England
-(listed buildings) are not under any council.}
+\item{la}{One planning authority: the name (\code{"Westminster"}, \code{"Kent"},
+\code{"Peak District"}) or GSS code (\code{"E09000033"}) of a council, county or national
+park. It means the authority that supplied the record, not the place: the
+records of a county council do not include those of its districts, and records
+from national bodies, such as listed buildings, are not under any council.}
 
-\item{limit}{The most records to return, 1,000 by default. \code{Inf} for as many as
-the service allows.}
-
-\item{format}{\code{"data.frame"} (default), \code{"raw"} for a list of the records as
-the service sends them, or \code{"sf"} for an \pkg{sf} object with the boundaries
-or points.}
+\item{limit}{The most records to return: 1,000 by default, and no more than the
+10,000 that the service allows. A warning says when there are more.}
 }
 \value{
-With \code{format = "data.frame"}, a data frame with a row for each record
-and a column for each field, all of them text. The fields depend on the
-dataset. A search that finds nothing gives a warning and no rows. With
-\code{format = "sf"}, \pkg{sf} decides the type of each column.
+A data frame with a row for each record and a column for each field, all
+of them text. The first 13 are always there: \code{entry.date}, \code{start.date},
+\code{end.date}, \code{entity} (the record's number), \code{name}, \code{dataset}, \code{typology},
+\code{reference}, \code{prefix}, \code{organisation.entity}, \code{geometry}, \code{point} and
+\code{quality}. The others depend on the dataset. If there is nothing, a warning and
+no rows.
 }
 \description{
-Records from planning.data.gov.uk, the government's collection of planning and
-housing data from local planning authorities and national bodies: brownfield
-land, conservation areas, listed buildings, article 4 directions, tree
-preservation zones, flood risk zones and others.
+Records from planning.data.gov.uk, the government's collection of planning data
+from councils and national bodies: conservation areas, brownfield land, listed
+buildings, tree preservation zones, flood risk zones and others.
 }
 \details{
-Coverage depends on the dataset. Some are complete for England; others hold
-only the authorities that have supplied them so far, so no records for a
-council does not mean that it has none. About half of the datasets listed hold
-nothing yet, \code{"planning-application"} among them.
+Coverage varies. Some datasets are complete for England; others hold only the
+councils that have supplied them so far, and about half are still empty. No
+records for a council does not mean that it has none.
 
-The service lets a search run through its first 10,000 records only. For more,
-choose one authority with \code{la} or download the whole dataset from
-\verb{https://files.planning.data.gov.uk/dataset/<dataset>.csv}.
+For a map, the \pkg{sf} package reads the shapes. Use \code{geometry} for areas and
+\code{point} for datasets that hold points only, such as \code{"brownfield-land"}:
+\code{sf::st_as_sf(d, wkt = "geometry", crs = 4326)}.
 }
 \examples{
 \donttest{
 op <- options(ukhousing.cache_dir = tempdir())
 try({
-  bf <- ukh_planning("brownfield-land", limit = 100)
-  head(bf[c("name", "reference", "point")])
-
-  # Conservation areas supplied by Westminster
-  ca <- ukh_planning("conservation-area", la = "Westminster")
-  nrow(ca)
+  areas <- ukh_planning("conservation-area", la = "Westminster")
+  head(areas[c("name", "designation.date")])
 })
 options(op)
 }
 }
-\seealso{
-Other planning:
-\code{\link[=ukh_planning_datasets]{ukh_planning_datasets()}}
-}
-\concept{planning}

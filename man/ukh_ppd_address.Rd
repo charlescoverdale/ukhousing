@@ -2,38 +2,34 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd_address}
 \alias{ukh_ppd_address}
-\title{Look up the sales at a postcode}
+\title{Price Paid Data: sales at a postcode}
+\source{
+HM Land Registry, Price Paid Data.
+\url{https://www.gov.uk/guidance/about-the-price-paid-data}
+}
 \usage{
 ukh_ppd_address(postcode)
 }
 \arguments{
-\item{postcode}{A full postcode, such as \code{"SW1A 1AA"}, with or without the space.
-For part of a postcode use \code{\link[=ukh_ppd]{ukh_ppd()}}.}
+\item{postcode}{One full postcode, such as \code{"SW1A 1AA"}, with or without the
+space. For part of a postcode use \code{\link[=ukh_ppd]{ukh_ppd()}}.}
 }
 \value{
 A data frame with the columns of \code{\link[=ukh_ppd]{ukh_ppd()}}, oldest sale first. It has
 no rows if nothing is recorded there.
 }
 \description{
-Asks Land Registry's SPARQL service for every sale recorded at one postcode
-since 1995, without a download.
+Asks Land Registry for every sale recorded at one postcode since 1995, without
+downloading a file. Your computer keeps no copy.
+}
+\details{
+The limits on using addresses are the same as for \code{\link[=ukh_ppd]{ukh_ppd()}}.
 }
 \examples{
 \donttest{
-op <- options(ukhousing.cache_dir = tempdir())
 try({
-  tx <- ukh_ppd_address("E1 6AN")
-  tx[, c("date", "price", "paon", "street", "category")]
+  sales <- ukh_ppd_address("E1 6AN")
+  sales[c("date", "price", "paon", "street", "category")]
 })
-options(op)
 }
 }
-\seealso{
-Other price paid data:
-\code{\link[=ukh_ppd]{ukh_ppd()}},
-\code{\link[=ukh_ppd_bulk]{ukh_ppd_bulk()}},
-\code{\link[=ukh_ppd_summary]{ukh_ppd_summary()}},
-\code{\link[=ukh_ppd_transaction]{ukh_ppd_transaction()}},
-\code{\link[=ukh_ppd_years]{ukh_ppd_years()}}
-}
-\concept{price paid data}
