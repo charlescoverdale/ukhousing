@@ -11,7 +11,8 @@
 #'
 #' For a map, the \pkg{sf} package reads the shapes. Use `geometry` for areas and
 #' `point` for datasets that hold points only, such as `"brownfield-land"`:
-#' `sf::st_as_sf(d, wkt = "geometry", crs = 4326)`.
+#' `sf::st_as_sf(d, wkt = "geometry", crs = 4326)`. It stops at a record that has none,
+#' so leave those out first: `d <- d[which(d$geometry != ""), ]`.
 #'
 #' @param dataset Name of the dataset, such as `"conservation-area"`,
 #'   `"brownfield-land"`, `"listed-building"`, `"article-4-direction-area"`,

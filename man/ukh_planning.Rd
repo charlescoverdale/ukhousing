@@ -48,7 +48,8 @@ duplicates, which the site says it is working on.
 
 For a map, the \pkg{sf} package reads the shapes. Use \code{geometry} for areas and
 \code{point} for datasets that hold points only, such as \code{"brownfield-land"}:
-\code{sf::st_as_sf(d, wkt = "geometry", crs = 4326)}.
+\code{sf::st_as_sf(d, wkt = "geometry", crs = 4326)}. It stops at a record that has none,
+so leave those out first: \code{d <- d[which(d$geometry != ""), ]}.
 }
 \examples{
 \donttest{
