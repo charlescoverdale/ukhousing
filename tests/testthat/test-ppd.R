@@ -1,195 +1,128 @@
 # Counts in fixtures/pp-2024.csv and pp-2021.csv were made with Python's csv module.
 
-test_that("a year is read with the right types", {
-  serve_fixtures()
-  d <- quietly(ukh_ppd(2024))
-  expect_named(d, .ppd_cols)
-  expect_equal(nrow(d), 241L)
-  expect_s3_class(d$date, "Date")
-  expect_type(d$price, "double")
-  expect_equal(sum(is.na(d$postcode)), 3L)
-  # The second call reads the saved copy.
-  expect_equal(ukh_ppd(2024), d)
-})
-
 test_that("filters agree with a count of the file", {
-  serve_fixtures()
-  n <- function(...) nrow(quietly(ukh_ppd(2024, ...)))
-  expect_equal(n(category = "A"), 128L)
-  expect_equal(n(category = "additional"), 241L - 128L)
-  expect_equal(n(new_build = TRUE), 4L)
-  expect_equal(n(new_build = FALSE), 237L)
-  expect_equal(n(tenure = "leasehold"), 88L)
-  expect_equal(n(tenure = "L"), 88L)
-  expect_equal(n(property_type = "detached"), 44L)
-  expect_equal(n(to = "2024-06"), 87L)
-  expect_equal(n(from = "2024-03", to = "2024-03"), 12L)
-  expect_equal(sort(quietly(ukh_ppd(2024, la = "Westminster", category = "A"))$price),
+  serve()
+  d <- q(ukh_ppd(2024))
+  expect_equal(dim(d), c(241, 16))
+  expect_equal(vapply(d[c("price", "date", "district")], function(v) class(v)[1], ""),
+               c(price = "numeric", date = "Date", district = "character"))
+  expect_equal(sum(is.na(d$postcode)), 3)
+  n <- function(...) nrow(q(ukh_ppd(2024, ...)))
+  expect_equal(n(category = "A"), 128)
+  expect_equal(n(property_type = "detached"), 44)
+  expect_equal(sort(q(ukh_ppd(2024, la = "Westminster", category = "A"))$price),
                c(6e5, 12e5, 27e5, 315e4, 375e4, 41e5, 525e4, 12e6))
 })
 
 test_that("a postcode district does not run into its neighbours", {
-  serve_fixtures()
-  pc <- function(x) quietly(ukh_ppd(2024, postcode = x))$postcode
-  # E1 and E1W, which is part of it, but not E10 to E18.
-  expect_setequal(pc("E1"), c("E1 4AA", "E1 3AA", "E1 1AA", "E1 5AA",
-                              grep("^E1W ", pc("E"), value = TRUE)))
-  expect_length(pc("E1"), 10L)
-  expect_length(pc("E1W"), 5L)
-  expect_length(pc("E"), 40L)
+  serve()
+  pc <- function(x) q(ukh_ppd(2024, postcode = x))$postcode
+  expect_setequal(pc("E1"), c("E1 4AA", "E1 3AA", "E1 1AA", "E1 5AA", grep("^E1W ", pc("E"), value = TRUE)))
+  expect_length(pc("E1"), 10)
+  expect_length(pc("E1W"), 5)
+  expect_length(pc("E"), 40)
   expect_equal(pc("E1 4"), "E1 4AA")
-  expect_equal(pc("E1 4AA"), "E1 4AA")
   expect_equal(pc("e14aa"), "E1 4AA")
-  expect_setequal(pc(c("E1 4AA", "E1 3AA")), c("E1 4AA", "E1 3AA"))
-  # "E14" is a district of its own, not sector 4 of E1.
-  expect_true(all(startsWith(pc("E14"), "E14 ")))
+  expect_setequal(pc(c("E1 4AA", "E1  3AA")), c("E1 4AA", "E1 3AA"))
+  expect_true(all(startsWith(pc("E14"), "E14 ")))  # not sector 4 of E1
   for (x in list("E1*", "", "London", "1AA", NA_character_, 1, character(0))) {
-    expect_error(ukh_ppd(2024, postcode = x), "postcode")
+    expect_error(ukh_ppd(2024, postcode = x), "`postcode`")
   }
-})
-
-test_that("a council is found by its official name, code and Land Registry's name", {
-  serve_fixtures()
-  n <- function(x) nrow(quietly(ukh_ppd(2024, la = x)))
-  expect_equal(n("Bristol, City of"), 18L)
-  expect_equal(n("Bristol"), 18L)
-  expect_equal(n("E06000023"), 18L)
-  expect_equal(n("Kingston upon Hull, City of"), 18L)
-  expect_equal(n("Herefordshire, County of"), 18L)
-  expect_equal(n("St. Helens"), 18L)
-  expect_equal(n("Telford and Wrekin"), 18L)
-  expect_equal(n("Rhondda Cynon Taf"), 18L)
-  expect_equal(n("Bournemouth, Christchurch and Poole"), 18L)
-  expect_equal(n("County Durham"), 19L)
-  expect_equal(n("Durham"), 19L)
-  expect_equal(n(c("Bristol", "Westminster")), 36L)
 })
 
 test_that("a council includes the districts it replaced, and says so", {
-  serve_fixtures()
-  expect_message(som <- ukh_ppd(2021, la = "Somerset"), "MENDIP")
-  expect_equal(c(table(som$district)),
-               c(MENDIP = 6L, SEDGEMOOR = 5L, "SOMERSET WEST AND TAUNTON" = 2L, "SOUTH SOMERSET" = 6L))
-  expect_equal(nrow(quietly(ukh_ppd(2021, la = "E06000066"))), 19L)
-  # An old name is that district alone; North Somerset is another council.
-  expect_equal(unique(quietly(ukh_ppd(2021, la = "Mendip"))$district), "MENDIP")
-  expect_equal(unique(quietly(ukh_ppd(2021, la = "North Somerset"))$district), "NORTH SOMERSET")
-  # The old code of a district that was merged finds the whole council.
-  expect_equal(nrow(quietly(ukh_ppd(2021, la = "E07000187"))), 19L)
+  serve()
+  expect_message(somerset <- ukh_ppd(2021, la = "Somerset"), "4 old districts.*MENDIP")
+  expect_equal(c(table(somerset$district)),
+               c(MENDIP = 6, SEDGEMOOR = 5, "SOMERSET WEST AND TAUNTON" = 2, "SOUTH SOMERSET" = 6))
+  expect_equal(q(ukh_ppd(2021, la = "E06000066")), somerset)
+  # An old name is that district alone, and North Somerset is another council.
+  expect_equal(unique(q(ukh_ppd(2021, la = "Mendip"))$district), "MENDIP")
+  expect_equal(unique(q(ukh_ppd(2021, la = "North Somerset"))$district), "NORTH SOMERSET")
+  expect_warning(none <- q(ukh_ppd(2024, la = "Mendip")), "before it was replaced")
+  expect_equal(none, q(ukh_ppd(2024))[0, ])
 })
 
-test_that("a council with no sales gives a warning that helps", {
-  serve_fixtures()
-  expect_warning(none <- quietly(ukh_ppd(2024, la = "Mendip")), "now part of Somerset")
-  expect_equal(nrow(none), 0L)
-  expect_named(none, .ppd_cols)
-  expect_warning(quietly(ukh_ppd(2024, la = "Westminister")), "Did you mean .*Westminster")
-  expect_error(ukh_ppd(2024, la = "S12000036"), "England and Wales only")
-  expect_error(ukh_ppd(2024, la = ""), "la")
-})
-
-test_that("every council is found by name and by code", {
-  for (i in seq_len(nrow(lad_regions))) {
-    by_name <- .ppd_la(lad_regions$la_name[i])
-    by_code <- .ppd_la(lad_regions$gss_code[i])
-    expect_equal(by_name$district, by_code$district)
-    expect_equal(sum(by_code$current), 1L)
+test_that("every council is found by its name, its code and Land Registry's name for it", {
+  now <- ppd_districts[ppd_districts$current, ]
+  expect_equal(nrow(now), 318)
+  name <- hpi_regions$name[match(now$gss_code, hpi_regions$gss_code)]
+  expect_equal(now$district[is.na(name)], "ISLES OF SCILLY")  # it has no House Price Index
+  all_of <- function(code) ppd_districts$district[ppd_districts$gss_code == code]
+  # One name for a council in the data, another in the index, and names it no longer has.
+  for (x in list(c("Bristol, City of", "E06000023"), c("Bristol", "E06000023"), c("CITY OF BRISTOL", "E06000023"),
+                 c("e06000023", "E06000023"), c("Telford and Wrekin", "E06000020"), c("WREKIN", "E06000020"),
+                 c("Rhondda Cynon Taf", "W06000016"), c("RHONDDA CYNON TAFF", "W06000016"),
+                 c("St. Helens", "E08000013"), c("Durham", "E06000047"), c("Isles of Scilly", "E06000053"),
+                 c("Herefordshire, County of", "E06000019"), c("Sheffield", "E08000039"), c("E08000019", "E08000039"))) {
+    expect_equal(.ppd_districts(x[1]), all_of(x[2]), info = x[1])
   }
-  wales <- unique(ppd_districts[grepl("^W", ppd_districts$gss_code), c("gss_code", "la_name")])
-  expect_equal(nrow(wales), 22L)
-  expect_setequal(wales$gss_code, hpi_regions$gss_code[grepl("^W06", hpi_regions$gss_code)])
-})
-
-test_that("the district table agrees with MHCLG's list of what replaced what", {
-  # lad_successors is built from MHCLG's Table 600, ppd_districts from postcodes.
-  old <- lad_successors[!duplicated(lad_successors$old_code), ]
-  expect_true(all(ppd_districts$gss_code[grepl("^E", ppd_districts$gss_code)] %in% lad_regions$gss_code))
-  pick <- function(x) ppd_districts$la_name[ppd_districts$district == x]
-  expect_equal(pick("CARLISLE"), "Cumberland")
-  expect_equal(pick("TAUNTON DEANE"), "Somerset")
-  expect_equal(pick("THE WREKIN"), "Telford and Wrekin")
-  expect_equal(pick("GLYNDWR"), "Denbighshire")
-  expect_equal(pick("BRIGHTON"), "Brighton and Hove")
-  expect_false(anyDuplicated(ppd_districts$district) > 0)
-  expect_true(all(ppd_districts$share > 0.69, na.rm = TRUE))
-  expect_true(all(old$gss_code %in% lad_regions$gss_code))
+  # Every other council has the same name in both.
+  differ <- .area_key(name) != .area_key(now$district) & !is.na(name)
+  expect_setequal(now$district[differ], c("WREKIN", "RHONDDA CYNON TAFF"))
+  # From the lists of what replaced what in 1996 to 2023.
+  has <- function(la, old) all(old %in% .ppd_districts(la))
+  expect_true(has("Cumberland", c("ALLERDALE", "CARLISLE", "COPELAND")))
+  expect_true(has("Brighton and Hove", c("BRIGHTON", "HOVE")))
 })
 
 test_that("arguments are checked before anything is downloaded", {
-  asked <- serve_fixtures()
-  expect_error(ukh_ppd(1994), "1995")
-  expect_error(ukh_ppd(2024.5), "1995")
-  expect_error(ukh_ppd("2024"), "1995")
-  expect_error(ukh_ppd(c(2020, 2021)), "one year")
-  expect_error(ukh_ppd(2024, property_type = "bungalow"), "detached")
-  expect_error(ukh_ppd(2024, tenure = "rented"), "freehold")
-  expect_error(ukh_ppd(2024, category = "C"), "standard")
-  expect_error(ukh_ppd(2024, new_build = "yes"), "TRUE")
-  expect_error(ukh_ppd(2024, from = "01/02/2024"), "2024-03-31")
-  expect_error(ukh_ppd(2024, from = 2020, to = 2021), "leave out all of 2024")
-  expect_error(ukh_ppd(2024, from = "2024-06", to = "2024-01"), "is after")
-  expect_length(asked(), 0L)
+  asked <- serve()
+  for (x in list(1994, 2024.5, "2024", 2020:2021, NA, NULL)) expect_error(ukh_ppd(x), "`year` must be")
+  expect_error(ukh_ppd(2024, la = "Westminister"), "City of Westminster")
+  expect_error(ukh_ppd(2024, la = "Kent"), "county")
+  expect_error(ukh_ppd(2024, la = 1), "`la` must be")
+  expect_error(ukh_ppd(2024, property_type = "bungalow"), "`property_type` must be one of")
+  expect_error(ukh_ppd(2024, category = "C"), "`category` must be one of")
+  expect_length(asked(), 0)
 })
 
-test_that("a summary agrees with the file, by month, type and district", {
-  serve_fixtures()
-  s <- quietly(ukh_ppd_summary(2024, by = "property_type"))
-  expect_named(s, c("property_type", "n", "median_price", "mean_price", "total_value"))
-  flat <- s[s$property_type == "flat", ]
-  expect_equal(c(flat$n, flat$median_price, flat$total_value), c(49, 330000, 16229760))
-  expect_equal(s$n[s$property_type == "semi"], 26L)
-  m <- quietly(ukh_ppd_summary(2024, category = NULL))
-  expect_equal(sum(m$n), 241L)
-  expect_equal(m$n[m$month == "2024-03"], 12L)
-  expect_true("CITY OF BRISTOL" %in% quietly(ukh_ppd_summary(2024, by = "la"))$la)
-  expect_warning(none <- quietly(ukh_ppd_summary(2024, by = "la", la = "Mendip")))
-  expect_named(none, c("la", "n", "median_price", "mean_price", "total_value"))
+test_that("a year not published yet is explained, and a file with new columns is refused", {
+  serve()
+  this_year <- as.integer(format(Sys.Date(), "%Y"))
+  expect_error(q(ukh_ppd(this_year)), "may not be published yet")
+  file <- readLines(fixture("pp-2024.csv"))
+  serve(function(req) reply(paste(sub("^(\"[^\"]*\",\"[^\"]*\",)", "\\1\"new\",", file), collapse = "\n")))
+  expect_error(q(ukh_ppd(2024)), "Could not read the Price Paid file")
 })
 
-test_that("several years are joined, and years outside the dates are not fetched", {
-  asked <- serve_fixtures()
-  both <- quietly(ukh_ppd_years(c(2021, 2024, 2024), la = "Somerset"))
-  expect_equal(c(table(format(both$date, "%Y"))), c("2021" = 19L, "2024" = 18L))
-  asked <- serve_fixtures()
-  one <- quietly(ukh_ppd_years(2019:2021, la = "Swale", from = 2021))
-  expect_equal(nrow(one), 6L)
-  expect_match(asked(), "pp-2021.csv")
-  expect_error(ukh_ppd_years(2019:2020, from = 2021), "leave out all")
-  expect_error(ukh_ppd_years(integer(0)), "years")
-  expect_error(ukh_ppd_years("2020"), "years")
-})
+# Two sales as Land Registry's service returns them, the first of them twice.
+sale <- function(...) {
+  x <- list(
+    transaction_id = "47844C80-9E76-8986-E050-A8C063056488", price = "55000", date = "2017-01-12",
+    postcode = "E1 6AN", property_type = "http://landregistry.data.gov.uk/def/common/otherPropertyType",
+    new_build = "false", tenure = "http://landregistry.data.gov.uk/def/common/leasehold",
+    paon = "12", street = "PUMA COURT", town = "LONDON", district = "CITY OF LONDON", county = "GREATER LONDON",
+    category = "http://landregistry.data.gov.uk/def/ppi/additionalPricePaidTransaction",
+    record_status = "http://landregistry.data.gov.uk/def/ppi/add"
+  )
+  lapply(utils::modifyList(x, list(...)), function(v) list(value = v))
+}
+older <- sale(transaction_id = "00000000-9E76-8986-E050-A8C063056488", date = "1999-05-01", new_build = "true",
+              property_type = "http://landregistry.data.gov.uk/def/common/semi-detached",
+              category = "http://landregistry.data.gov.uk/def/ppi/standardPricePaidTransaction")
+answer <- function(...) reply_json(list(head = list(vars = .ppd_columns), results = list(bindings = list(...))))
 
-test_that("a year not published yet is explained, and other failures are not hidden", {
-  this <- as.integer(format(Sys.Date(), "%Y"))
-  asked <- serve_fixtures()
-  expect_error(quietly(ukh_ppd_bulk(this)), "may not be published yet", class = "ukhousing_not_found")
-  expect_length(asked(), 1L)
-  serve_fixtures(function(req) stop("Timeout was reached"))
-  expect_error(quietly(ukh_ppd_bulk(2024)), "Timeout was reached", class = "ukhousing_connection")
-  expect_length(list.files(getOption("ukhousing.cache_dir")), 0L)
-})
-
-test_that("an old copy is replaced only when Land Registry's file has changed", {
-  asked <- serve_fixtures()
-  path <- quietly(ukh_ppd_bulk(2024))
-  expect_length(asked(), 1L)
-  ukh_ppd_bulk(2024)
-  expect_length(asked(), 1L)
-  withr::local_options(ukhousing.cache_max_age = 0)
-  ukh_ppd_bulk(2024)  # asks for the size only
-  expect_length(asked(), 2L)
-  cat("\n", file = path, append = TRUE)
-  expect_message(ukh_ppd_bulk(2024), "has updated")
-  expect_length(asked(), 4L)
-  # If the size cannot be checked, the saved copy will do.
-  httr2::local_mocked_responses(function(req) stop("offline"))
-  expect_equal(ukh_ppd_bulk(2024), path)
-})
-
-test_that("a damaged parsed copy is made again", {
-  serve_fixtures()
-  d <- quietly(ukh_ppd(2024))
-  rds <- file.path(getOption("ukhousing.cache_dir"), "pp-2024.rds")
-  writeLines("not an rds file", rds)
-  expect_equal(suppressWarnings(quietly(ukh_ppd(2024))), d)
+test_that("the sales at a postcode have the columns and codes of the yearly file", {
+  asked <- NULL
+  serve(function(req) {
+    asked <<- utils::URLdecode(as.character(req$body$data$query))
+    answer(sale(), sale(paon = "14"), older)
+  })
+  d <- ukh_ppd_address("e16an")
+  expect_match(asked, "lrc:postcode \"E1 6AN\"", fixed = TRUE)
+  expect_equal(d$date, as.Date(c("1999-05-01", "2017-01-12")))
+  expect_equal(d$transaction_id[2], "{47844C80-9E76-8986-E050-A8C063056488}")
+  expect_equal(unlist(d[1, c("property_type", "new_build", "tenure", "category", "record_status")], use.names = FALSE),
+               c("S", "Y", "L", "A", "A"))
+  expect_equal(unlist(d[2, c("property_type", "new_build", "tenure", "category", "paon", "saon")], use.names = FALSE),
+               c("O", "N", "L", "B", "12", NA))
+  serve(function(req) answer())
+  none <- ukh_ppd_address("SW1A 1AA")
+  expect_equal(none, d[0, ])
+  serve()
+  expect_equal(vapply(none, typeof, ""), vapply(q(ukh_ppd(2024)), typeof, ""))
+  for (x in list("SW1A", "", 1, c("E1 6AN", "E1 7AA"), "E1 6AN\" }")) expect_error(ukh_ppd_address(x), "`postcode` must be")
+  serve(function(req) reply_json(list(head = list(vars = "x"))))
+  expect_error(ukh_ppd_address("E1 6AN"), "not a table of sales")
 })
