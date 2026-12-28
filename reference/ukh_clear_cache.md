@@ -1,7 +1,7 @@
-# Clear the ukhousing cache
+# Delete the saved files
 
-Deletes the files that ukhousing has saved. The next call to a function
-downloads its data again.
+Deletes the files that ukhousing has downloaded and saved. The next call
+to a function downloads its data again.
 
 ## Usage
 
@@ -11,27 +11,19 @@ ukh_clear_cache()
 
 ## Value
 
-Invisibly returns `NULL`.
+Nothing. A message says how many files were deleted.
 
 ## Details
 
-In a folder set with `options(ukhousing.cache_dir = )`, only files that
-ukhousing downloaded are deleted. Anything else there is left alone.
-
-## See also
-
-Other configuration:
-[`ukh_cache_info()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_cache_info.md)
+Files are saved in `tools::R_user_dir("ukhousing", "cache")`, or in the
+folder given by `options(ukhousing.cache_dir = )`. In a folder of your
+own, only files with the names that ukhousing gives them are deleted.
 
 ## Examples
 
 ``` r
-# \donttest{
 op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
-try({
-  ukh_clear_cache()
-})
-#> Removed 0 cached files from /tmp/Rtmp06HtCY/ukhousing.
+ukh_clear_cache()
+#> Deleted 0 saved files from /tmp/RtmpOvHVS7/ukhousing.
 options(op)
-# }
 ```

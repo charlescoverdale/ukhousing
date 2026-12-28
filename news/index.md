@@ -2,16 +2,65 @@
 
 ## ukhousing (development version)
 
-Every function was checked against the publishers’ own figures. Several
-returned wrong or incomplete results without saying so. **Results
-change.**
+### Cut to eight functions
 
-### Wrong results, now fixed
+The package had 31 functions. It now does four things: house prices,
+single sales, private rents and planning records. The rest is gone. Some
+functions were a line of R around another one. Others read files that
+the ministry rearranges at almost every release. Fewer functions can be
+checked more thoroughly.
 
-- [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
-  [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
+| Removed | Use instead |
+|----|----|
+| `ukh_transactions()` | [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md), column `sales_volume` |
+| `ukh_ppd_years()` | `do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))` |
+| `ukh_ppd_summary()` | `ukh_ppd(category = "A")`, then [`tapply()`](https://rdrr.io/r/base/tapply.html) or [`aggregate()`](https://rdrr.io/r/stats/aggregate.html) |
+| `ukh_ppd_transaction()` | [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md), column `transaction_id` |
+| `ukh_ppd_bulk()` | [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md), or the files on [GOV.UK](https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads) |
+| `ukh_sparql()` | [Land Registry’s query page](https://landregistry.data.gov.uk/qonsole) |
+| `ukh_planning_datasets()` | The [list of datasets](https://www.planning.data.gov.uk/dataset/) |
+| `ukh_cache_info()` | `list.files(tools::R_user_dir("ukhousing", "cache"))` |
+| `ukh_epc_*()`, six functions that only gave an error | The [new certificates service](https://get-energy-performance-data.communities.gov.uk/) |
+| Nine functions for social housing and homelessness, which were never on CRAN | The ministry’s [live tables](https://www.gov.uk/government/collections/housing-statistics) |
+
+These arguments are gone too:
+
+| Removed | Use instead |
+|----|----|
+| [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md): `new_build`, `tenure`, `from`, `to` | Filter the columns `new_build`, `tenure` and `date` |
+| [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md): `format` | `sf::st_as_sf(d, wkt = "geometry", crs = 4326)` for a map |
+
+`property_type` in
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+now takes `"detached"`, `"semi"`, `"terraced"`, `"flat"` or `"other"`,
+not the letters D, S, T, F and O. `la` in
+[`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
+takes a name or a GSS code, not the service’s own number.
+
+The package now needs readxl and rlang, and no longer uses sf or
+readODS.
+
+### If you used a removed function
+
+These faults are in version 0.2.1:
+
+- `ukh_transactions()` returned only the last 12 months unless you gave
+  `from`.
+- `ukh_ppd_summary()` and `ukh_ppd_years()` missed sales recorded under
+  districts that have since been replaced, as
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+  did (see below).
+- `ukh_ppd_summary()` mixed ordinary sales with repossessions, sales to
+  companies and buy-to-lets. In 2025 the median is GBP 299,999 for
+  ordinary sales and GBP 215,000 for the others.
+- `ukh_ppd_transaction()` returned two rows for one sale, one of them
+  nearly empty, with web addresses in place of codes.
+
+### Corrections: results change
+
+- [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   and
-  [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
+  [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
   returned only the last 12 months when called without `from`, and
   nothing for a `to` before that. They now return the whole series: from
   1968 for the UK, 1995 for most councils.
@@ -23,28 +72,25 @@ change.**
   by name.
 
 - `ukh_ppd(postcode = "E1")` also returned E10 to E18: 7,378 sales in
-  2024, of which 787 are in E1. A full postcode without its space
-  (`"SW1A1AA"`) found nothing.
+  2024, of which 787 are in E1 (E1W included). A full postcode without
+  its space (`"SW1A1AA"`) found nothing.
 
 - `ukh_ppd(la = )` found nothing for councils whose official name
   differs from Land Registry’s (“Bristol, City of”, “St. Helens”,
   “Telford and Wrekin”, “Rhondda Cynon Taf”), or for a GSS code. All
-  English and Welsh councils are now found by either.
-
-- [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
-  read `from = "01/02/2024"` as a day in the year 1, and gave no rows
-  and no explanation when `from` and `to` left out the whole of `year`.
-  Dates may now be days, months or years, and anything else is an error.
-  This applies to every function with `from` and `to`.
+  English and Welsh councils are now found by either. A name that is not
+  a council is an error, with suggestions, before the download.
 
 - [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
-  matched names such as “Kent” and “Dorset” to a resilience forum, which
-  has no planning records. Names now match planning authorities only.
-  GSS codes for Barnsley and Sheffield work. “London” and other regions
-  are an error, because the service holds records by authority.
+  did not say when there were more records than it returned: 500 of
+  382,404 listed buildings, for example. A warning now gives the total,
+  or “more than 10,000”, and says how to get the rest.
 
-- `ukh_planning(format = "sf")` failed for some datasets of more than
-  500 records and left out pages it could not read.
+- `ukh_planning(la = )` matched names such as “Kent” and “Dorset” to a
+  resilience forum, which has no planning records. Names now match
+  planning authorities only. GSS codes for Barnsley and Sheffield work.
+  “London” and other regions are an error, because the service holds
+  records by authority.
 
 - [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
   gives `NA` for the GSS code of Northern Ireland’s rental market areas,
@@ -52,29 +98,32 @@ change.**
 
 ### Other changes
 
+- When a site is down or sends something else, a saved copy is used with
+  a warning that gives its date.
+  [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+  and
+  [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
+  used to fail once the copy was a week old. With no saved copy, one
+  clear error says what happened.
+
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   has a new column, `frequency`. In Northern Ireland and in the early
   years of other series, the figures for each month repeat a quarterly
   one.
 
-- A failed download says why: no connection, refused, not found, or a
-  web page in place of the file. Errors have classes
-  (`ukhousing_connection`, `ukhousing_refused`, `ukhousing_not_found`,
-  `ukhousing_layout`, `ukhousing_unknown_area`, all with
-  `ukhousing_error`).
-  [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.md)
-  no longer hides them behind a search for part files that Land Registry
-  does not publish.
+- `from` and `to` in
+  [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+  and
+  [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
+  can be days, months or years. Anything else is an error:
+  `"01/02/2024"` was read as a day in the year 1.
 
-- When GOV.UK cannot be reached, a saved copy is used with a warning
-  that gives its date.
+- [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
+  asks a different Land Registry service. The sales and the columns are
+  the same as in 0.2.2.
 
-- [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.md)
-  keeps its columns when there are no results, returns the answer to an
-  `ASK` query, and passes on the reason when a query is rejected.
-
-- Requests are spaced at two a second, and one that is told to wait more
-  than 20 seconds fails instead of waiting. This needs httr2 1.2.2.
+- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
+  has the same first 13 columns whatever it finds.
 
 - [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.md)
   deletes only files that ukhousing saved. If you had pointed
@@ -82,46 +131,11 @@ change.**
   it, it deleted that too, subfolders included. The default folder was
   never affected.
 
-- [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
-  and
-  [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
-  stopped working in December 2026, when Land Registry closed the
-  service they used. They now use its SPARQL service.
-
 - The help pages have been rewritten from the publishers’ notes. They
   say what each series covers, when it starts and what to be careful
   with.
   [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
   gives the limits on using the addresses in Price Paid Data.
-
-### Social and affordable housing in England
-
-New functions read MHCLG’s open data and live tables, for councils on
-present boundaries:
-
-- [`ukh_affordable_supply()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_supply.md):
-  new affordable homes since 1991-92, and starts since 2015-16, by
-  tenure, provider and funding.
-- [`ukh_affordable_programme()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_affordable_programme.md):
-  starts and completions by programme, yearly, half-yearly or quarterly
-  (Table 1012).
-- [`ukh_social_sales()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_sales.md):
-  homes sold or demolished since 1980-81.
-- [`ukh_social_net()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_social_net.md):
-  new low-cost rented homes less sales and demolitions, for England
-  since 1997-98 and for councils and regions since 2011-12.
-- [`ukh_rtb_replacements()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_replacements.md)
-  and
-  [`ukh_rtb_ratio()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_rtb_ratio.md):
-  homes paid for by Right to Buy receipts since 2012-13, and how they
-  compare with sales.
-- [`ukh_dwelling_stock()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_dwelling_stock.md):
-  dwellings by tenure since 2010 (Table 100).
-- [`ukh_waiting_list()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_waiting_list.md):
-  households on housing registers since 1987 (Table 600).
-- [`ukh_homelessness()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_homelessness.md):
-  homelessness assessments and temporary accommodation by quarter since
-  2019, and for England since 1998.
 
 ## ukhousing 0.2.2
 
@@ -136,13 +150,13 @@ present boundaries:
   register, and is sent as `organisation_entity`. A name that matches no
   authority is an error with suggestions.
 
-- [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-  now counts standard (category A) sales only by default, as Land
-  Registry’s House Price Index does. It used to mix in category B sales
-  (repossessions, buy-to-let and other sales to companies, and every
-  “other” property type), about 17% of 2025 sales, which pulled medians
-  down: in 2025, GBP 299,999 for category A against GBP 215,000 for
-  category B. Pass `category = NULL` for the old behaviour.
+- `ukh_ppd_summary()` now counts standard (category A) sales only by
+  default, as Land Registry’s House Price Index does. It used to mix in
+  category B sales (repossessions, buy-to-let and other sales to
+  companies, and every “other” property type), about 17% of 2025 sales,
+  which pulled medians down: in 2025, GBP 299,999 for category A against
+  GBP 215,000 for category B. Pass `category = NULL` for the old
+  behaviour.
   [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
   gains the same `category` argument, defaulting to both.
 
@@ -153,9 +167,9 @@ present boundaries:
   from Land Registry’s transaction-record API. The postcode must be a
   full postcode; the space is optional.
 
-- [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
-  returned two rows of linked-data URIs joined with semicolons. It now
-  returns one row with the same columns and codes as
+- `ukh_ppd_transaction()` returned two rows of linked-data URIs joined
+  with semicolons. It now returns one row with the same columns and
+  codes as
   [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md).
   The example ID, which did not exist, is replaced.
 
@@ -212,8 +226,7 @@ present boundaries:
   keeps a parsed copy of each yearly file beside the CSV, so repeat
   calls take about 2.5 seconds instead of about 10. All text columns are
   now character even when a column is entirely empty.
-  [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-  groups much faster.
+  `ukh_ppd_summary()` groups much faster.
 
 - The README and DESCRIPTION no longer describe the rents index as
   coming from the ONS Beta API, list planning applications among the
@@ -251,17 +264,11 @@ CRAN release: 2026-11-03
 ### Energy Performance Certificate functions are defunct
 
 MHCLG retired the EPC Open Data service (`epc.opendatacommunities.org`)
-that
-[`ukh_epc_search()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md),
-[`ukh_epc_certificate()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md),
-[`ukh_epc_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md),
-[`ukh_epc_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md),
-[`ukh_epc_recommendations_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-and
-[`ukh_epc_set_key()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-used. Its API and bulk downloads now redirect to the home page of the
-replacement, the Get energy performance of buildings data service, so
-every one of these functions failed in 0.1.0.
+that `ukh_epc_search()`, `ukh_epc_certificate()`, `ukh_epc_summary()`,
+`ukh_epc_bulk()`, `ukh_epc_recommendations_summary()` and
+`ukh_epc_set_key()` used. Its API and bulk downloads now redirect to the
+home page of the replacement, the Get energy performance of buildings
+data service, so every one of these functions failed in 0.1.0.
 
 The replacement is not a drop-in: it needs a GOV.UK One Login account
 and a bearer token, offers no per-local-authority bulk files and no
@@ -321,15 +328,12 @@ to match exactly, so the documented example
 leading “City of” or “The” (except for the City of London, so `"London"`
 does not quietly return the Square Mile alone). When nothing matches, a
 warning suggests the closest district names. This also applies to
-[`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-and
-[`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.md).
+`ukh_ppd_summary()` and `ukh_ppd_years()`.
 
 ### Monthly series no longer go stale in the cache
 
 [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
-[`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
-and
+`ukh_transactions()` and
 [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
 reused a cached download indefinitely, so a user who had called them
 once never saw a later monthly release unless they passed
@@ -353,49 +357,40 @@ CRAN release: 2026-04-21
   breakdowns by property type and buyer type.
 - [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
   fetches one measure across multiple regions in a wide data frame.
-- [`ukh_transactions()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_transactions.md)
-  returns monthly transaction volumes for a region (extracts the
-  `sales_volume` series from
+- `ukh_transactions()` returns monthly transaction volumes for a region
+  (extracts the `sales_volume` series from
   [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md),
   noting the ~5-month lag).
 - [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
   fetches individual property transactions from Price Paid Data,
   filtered by local authority, postcode, property type, tenure,
   new-build status, and date range.
-- [`ukh_ppd_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_bulk.md)
-  downloads yearly or complete Price Paid CSVs, with automatic fallback
-  to split part files for larger years.
-- [`ukh_ppd_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_summary.md)
-  returns aggregated statistics (counts, median and mean prices) by
-  month, property type, or local authority.
-- [`ukh_ppd_years()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_years.md)
-  fetches PPD across multiple years in one call and row-binds.
-- [`ukh_ppd_transaction()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_transaction.md)
-  looks up a single transaction by its GUID via the Land Registry
-  linked-data REST API.
+- `ukh_ppd_bulk()` downloads yearly or complete Price Paid CSVs, with
+  automatic fallback to split part files for larger years.
+- `ukh_ppd_summary()` returns aggregated statistics (counts, median and
+  mean prices) by month, property type, or local authority.
+- `ukh_ppd_years()` fetches PPD across multiple years in one call and
+  row-binds.
+- `ukh_ppd_transaction()` looks up a single transaction by its GUID via
+  the Land Registry linked-data REST API.
 - [`ukh_ppd_address()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd_address.md)
   looks up transactions by postcode via the address lookup endpoint,
   avoiding the full yearly download.
 
 ### Energy Performance Certificates (MHCLG)
 
-- [`ukh_epc_set_key()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  stores EPC API credentials for the session.
-- [`ukh_epc_search()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  queries certificates with filters (postcode, local authority, property
-  type, energy rating, built form, date range). Pagination handled
-  automatically via `search-after` tokens. Supports `type = "domestic"`
-  (default), `"non-domestic"`, and `"display"`.
-- [`ukh_epc_certificate()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  fetches a single certificate with all 90+ fields plus improvement
-  recommendations.
-- [`ukh_epc_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  returns the distribution of energy ratings (A-G) for a local
-  authority.
-- [`ukh_epc_bulk()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  downloads and extracts the per-LA bulk ZIP.
-- [`ukh_epc_recommendations_summary()`](https://charlescoverdale.github.io/ukhousing/reference/ukhousing-defunct.md)
-  aggregates improvement recommendations across a local authority.
+- `ukh_epc_set_key()` stores EPC API credentials for the session.
+- `ukh_epc_search()` queries certificates with filters (postcode, local
+  authority, property type, energy rating, built form, date range).
+  Pagination handled automatically via `search-after` tokens. Supports
+  `type = "domestic"` (default), `"non-domestic"`, and `"display"`.
+- `ukh_epc_certificate()` fetches a single certificate with all 90+
+  fields plus improvement recommendations.
+- `ukh_epc_summary()` returns the distribution of energy ratings (A-G)
+  for a local authority.
+- `ukh_epc_bulk()` downloads and extracts the per-LA bulk ZIP.
+- `ukh_epc_recommendations_summary()` aggregates improvement
+  recommendations across a local authority.
 
 ### Planning data (Digital Land)
 
@@ -405,8 +400,7 @@ CRAN release: 2026-04-21
   more. Supports `format = "sf"` to return simple features for
   GeoJSON-capable datasets (requires the `sf` package, declared in
   Suggests).
-- [`ukh_planning_datasets()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning_datasets.md)
-  lists all 100+ available datasets.
+- `ukh_planning_datasets()` lists all 100+ available datasets.
 
 ### ONS
 
@@ -416,10 +410,9 @@ CRAN release: 2026-04-21
 
 ### Advanced
 
-- [`ukh_sparql()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_sparql.md)
-  runs an arbitrary SPARQL query against the Land Registry endpoint
-  (HPI + PPD) or the Open Data Communities endpoint (300+ MHCLG
-  housing-market datasets).
+- `ukh_sparql()` runs an arbitrary SPARQL query against the Land
+  Registry endpoint (HPI + PPD) or the Open Data Communities endpoint
+  (300+ MHCLG housing-market datasets).
 
 ### Helpers
 
@@ -428,5 +421,4 @@ CRAN release: 2026-04-21
   GSS codes, and tier.
 - [`ukh_clear_cache()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_clear_cache.md)
   empties the local download cache.
-- [`ukh_cache_info()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_cache_info.md)
-  reports what is cached and how much space it uses.
+- `ukh_cache_info()` reports what is cached and how much space it uses.

@@ -1,8 +1,8 @@
-# ONS Price Index of Private Rents
+# Private rents
 
-Average private rents, the rent index and rent inflation each month
-since January 2015, from the Office for National Statistics' Price Index
-of Private Rents (PIPR).
+Average rents, the rent index and the change in rents each month since
+January 2015, from the Office for National Statistics' Price Index of
+Private Rents. The ONS calls these official statistics in development.
 
 ## Usage
 
@@ -27,8 +27,8 @@ monthly price statistics.
 
 - refresh:
 
-  `TRUE` to download again. Otherwise a saved copy is used for up to
-  `getOption("ukhousing.cache_max_age", 7)` days.
+  `TRUE` to download again. Otherwise a saved copy is used for a week,
+  or for `getOption("ukhousing.cache_max_age")` days if you set that.
 
 ## Value
 
@@ -59,16 +59,16 @@ A data frame with a row for each area and month:
 
   Average monthly rent, GBP.
 
-Figures the ONS does not publish are `NA`. Needs the readxl package.
+Figures that the ONS does not publish are `NA`.
 
 ## Areas
 
 The UK, Great Britain, the four countries, the English regions, and
-local areas. In England and Wales these are local authorities. In
-Scotland (18) and Northern Ireland (8) they are rental market areas,
-which are groups of councils. The ONS gives Northern Ireland's rental
-market areas no code, so `gss_code` is `NA` for them: pick them by
-`region`.
+local areas. In England and Wales these are councils: all but the City
+of London and the Isles of Scilly, which have no figures. In Scotland
+(18) and Northern Ireland (8) they are rental market areas, which do not
+always match councils. The ONS gives Northern Ireland's rental market
+areas no code, so `gss_code` is `NA` for them: pick them by `region`.
 
 ## Reading the figures
 
@@ -94,7 +94,7 @@ try({
   uk <- rents[rents$region == "United Kingdom", ]
   tail(uk[c("date", "rental_price_gbp", "annual_change_pct")])
 })
-#> ℹ Downloading the ONS Price Index of Private Rents.
+#> ℹ Downloading the ONS workbook of private rents.
 #>             date rental_price_gbp annual_change_pct
 #> 45040 2026-06-01             1388          3.267715
 #> 45041 2026-07-01             1393          3.677038

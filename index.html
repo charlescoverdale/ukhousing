@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Access UK Housing Data from Land Registry, Planning, and ONS • ukhousing</title>
+<title>UK House Prices, Sales, Rents and Planning Records • ukhousing</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Access UK Housing Data from Land Registry, Planning, and ONS">
-<meta name="description" content="Fetches UK housing data from the bodies that publish it and returns data frames. Covers the UK House Price Index (405 areas, from countries to councils, from 1968) and Price Paid Data (property sales in England and Wales from 1995) from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics &lt;https://www.ons.gov.uk/&gt;, conservation areas, brownfield land and other records from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, and affordable housing supply, social housing sales and demolitions, Right to Buy replacements, dwelling stock by tenure, housing waiting lists and statutory homelessness in England from the Ministry of Housing, Communities and Local Government &lt;https://www.gov.uk/&gt;. Councils can be given by name or by code, and abolished districts are matched to the councils that replaced them. Downloads are saved for later calls.">
-<meta property="og:description" content="Fetches UK housing data from the bodies that publish it and returns data frames. Covers the UK House Price Index (405 areas, from countries to councils, from 1968) and Price Paid Data (property sales in England and Wales from 1995) from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics &lt;https://www.ons.gov.uk/&gt;, conservation areas, brownfield land and other records from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;, and affordable housing supply, social housing sales and demolitions, Right to Buy replacements, dwelling stock by tenure, housing waiting lists and statutory homelessness in England from the Ministry of Housing, Communities and Local Government &lt;https://www.gov.uk/&gt;. Councils can be given by name or by code, and abolished districts are matched to the councils that replaced them. Downloads are saved for later calls.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="UK House Prices, Sales, Rents and Planning Records">
+<meta name="description" content="Downloads UK housing data from the bodies that publish it and returns data frames. Covers the UK House Price Index (405 areas, from countries to councils, from 1968) and Price Paid Data (property sales in England and Wales from 1995) from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics &lt;https://www.ons.gov.uk/&gt;, and conservation areas, brownfield land and other records for England from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;. Councils can be given by name or by code, and sales recorded under abolished districts are found under the councils that replaced them. Downloads are saved for later calls.">
+<meta property="og:description" content="Downloads UK housing data from the bodies that publish it and returns data frames. Covers the UK House Price Index (405 areas, from countries to councils, from 1968) and Price Paid Data (property sales in England and Wales from 1995) from HM Land Registry &lt;https://landregistry.data.gov.uk/&gt;, the Price Index of Private Rents from the Office for National Statistics &lt;https://www.ons.gov.uk/&gt;, and conservation areas, brownfield land and other records for England from planning.data.gov.uk &lt;https://www.planning.data.gov.uk/&gt;. Councils can be given by name or by code, and sales recorded under abolished districts are found under the councils that replaced them. Downloads are saved for later calls.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,24 +50,24 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Access UK housing data from official sources in R: house prices, individual property sales, rents, planning data, social housing and homelessness.</p>
+<p>Download UK house prices, individual property sales, private rents and planning records from their official sources into R.</p>
 <div class="section level2">
 <h2 id="the-uk-has-world-class-housing-data-it-is-also-a-mess">The UK has world-class housing data. It is also a mess.<a class="anchor" aria-label="anchor" href="#the-uk-has-world-class-housing-data-it-is-also-a-mess"></a>
 </h2>
-<p>The UK publishes some of the richest housing data anywhere in the world. Almost every home sold in England and Wales since 1995 is on the public record, with its price and address. Rents, conservation areas, Right to Buy sales, waiting lists and homelessness are free as well, with long back-series, down to the level of the council.</p>
-<p>The catch is that the data are scattered across publishers, each with its own format, access pattern and quirks:</p>
+<p>Most homes sold in England and Wales since 1995 are on the public record, with their price and address. House prices go back to 1968. Rents, conservation areas and listed buildings are free as well, and none of it needs a password.</p>
+<p>The catch is that the data are scattered across publishers, each with its own format and quirks:</p>
 <ul>
 <li>
-<strong>HM Land Registry</strong> publishes Price Paid Data as large CSV files with no header row, 110 to 240 MB for each year. Its House Price Index is linked data, and the download gives the last 12 months unless told otherwise</li>
+<strong>HM Land Registry’s Price Paid Data</strong> come as large CSV files with no header row, 110 to 240 MB for each year</li>
 <li>
-<strong>ONS</strong> publishes private rents as a workbook that is replaced each month</li>
+<strong>The UK House Price Index</strong> gives the last 12 months unless told otherwise</li>
 <li>
-<strong>planning.data.gov.uk</strong> lists 227 datasets, and about half of them are still empty</li>
+<strong>ONS private rents</strong> come as a workbook at an address that changes each month</li>
 <li>
-<strong>MHCLG</strong> publishes social housing and homelessness as files whose addresses change with every release and whose layouts change every few years</li>
+<strong>planning.data.gov.uk</strong> has 113 datasets, and warns that they may not cover all of England yet</li>
 </ul>
-<p>Then councils themselves keep changing. Somerset became one council in April 2023, and sales registered before that are filed under four districts that no longer exist. Search the 2022 file for “SOMERSET” and you find 2,848 sales. There were 11,745.</p>
-<p><code>ukhousing</code> puts all of this behind one set of functions. It finds the current file, saves it, puts abolished districts on today’s boundaries, and returns a data frame.</p>
+<p>Then councils themselves keep changing. Cumberland became a council in April 2023, and sales registered before that are filed under three districts that no longer exist, in a county called Cumbria. Look for “CUMBERLAND” in the 2022 file and you find 1,222 sales. With the districts it replaced there were 5,688.</p>
+<p><code>ukhousing</code> puts all of this behind a few functions. It finds the current file, saves it, adds the sales of abolished districts to today’s councils, and returns a data frame.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -76,15 +76,14 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Without ukhousing</span></span>
 <span><span class="va">url</span> <span class="op">&lt;-</span> <span class="st">"https://price-paid-data.publicdata.landregistry.gov.uk/pp-2022.csv"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="st">"pp-2022.csv"</span><span class="op">)</span>                  <span class="co"># about 180 MB</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="st">"pp-2022.csv"</span><span class="op">)</span>                  <span class="co"># about 190 MB</span></span>
 <span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"pp-2022.csv"</span>, header <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>     <span class="co"># 16 columns, no names</span></span>
-<span><span class="va">somerset</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span><span class="va">raw</span><span class="op">$</span><span class="va">V13</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SOMERSET"</span>, <span class="st">"MENDIP"</span>, <span class="st">"SEDGEMOOR"</span>, <span class="st">"SOUTH SOMERSET"</span>,</span>
-<span>                               <span class="st">"SOMERSET WEST AND TAUNTON"</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co"># ... name the columns, decode the property types, repeat for each year ...</span></span>
+<span><span class="va">cumberland</span> <span class="op">&lt;-</span> <span class="va">raw</span><span class="op">[</span><span class="va">raw</span><span class="op">$</span><span class="va">V13</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"CUMBERLAND"</span>, <span class="st">"ALLERDALE"</span>, <span class="st">"CARLISLE"</span>, <span class="st">"COPELAND"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co"># ... name the columns, turn the dates into dates, repeat for each year ...</span></span>
 <span></span>
 <span><span class="co"># With ukhousing</span></span>
-<span><span class="va">somerset</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_ppd.html">ukh_ppd</a></span><span class="op">(</span><span class="fl">2022</span>, la <span class="op">=</span> <span class="st">"Somerset"</span><span class="op">)</span></span></code></pre></div>
-<p><a href="https://github.com/kvasilopoulos/uklr" class="external-link">uklr</a> by Kostas Vasilopoulos sends queries to Land Registry for the price index, transactions and price paid records. It left CRAN in March 2026 and is available from GitHub. <code>ukhousing</code> covers the same Land Registry series and adds rents, planning, social housing and homelessness, so that prices can be set beside the rest of the housing system.</p>
+<span><span class="va">cumberland</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_ppd.html">ukh_ppd</a></span><span class="op">(</span><span class="fl">2022</span>, la <span class="op">=</span> <span class="st">"Cumberland"</span><span class="op">)</span></span></code></pre></div>
+<p><a href="https://github.com/kvasilopoulos/uklr" class="external-link">uklr</a> by Kostas Vasilopoulos also reads Land Registry data. It asks Land Registry’s query service for the price index, for sales by postcode, and for the number of applications to the register, which <code>ukhousing</code> does not have. It left CRAN in March 2026 and is available from GitHub. <code>ukhousing</code> reads the whole file of sales for a year, so you can take a council, a type of home or the entire country, and adds rents and planning.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -98,90 +97,9 @@
 <p>This page describes the development version. The <a href="https://charlescoverdale.github.io/ukhousing/news/">change log</a> lists what differs from the version on CRAN.</p>
 </div>
 <div class="section level2">
-<h2 id="data-sources-covered">Data sources covered<a class="anchor" aria-label="anchor" href="#data-sources-covered"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr>
-<th>Source</th>
-<th>What</th>
-<th>Where</th>
-<th>From</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><a href="https://landregistry.data.gov.uk/" class="external-link">HM Land Registry</a></td>
-<td>UK House Price Index</td>
-<td>405 areas: countries, regions, councils</td>
-<td>1968 to 2005, by area</td>
-</tr>
-<tr>
-<td></td>
-<td>Price Paid Data: single property sales</td>
-<td>England and Wales</td>
-<td>1995</td>
-</tr>
-<tr>
-<td><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" class="external-link">ONS</a></td>
-<td>Price Index of Private Rents and average rents</td>
-<td>UK, by council</td>
-<td>2015</td>
-</tr>
-<tr>
-<td><a href="https://www.planning.data.gov.uk/" class="external-link">planning.data.gov.uk</a></td>
-<td>Conservation areas, brownfield land, listed buildings and more</td>
-<td>England</td>
-<td></td>
-</tr>
-<tr>
-<td><a href="https://www.gov.uk/government/statistical-data-sets/live-tables-on-affordable-housing-supply" class="external-link">MHCLG</a></td>
-<td>New affordable homes</td>
-<td>England, by council</td>
-<td>1991-92</td>
-</tr>
-<tr>
-<td></td>
-<td>Social housing sales and demolitions</td>
-<td></td>
-<td>1980-81</td>
-</tr>
-<tr>
-<td></td>
-<td>Right to Buy replacements</td>
-<td></td>
-<td>2012-13</td>
-</tr>
-<tr>
-<td></td>
-<td>Dwellings by tenure</td>
-<td></td>
-<td>2010</td>
-</tr>
-<tr>
-<td></td>
-<td>Housing waiting lists</td>
-<td></td>
-<td>1987</td>
-</tr>
-<tr>
-<td></td>
-<td>Statutory homelessness</td>
-<td></td>
-<td>2019 (England 1998)</td>
-</tr>
-</tbody>
-</table>
-<p>All are free and need no registration.</p>
-</div>
-<div class="section level2">
-<h2 id="examples-who-can-afford-a-home">Examples: who can afford a home?<a class="anchor" aria-label="anchor" href="#examples-who-can-afford-a-home"></a>
-</h2>
-<p>Each example below adds a piece to the same question.</p>
+<p>Who can afford a home? Each example adds a piece to the answer.</p>
 <div class="section level3">
 <h3 id="id_1-how-far-apart-have-house-prices-moved">1. How far apart have house prices moved?<a class="anchor" aria-label="anchor" href="#id_1-how-far-apart-have-house-prices-moved"></a>
 </h3>
@@ -206,8 +124,8 @@
 </h3>
 <p>An average hides what was sold. Price Paid Data lists single sales, so you can split them by type of home:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Detached, semi-detached, terraced, flat. Category A leaves out repossessions,</span></span>
-<span><span class="co"># buy-to-lets and sales to companies, as the House Price Index does.</span></span>
+<code class="sourceCode R"><span><span class="co"># D detached, S semi-detached, T terraced, F flat. Category A leaves out</span></span>
+<span><span class="co"># repossessions, sales to companies and buy-to-lets known from their mortgage.</span></span>
 <span><span class="va">manchester</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_ppd.html">ukh_ppd</a></span><span class="op">(</span><span class="fl">2024</span>, la <span class="op">=</span> <span class="st">"Manchester"</span>, category <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
 <span><span class="va">sunderland</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_ppd.html">ukh_ppd</a></span><span class="op">(</span><span class="fl">2024</span>, la <span class="op">=</span> <span class="st">"Sunderland"</span>, category <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
 <span></span>
@@ -216,7 +134,8 @@
 <span><span class="co">#&gt;                 D      S      T      F</span></span>
 <span><span class="co">#&gt; Manchester 408500 282000 230000 250000</span></span>
 <span><span class="co">#&gt; Sunderland 278000 157500 118000  73625</span></span></code></pre></div>
-<p>The first call for a year downloads its file. After that a year takes seconds. <code>ukh_ppd_address("E1 6AN")</code> finds every sale at one postcode with no download at all.</p>
+<p>These are medians, in pounds. A typical flat in Manchester cost more than a typical semi-detached house in Sunderland: GBP 250,000 against GBP 157,500.</p>
+<p>The first call for a year downloads its file. After that a year takes seconds. For one postcode, <code>ukh_ppd_address("E1 6AN")</code> finds the sales since 1995 without that download.</p>
 </div>
 <div class="section level3">
 <h3 id="id_3-is-renting-any-easier">3. Is renting any easier?<a class="anchor" aria-label="anchor" href="#id_3-is-renting-any-easier"></a>
@@ -241,60 +160,64 @@
 <div class="section level3">
 <h3 id="id_4-where-is-building-restricted">4. Where is building restricted?<a class="anchor" aria-label="anchor" href="#id_4-where-is-building-restricted"></a>
 </h3>
-<p>Planning rules are data too. Westminster’s conservation areas come back as a table, or as map data with <code>format = "sf"</code>:</p>
+<p>Planning rules are data too. In a conservation area, for example, demolishing a building of 115 cubic metres or more <a href="https://www.planningportal.co.uk/permission/responsibilities/other-permissions-you-may-require/conservation-areas" class="external-link">generally needs planning permission</a>. The shapes come as text that the <a href="https://CRAN.R-project.org/package=sf" class="external-link">sf</a> package turns into a map:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">conservation</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_planning.html">ukh_planning</a></span><span class="op">(</span><span class="st">"conservation-area"</span>, la <span class="op">=</span> <span class="st">"Westminster"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">conservation</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">areas</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_planning.html">ukh_planning</a></span><span class="op">(</span><span class="st">"conservation-area"</span>, la <span class="op">=</span> <span class="st">"Westminster"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">areas</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 56</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">conservation</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">areas</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "Regent's Park"           "Maida Vale"              "Queens Park Estate"     </span></span>
-<span><span class="co">#&gt; [4] "Fisherton Street Estate" "Lisson Grove"            "Harley Street"</span></span></code></pre></div>
-<p>Hilber and Vermeulen (2016) find that house prices in England respond more strongly to local earnings where planning is more restrictive. Coverage varies a lot between councils: <code><a href="reference/ukh_planning_datasets.html">ukh_planning_datasets()</a></code> lists the datasets and how many records each one holds.</p>
-</div>
-<div class="section level3">
-<h3 id="id_5-is-social-housing-filling-the-gap">5. Is social housing filling the gap?<a class="anchor" aria-label="anchor" href="#id_5-is-social-housing-filling-the-gap"></a>
-</h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_social_net.html">ukh_social_net</a></span><span class="op">(</span>by <span class="op">=</span> <span class="st">"england"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [4] "Fisherton Street Estate" "Lisson Grove"            "Harley Street"</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.5</span>, <span class="fl">4</span>, <span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="va">net</span><span class="op">$</span><span class="va">net</span> <span class="op">/</span> <span class="fl">1000</span>, names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">net</span><span class="op">$</span><span class="va">year</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span>, las <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">net</span><span class="op">$</span><span class="va">net</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="st">"#c0504d"</span>, <span class="st">"#1f4e79"</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="st">"Thousand homes"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"New low-cost rented homes less sales and demolitions, England"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-social-1.png" alt="Bar chart of new low-cost rented homes in England less those sold or demolished, for each financial year since 1997-98. The balance is negative in every year to 2007-08, and positive in every year since then but 2015-16."></p>
-<p>On MHCLG’s figures, England lost more of these homes than it gained in every year from 1997-98 to 2007-08. Since then it has gained more than it lost in every year but 2015-16: in 2024-25, 40,866 homes came in and 18,462 were sold or demolished. <code><a href="reference/ukh_rtb_ratio.html">ukh_rtb_ratio()</a></code> narrows this to Right to Buy, and sets each year’s sales against the homes paid for with the receipts.</p>
-</div>
-<div class="section level3">
-<h3 id="id_6-who-is-left-without-a-home">6. Who is left without a home?<a class="anchor" aria-label="anchor" href="#id_6-who-is-left-without-a-home"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">england</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_homelessness.html">ukh_homelessness</a></span><span class="op">(</span>by <span class="op">=</span> <span class="st">"england"</span>, from <span class="op">=</span> <span class="fl">1998</span><span class="op">)</span></span>
-<span><span class="va">june</span> <span class="op">&lt;-</span> <span class="va">england</span><span class="op">[</span><span class="va">england</span><span class="op">$</span><span class="va">quarter_end</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2005-06-30"</span>, <span class="st">"2010-06-30"</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">england</span><span class="op">$</span><span class="va">quarter_end</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="va">june</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"quarter_end"</span>, <span class="st">"ta_households"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     quarter_end ta_households</span></span>
-<span><span class="co">#&gt; 30   2005-06-30        100970</span></span>
-<span><span class="co">#&gt; 50   2010-06-30         50400</span></span>
-<span><span class="co">#&gt; 114  2026-06-30        136280</span></span>
-<span></span>
-<span><span class="co"># The councils with the most households in temporary accommodation, per 1,000 households</span></span>
-<span><span class="va">ta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ukh_homelessness.html">ukh_homelessness</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">ta</span><span class="op">$</span><span class="va">per_1000</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1000</span> <span class="op">*</span> <span class="va">ta</span><span class="op">$</span><span class="va">ta_households</span> <span class="op">/</span> <span class="va">ta</span><span class="op">$</span><span class="va">area_households</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ta</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ta</span><span class="op">$</span><span class="va">per_1000</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"quarter_end"</span>, <span class="st">"la_name"</span>, <span class="st">"ta_households"</span>, <span class="st">"per_1000"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     quarter_end     la_name ta_households per_1000</span></span>
-<span><span class="co">#&gt; 288  2026-06-30      Newham          7774     61.5</span></span>
-<span><span class="co">#&gt; 296  2026-06-30 Westminster          5240     50.7</span></span>
-<span><span class="co">#&gt; 275  2026-06-30     Hackney          3645     32.4</span></span>
-<span><span class="co">#&gt; 295  2026-06-30  Wandsworth          4468     31.1</span></span>
-<span><span class="co">#&gt; 285  2026-06-30     Lambeth          4194     30.5</span></span></code></pre></div>
-<p>The number of households in temporary accommodation in England has more than doubled since 2010, and the five councils with the highest rates are all in London.</p>
+<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu">st_as_sf</span><span class="op">(</span><span class="va">areas</span>, wkt <span class="op">=</span> <span class="st">"geometry"</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span></span>
+<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu">st_transform</span><span class="op">(</span><span class="va">shapes</span>, <span class="fl">27700</span><span class="op">)</span>  <span class="co"># the British National Grid, in metres</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">2.5</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu">st_geometry</span><span class="op">(</span><span class="va">shapes</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#1f4e7966"</span>, border <span class="op">=</span> <span class="st">"#1f4e79"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Conservation areas in Westminster"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-planning-1.png" alt="Map of the conservation areas in Westminster"></p>
+<p>Westminster’s 56 conservation areas cover 17.0 square kilometres. Hilber and Vermeulen (2016) find that house prices in England respond more strongly to local earnings where planning is more restrictive.</p>
+<p>Coverage varies a lot between councils, so an empty answer does not mean that a place has no such areas.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Source</th>
+<th>What it covers</th>
+<th>From</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="https://landregistry.data.gov.uk/" class="external-link">HM Land Registry</a></td>
+<td>House Price Index: 405 countries, regions, counties and councils in the UK</td>
+<td>1968 to 2005, by area</td>
+</tr>
+<tr>
+<td></td>
+<td>Price Paid Data: single sales in England and Wales</td>
+<td>1995</td>
+</tr>
+<tr>
+<td><a href="https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics" class="external-link">ONS</a></td>
+<td>Private rents in the UK, by council</td>
+<td>2015</td>
+</tr>
+<tr>
+<td><a href="https://www.planning.data.gov.uk/" class="external-link">planning.data.gov.uk</a></td>
+<td>Planning records in England</td>
+<td>Varies</td>
+</tr>
+</tbody>
+</table>
 <div class="section level3">
-<h3 id="land-registry">Land Registry<a class="anchor" aria-label="anchor" href="#land-registry"></a>
+<h3 id="house-prices">House prices<a class="anchor" aria-label="anchor" href="#house-prices"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -308,141 +231,63 @@
 <tbody>
 <tr>
 <td><code><a href="reference/ukh_hpi.html">ukh_hpi()</a></code></td>
-<td>House Price Index, average prices and sales volumes for one area</td>
+<td>House Price Index, average prices and number of sales for one area</td>
 </tr>
 <tr>
 <td><code><a href="reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code></td>
 <td>One measure for several areas</td>
 </tr>
 <tr>
-<td><code><a href="reference/ukh_transactions.html">ukh_transactions()</a></code></td>
-<td>Monthly sales volumes for one area</td>
-</tr>
-<tr>
 <td><code><a href="reference/ukh_regions.html">ukh_regions()</a></code></td>
 <td>All the areas, with their codes</td>
 </tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="single-sales">Single sales<a class="anchor" aria-label="anchor" href="#single-sales"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
 <tr>
 <td><code><a href="reference/ukh_ppd.html">ukh_ppd()</a></code></td>
-<td>Individual sales in a year, by council, postcode, type of home and more</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_ppd_years.html">ukh_ppd_years()</a></code></td>
-<td>The same for several years</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code></td>
-<td>Number of sales and prices by month, council or type of home</td>
+<td>The sales in a year, by council, postcode or type of home</td>
 </tr>
 <tr>
 <td><code><a href="reference/ukh_ppd_address.html">ukh_ppd_address()</a></code></td>
-<td>Every sale at a postcode</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code></td>
-<td>One sale by its number</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_ppd_bulk.html">ukh_ppd_bulk()</a></code></td>
-<td>The path of a downloaded yearly file, or of the complete one</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_sparql.html">ukh_sparql()</a></code></td>
-<td>The answer to your own linked data query</td>
+<td>The sales at one postcode since 1995</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="ons">ONS<a class="anchor" aria-label="anchor" href="#ons"></a>
+<h3 id="rents-and-planning">Rents and planning<a class="anchor" aria-label="anchor" href="#rents-and-planning"></a>
 </h3>
 <table class="table">
 <colgroup>
-<col width="18%">
-<col width="81%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
 <th>Description</th>
 </tr></thead>
-<tbody><tr>
+<tbody>
+<tr>
 <td><code><a href="reference/ukh_pipr.html">ukh_pipr()</a></code></td>
 <td>Private rents and their index, by bedrooms or type of home</td>
-</tr></tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="planning-england">Planning (England)<a class="anchor" aria-label="anchor" href="#planning-england"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Description</th>
-</tr></thead>
-<tbody>
+</tr>
 <tr>
 <td><code><a href="reference/ukh_planning.html">ukh_planning()</a></code></td>
-<td>Records from planning.data.gov.uk, as a table or a map</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_planning_datasets.html">ukh_planning_datasets()</a></code></td>
-<td>The datasets it has, and the number of records in each</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="social-housing-and-homelessness-england">Social housing and homelessness (England)<a class="anchor" aria-label="anchor" href="#social-housing-and-homelessness-england"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>Description</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/ukh_affordable_supply.html">ukh_affordable_supply()</a></code></td>
-<td>New affordable homes by council, tenure, provider and funding</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_affordable_programme.html">ukh_affordable_programme()</a></code></td>
-<td>Starts and completions by programme, yearly, half-yearly or quarterly</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_social_sales.html">ukh_social_sales()</a></code></td>
-<td>Homes sold or demolished</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_social_net.html">ukh_social_net()</a></code></td>
-<td>New low-cost rented homes less sales and demolitions</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_rtb_replacements.html">ukh_rtb_replacements()</a></code></td>
-<td>Homes paid for by Right to Buy receipts</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_rtb_ratio.html">ukh_rtb_ratio()</a></code></td>
-<td>Right to Buy sales against replacements</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_dwelling_stock.html">ukh_dwelling_stock()</a></code></td>
-<td>Dwellings by tenure</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_waiting_list.html">ukh_waiting_list()</a></code></td>
-<td>Households on housing registers</td>
-</tr>
-<tr>
-<td><code><a href="reference/ukh_homelessness.html">ukh_homelessness()</a></code></td>
-<td>Homelessness assessments and temporary accommodation, by quarter</td>
+<td>Conservation areas, listed buildings, brownfield land and other planning records</td>
 </tr>
 </tbody>
 </table>
@@ -455,26 +300,37 @@
 <th>Function</th>
 <th>Description</th>
 </tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/ukh_cache_info.html">ukh_cache_info()</a></code></td>
-<td>What is saved, and where</td>
-</tr>
-<tr>
+<tbody><tr>
 <td><code><a href="reference/ukh_clear_cache.html">ukh_clear_cache()</a></code></td>
-<td>Delete it</td>
-</tr>
-</tbody>
+<td>Delete the files the package has saved</td>
+</tr></tbody>
 </table>
-<p>Downloads are saved in <code>tools::R_user_dir("ukhousing", "cache")</code>. Once a copy is a week old, the next call checks for a new release. <code>refresh = TRUE</code> checks now, <code>options(ukhousing.cache_max_age = 30)</code> waits longer, and <code>options(ukhousing.cache_dir = "path")</code> saves elsewhere.</p>
+</div>
+<div class="section level3">
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
+</h3>
+<ul>
+<li>
+<strong>Saved files.</strong> Downloads are kept in <code>tools::R_user_dir("ukhousing", "cache")</code>. Once a copy is a week old, the next call checks for a new release. <code>refresh = TRUE</code> checks now, <code>options(ukhousing.cache_max_age = 30)</code> waits longer, and <code>options(ukhousing.cache_dir = "path")</code> saves elsewhere</li>
+<li>
+<strong>When a site is down,</strong> you get the saved copy and a warning with its date</li>
+<li>
+<strong>The latest months change.</strong> Sales usually take two weeks to two months to be registered, so the last two months of single sales are incomplete, and the latest index figures are revised</li>
+<li>
+<strong>An average price is not the mean price paid.</strong> The House Price Index allows for the mix of homes sold. <code><a href="reference/ukh_ppd.html">ukh_ppd()</a></code> gives the prices themselves</li>
+<li>
+<strong>Several years of sales:</strong> <code>do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))</code>. Reading a year takes up to about 1 GB of memory</li>
+<li>
+<strong>Planning records</strong> stop at 10,000 for each call, which is the service’s limit. A warning says when there are more, and where to download them all</li>
+</ul>
 </div>
 </div>
 <div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
 <ul>
-<li>Chi, B., Dennett, A., Oléron-Evans, T. and Morphet, R. (2021). A new attribute-linked residential property price dataset for England and Wales, 2011-2019. <em>UCL Open Environment</em>, 2. <a href="https://doi.org/10.14324/111.444/ucloe.000019" class="external-link">doi:10.14324/111.444/ucloe.000019</a>. Links Price Paid Data to floor areas, to give prices per square metre.</li>
-<li>Hilber, C. A. L. and Vermeulen, W. (2016). The impact of supply constraints on house prices in England. <em>The Economic Journal</em>, 126(591), 358-405. <a href="https://doi.org/10.1111/ecoj.12213" class="external-link">doi:10.1111/ecoj.12213</a>.</li>
+<li>Chi, B., Dennett, A., Oléron-Evans, T. and Morphet, R. (2021). A new attribute-linked residential property price dataset for England and Wales, 2011-2019. <em>UCL Open Environment</em>, 2. <a href="https://doi.org/10.14324/111.444/ucloe.000019" class="external-link">doi:10.14324/111.444/ucloe.000019</a>. Links Price Paid Data to floor areas from energy certificates, to give prices per square metre. A guide to what the sales records can be joined to.</li>
+<li>Hilber, C. A. L. and Vermeulen, W. (2016). The impact of supply constraints on house prices in England. <em>The Economic Journal</em>, 126(591), 358-405. <a href="https://doi.org/10.1111/ecoj.12213" class="external-link">doi:10.1111/ecoj.12213</a>. Measures what limits on building do to prices, across 353 planning authorities from 1974 to 2008.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -508,7 +364,11 @@
 </tr>
 <tr>
 <td><a href="https://github.com/charlescoverdale/inflateR" class="external-link">inflateR</a></td>
-<td>House prices in real terms</td>
+<td>Adjustment for inflation, to put house prices in real terms</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=sf" class="external-link">sf</a></td>
+<td>Maps of the planning records</td>
 </tr>
 </tbody>
 </table>
@@ -518,12 +378,13 @@
 </h2>
 <p>The package is under the MIT licence. The sources publish under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" class="external-link">Open Government Licence v3.0</a>, and each function’s help page names its source. The addresses in Price Paid Data are an exception: they include Royal Mail and Ordnance Survey data, which may be used for personal or non-commercial purposes and to show residential property prices, but not otherwise without permission. See <code><a href="reference/ukh_ppd.html">?ukh_ppd</a></code>.</p>
 <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0.</p>
+<p>The map of conservation areas: © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The Historic England GIS Data contained in this material was obtained on 28 December 2026. The most publicly available up to date Historic England GIS Data can be obtained from <a href="https://historicengland.org.uk/" class="external-link">HistoricEngland.org.uk</a>.</p>
 <p>Please report problems at <a href="https://github.com/charlescoverdale/ukhousing/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<p>UK housing, house prices, Land Registry, House Price Index, price paid data, private rents, planning, conservation areas, social housing, Right to Buy, homelessness, MHCLG, ONS</p>
+<p>UK housing, house prices, Land Registry, House Price Index, price paid data, private rents, ONS, planning, conservation areas, listed buildings, brownfield land</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

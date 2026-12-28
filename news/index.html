@@ -34,48 +34,90 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ukhousing-development-version">ukhousing (development version)<a class="anchor" aria-label="anchor" href="#ukhousing-development-version"></a></h2>
-<p>Every function was checked against the publishers’ own figures. Several returned wrong or incomplete results without saying so. <strong>Results change.</strong></p>
 <div class="section level3">
-<h3 id="wrong-results-now-fixed-development-version">Wrong results, now fixed<a class="anchor" aria-label="anchor" href="#wrong-results-now-fixed-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> and <code><a href="../reference/ukh_transactions.html">ukh_transactions()</a></code> returned only the last 12 months when called without <code>from</code>, and nothing for a <code>to</code> before that. They now return the whole series: from 1968 for the UK, 1995 for most councils.</p></li>
+<h3 id="cut-to-eight-functions-development-version">Cut to eight functions<a class="anchor" aria-label="anchor" href="#cut-to-eight-functions-development-version"></a></h3>
+<p>The package had 31 functions. It now does four things: house prices, single sales, private rents and planning records. The rest is gone. Some functions were a line of R around another one. Others read files that the ministry rearranges at almost every release. Fewer functions can be checked more thoroughly.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>ukh_transactions()</code></td>
+<td>
+<code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, column <code>sales_volume</code>
+</td>
+</tr><tr><td><code>ukh_ppd_years()</code></td>
+<td><code>do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))</code></td>
+</tr><tr><td><code>ukh_ppd_summary()</code></td>
+<td>
+<code>ukh_ppd(category = "A")</code>, then <code><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply()</a></code> or <code><a href="https://rdrr.io/r/stats/aggregate.html" class="external-link">aggregate()</a></code>
+</td>
+</tr><tr><td><code>ukh_ppd_transaction()</code></td>
+<td>
+<code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code>, column <code>transaction_id</code>
+</td>
+</tr><tr><td><code>ukh_ppd_bulk()</code></td>
+<td>
+<code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>, or the files on <a href="https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads" class="external-link">GOV.UK</a>
+</td>
+</tr><tr><td><code>ukh_sparql()</code></td>
+<td><a href="https://landregistry.data.gov.uk/qonsole" class="external-link">Land Registry’s query page</a></td>
+</tr><tr><td><code>ukh_planning_datasets()</code></td>
+<td>The <a href="https://www.planning.data.gov.uk/dataset/" class="external-link">list of datasets</a>
+</td>
+</tr><tr><td><code>ukh_cache_info()</code></td>
+<td><code>list.files(tools::R_user_dir("ukhousing", "cache"))</code></td>
+</tr><tr><td>
+<code>ukh_epc_*()</code>, six functions that only gave an error</td>
+<td>The <a href="https://get-energy-performance-data.communities.gov.uk/" class="external-link">new certificates service</a>
+</td>
+</tr><tr><td>Nine functions for social housing and homelessness, which were never on CRAN</td>
+<td>The ministry’s <a href="https://www.gov.uk/government/collections/housing-statistics" class="external-link">live tables</a>
+</td>
+</tr></tbody></table><p>These arguments are gone too:</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td>
+<code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>: <code>new_build</code>, <code>tenure</code>, <code>from</code>, <code>to</code>
+</td>
+<td>Filter the columns <code>new_build</code>, <code>tenure</code> and <code>date</code>
+</td>
+</tr><tr><td>
+<code><a href="../reference/ukh_planning.html">ukh_planning()</a></code>: <code>format</code>
+</td>
+<td>
+<code>sf::st_as_sf(d, wkt = "geometry", crs = 4326)</code> for a map</td>
+</tr></tbody></table><p><code>property_type</code> in <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> now takes <code>"detached"</code>, <code>"semi"</code>, <code>"terraced"</code>, <code>"flat"</code> or <code>"other"</code>, not the letters D, S, T, F and O. <code>la</code> in <code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> takes a name or a GSS code, not the service’s own number.</p>
+<p>The package now needs readxl and rlang, and no longer uses sf or readODS.</p>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.2.1:</p>
+<ul><li>
+<code>ukh_transactions()</code> returned only the last 12 months unless you gave <code>from</code>.</li>
+<li>
+<code>ukh_ppd_summary()</code> and <code>ukh_ppd_years()</code> missed sales recorded under districts that have since been replaced, as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> did (see below).</li>
+<li>
+<code>ukh_ppd_summary()</code> mixed ordinary sales with repossessions, sales to companies and buy-to-lets. In 2025 the median is GBP 299,999 for ordinary sales and GBP 215,000 for the others.</li>
+<li>
+<code>ukh_ppd_transaction()</code> returned two rows for one sale, one of them nearly empty, with web addresses in place of codes.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="corrections-results-change-development-version">Corrections: results change<a class="anchor" aria-label="anchor" href="#corrections-results-change-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> and <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> returned only the last 12 months when called without <code>from</code>, and nothing for a <code>to</code> before that. They now return the whole series: from 1968 for the UK, 1995 for most councils.</p></li>
 <li><p><code>ukh_ppd(la = )</code> missed sales recorded under districts that have since been replaced. Somerset in 2022 came to 2,848 sales and is 11,745. A council now includes the districts it replaced, in every year since 1995, and a message names them. For an old district alone, ask for it by name.</p></li>
-<li><p><code>ukh_ppd(postcode = "E1")</code> also returned E10 to E18: 7,378 sales in 2024, of which 787 are in E1. A full postcode without its space (<code>"SW1A1AA"</code>) found nothing.</p></li>
-<li><p><code>ukh_ppd(la = )</code> found nothing for councils whose official name differs from Land Registry’s (“Bristol, City of”, “St. Helens”, “Telford and Wrekin”, “Rhondda Cynon Taf”), or for a GSS code. All English and Welsh councils are now found by either.</p></li>
-<li><p><code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> read <code>from = "01/02/2024"</code> as a day in the year 1, and gave no rows and no explanation when <code>from</code> and <code>to</code> left out the whole of <code>year</code>. Dates may now be days, months or years, and anything else is an error. This applies to every function with <code>from</code> and <code>to</code>.</p></li>
-<li><p><code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> matched names such as “Kent” and “Dorset” to a resilience forum, which has no planning records. Names now match planning authorities only. GSS codes for Barnsley and Sheffield work. “London” and other regions are an error, because the service holds records by authority.</p></li>
-<li><p><code>ukh_planning(format = "sf")</code> failed for some datasets of more than 500 records and left out pages it could not read.</p></li>
+<li><p><code>ukh_ppd(postcode = "E1")</code> also returned E10 to E18: 7,378 sales in 2024, of which 787 are in E1 (E1W included). A full postcode without its space (<code>"SW1A1AA"</code>) found nothing.</p></li>
+<li><p><code>ukh_ppd(la = )</code> found nothing for councils whose official name differs from Land Registry’s (“Bristol, City of”, “St. Helens”, “Telford and Wrekin”, “Rhondda Cynon Taf”), or for a GSS code. All English and Welsh councils are now found by either. A name that is not a council is an error, with suggestions, before the download.</p></li>
+<li><p><code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> did not say when there were more records than it returned: 500 of 382,404 listed buildings, for example. A warning now gives the total, or “more than 10,000”, and says how to get the rest.</p></li>
+<li><p><code>ukh_planning(la = )</code> matched names such as “Kent” and “Dorset” to a resilience forum, which has no planning records. Names now match planning authorities only. GSS codes for Barnsley and Sheffield work. “London” and other regions are an error, because the service holds records by authority.</p></li>
 <li><p><code><a href="../reference/ukh_pipr.html">ukh_pipr()</a></code> gives <code>NA</code> for the GSS code of Northern Ireland’s rental market areas, not <code>"[z]"</code>.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
-<ul><li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> has a new column, <code>frequency</code>. In Northern Ireland and in the early years of other series, the figures for each month repeat a quarterly one.</p></li>
-<li><p>A failed download says why: no connection, refused, not found, or a web page in place of the file. Errors have classes (<code>ukhousing_connection</code>, <code>ukhousing_refused</code>, <code>ukhousing_not_found</code>, <code>ukhousing_layout</code>, <code>ukhousing_unknown_area</code>, all with <code>ukhousing_error</code>). <code><a href="../reference/ukh_ppd_bulk.html">ukh_ppd_bulk()</a></code> no longer hides them behind a search for part files that Land Registry does not publish.</p></li>
-<li><p>When GOV.UK cannot be reached, a saved copy is used with a warning that gives its date.</p></li>
-<li><p><code><a href="../reference/ukh_sparql.html">ukh_sparql()</a></code> keeps its columns when there are no results, returns the answer to an <code>ASK</code> query, and passes on the reason when a query is rejected.</p></li>
-<li><p>Requests are spaced at two a second, and one that is told to wait more than 20 seconds fails instead of waiting. This needs httr2 1.2.2.</p></li>
+<ul><li><p>When a site is down or sends something else, a saved copy is used with a warning that gives its date. <code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> and <code><a href="../reference/ukh_pipr.html">ukh_pipr()</a></code> used to fail once the copy was a week old. With no saved copy, one clear error says what happened.</p></li>
+<li><p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> has a new column, <code>frequency</code>. In Northern Ireland and in the early years of other series, the figures for each month repeat a quarterly one.</p></li>
+<li><p><code>from</code> and <code>to</code> in <code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code> and <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> can be days, months or years. Anything else is an error: <code>"01/02/2024"</code> was read as a day in the year 1.</p></li>
+<li><p><code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> asks a different Land Registry service. The sales and the columns are the same as in 0.2.2.</p></li>
+<li><p><code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> has the same first 13 columns whatever it finds.</p></li>
 <li><p><code><a href="../reference/ukh_clear_cache.html">ukh_clear_cache()</a></code> deletes only files that ukhousing saved. If you had pointed <code>options(ukhousing.cache_dir = )</code> at a folder with your own work in it, it deleted that too, subfolders included. The default folder was never affected.</p></li>
-<li><p><code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> and <code><a href="../reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code> stopped working in December 2026, when Land Registry closed the service they used. They now use its SPARQL service.</p></li>
 <li><p>The help pages have been rewritten from the publishers’ notes. They say what each series covers, when it starts and what to be careful with. <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> gives the limits on using the addresses in Price Paid Data.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="social-and-affordable-housing-in-england-development-version">Social and affordable housing in England<a class="anchor" aria-label="anchor" href="#social-and-affordable-housing-in-england-development-version"></a></h3>
-<p>New functions read MHCLG’s open data and live tables, for councils on present boundaries:</p>
-<ul><li>
-<code><a href="../reference/ukh_affordable_supply.html">ukh_affordable_supply()</a></code>: new affordable homes since 1991-92, and starts since 2015-16, by tenure, provider and funding.</li>
-<li>
-<code><a href="../reference/ukh_affordable_programme.html">ukh_affordable_programme()</a></code>: starts and completions by programme, yearly, half-yearly or quarterly (Table 1012).</li>
-<li>
-<code><a href="../reference/ukh_social_sales.html">ukh_social_sales()</a></code>: homes sold or demolished since 1980-81.</li>
-<li>
-<code><a href="../reference/ukh_social_net.html">ukh_social_net()</a></code>: new low-cost rented homes less sales and demolitions, for England since 1997-98 and for councils and regions since 2011-12.</li>
-<li>
-<code><a href="../reference/ukh_rtb_replacements.html">ukh_rtb_replacements()</a></code> and <code><a href="../reference/ukh_rtb_ratio.html">ukh_rtb_ratio()</a></code>: homes paid for by Right to Buy receipts since 2012-13, and how they compare with sales.</li>
-<li>
-<code><a href="../reference/ukh_dwelling_stock.html">ukh_dwelling_stock()</a></code>: dwellings by tenure since 2010 (Table 100).</li>
-<li>
-<code><a href="../reference/ukh_waiting_list.html">ukh_waiting_list()</a></code>: households on housing registers since 1987 (Table 600).</li>
-<li>
-<code><a href="../reference/ukh_homelessness.html">ukh_homelessness()</a></code>: homelessness assessments and temporary accommodation by quarter since 2019, and for England since 1998.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -83,9 +125,9 @@
 <div class="section level3">
 <h3 id="results-that-change-0-2-2">Results that change<a class="anchor" aria-label="anchor" href="#results-that-change-0-2-2"></a></h3>
 <ul><li><p><code>ukh_planning(la = )</code> returned records from every authority. The filter was sent as <code>organisation-entity</code>, a parameter the service ignores, so <code>la = "Westminster"</code> came back with St Albans conservation areas. <code>la</code> now takes a name (<code>"Westminster"</code>, <code>"Manchester City Council"</code>), a GSS code or an organisation entity number, is resolved through the planning.data.gov.uk organisation register, and is sent as <code>organisation_entity</code>. A name that matches no authority is an error with suggestions.</p></li>
-<li><p><code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> now counts standard (category A) sales only by default, as Land Registry’s House Price Index does. It used to mix in category B sales (repossessions, buy-to-let and other sales to companies, and every “other” property type), about 17% of 2025 sales, which pulled medians down: in 2025, GBP 299,999 for category A against GBP 215,000 for category B. Pass <code>category = NULL</code> for the old behaviour. <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> gains the same <code>category</code> argument, defaulting to both.</p></li>
+<li><p><code>ukh_ppd_summary()</code> now counts standard (category A) sales only by default, as Land Registry’s House Price Index does. It used to mix in category B sales (repossessions, buy-to-let and other sales to companies, and every “other” property type), about 17% of 2025 sales, which pulled medians down: in 2025, GBP 299,999 for category A against GBP 215,000 for category B. Pass <code>category = NULL</code> for the old behaviour. <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> gains the same <code>category</code> argument, defaulting to both.</p></li>
 <li><p><code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> returned addresses with no price or date. It now returns every transaction at the postcode, with the same columns as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>, from Land Registry’s transaction-record API. The postcode must be a full postcode; the space is optional.</p></li>
-<li><p><code><a href="../reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code> returned two rows of linked-data URIs joined with semicolons. It now returns one row with the same columns and codes as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>. The example ID, which did not exist, is replaced.</p></li>
+<li><p><code>ukh_ppd_transaction()</code> returned two rows of linked-data URIs joined with semicolons. It now returns one row with the same columns and codes as <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code>. The example ID, which did not exist, is replaced.</p></li>
 <li><p><code>"west-midlands"</code> in <code><a href="../reference/ukh_regions.html">ukh_regions()</a></code> was labelled as the English region (E12000005) but is the metropolitan county (E11000005). The region is <code>"west-midlands-region"</code>.</p></li>
 </ul></div>
 <div class="section level3">
@@ -96,7 +138,7 @@
 <li><p>Five slugs in the old <code><a href="../reference/ukh_regions.html">ukh_regions()</a></code> table returned nothing: <code>"bristol-city-of"</code>, <code>"nottingham"</code>, <code>"plymouth"</code>, <code>"edinburgh"</code> and <code>"glasgow-city"</code>. The names resolve again (<code>"Bristol"</code> gives <code>"city-of-bristol"</code>), and so does <code>"King's Lynn and West Norfolk"</code>, whose apostrophe the slug normaliser used to strip.</p></li>
 <li><p>A region Land Registry does not recognise now fails with “did you mean” suggestions instead of a bare HTTP 400.</p></li>
 <li><p>Price Paid files no longer go stale in the cache. Land Registry republishes every yearly file each month as late registrations arrive (the 2025 file is still growing), but a cached file was used for ever. A cached yearly file more than <code>ukhousing.cache_max_age</code> days old (default 7) is now checked against Land Registry’s copy and downloaded again when the size differs. For the 5.5 GB complete file you get a warning instead.</p></li>
-<li><p><code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> keeps a parsed copy of each yearly file beside the CSV, so repeat calls take about 2.5 seconds instead of about 10. All text columns are now character even when a column is entirely empty. <code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> groups much faster.</p></li>
+<li><p><code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> keeps a parsed copy of each yearly file beside the CSV, so repeat calls take about 2.5 seconds instead of about 10. All text columns are now character even when a column is entirely empty. <code>ukh_ppd_summary()</code> groups much faster.</p></li>
 <li><p>The README and DESCRIPTION no longer describe the rents index as coming from the ONS Beta API, list planning applications among the planning data, or claim 441 local authorities.</p></li>
 </ul></div>
 </div>
@@ -109,7 +151,7 @@
 <h2 class="pkg-version" data-toc-text="0.2.0" id="ukhousing-020">ukhousing 0.2.0<a class="anchor" aria-label="anchor" href="#ukhousing-020"></a></h2><p class="text-muted">CRAN release: 2026-11-03</p>
 <div class="section level3">
 <h3 id="energy-performance-certificate-functions-are-defunct-0-2-0">Energy Performance Certificate functions are defunct<a class="anchor" aria-label="anchor" href="#energy-performance-certificate-functions-are-defunct-0-2-0"></a></h3>
-<p>MHCLG retired the EPC Open Data service (<code>epc.opendatacommunities.org</code>) that <code><a href="../reference/ukhousing-defunct.html">ukh_epc_search()</a></code>, <code><a href="../reference/ukhousing-defunct.html">ukh_epc_certificate()</a></code>, <code><a href="../reference/ukhousing-defunct.html">ukh_epc_summary()</a></code>, <code><a href="../reference/ukhousing-defunct.html">ukh_epc_bulk()</a></code>, <code><a href="../reference/ukhousing-defunct.html">ukh_epc_recommendations_summary()</a></code> and <code><a href="../reference/ukhousing-defunct.html">ukh_epc_set_key()</a></code> used. Its API and bulk downloads now redirect to the home page of the replacement, the Get energy performance of buildings data service, so every one of these functions failed in 0.1.0.</p>
+<p>MHCLG retired the EPC Open Data service (<code>epc.opendatacommunities.org</code>) that <code>ukh_epc_search()</code>, <code>ukh_epc_certificate()</code>, <code>ukh_epc_summary()</code>, <code>ukh_epc_bulk()</code>, <code>ukh_epc_recommendations_summary()</code> and <code>ukh_epc_set_key()</code> used. Its API and bulk downloads now redirect to the home page of the replacement, the Get energy performance of buildings data service, so every one of these functions failed in 0.1.0.</p>
 <p>The replacement is not a drop-in: it needs a GOV.UK One Login account and a bearer token, offers no per-local-authority bulk files and no property type or built form filters, and returns far fewer fields from a search. Rather than ship a thinner, credential-bound version, the six functions now stop with an error that points to the new service: <a href="https://get-energy-performance-data.communities.gov.uk/" class="external-link uri">https://get-energy-performance-data.communities.gov.uk/</a>.</p>
 </div>
 <div class="section level3">
@@ -136,11 +178,11 @@
 <div class="section level3">
 <h3 id="ukh_ppdla---matches-the-names-people-use-0-2-0">
 <code>ukh_ppd(la = )</code> matches the names people use<a class="anchor" aria-label="anchor" href="#ukh_ppdla---matches-the-names-people-use-0-2-0"></a></h3>
-<p>Land Registry records some districts with a prefix (“CITY OF WESTMINSTER”, “CITY OF BRISTOL”, “THE VALE OF GLAMORGAN”), and <code>la</code> had to match exactly, so the documented example <code>ukh_ppd(2024, la = "Westminster")</code> returned no rows. <code>la</code> now ignores a leading “City of” or “The” (except for the City of London, so <code>"London"</code> does not quietly return the Square Mile alone). When nothing matches, a warning suggests the closest district names. This also applies to <code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> and <code><a href="../reference/ukh_ppd_years.html">ukh_ppd_years()</a></code>.</p>
+<p>Land Registry records some districts with a prefix (“CITY OF WESTMINSTER”, “CITY OF BRISTOL”, “THE VALE OF GLAMORGAN”), and <code>la</code> had to match exactly, so the documented example <code>ukh_ppd(2024, la = "Westminster")</code> returned no rows. <code>la</code> now ignores a leading “City of” or “The” (except for the City of London, so <code>"London"</code> does not quietly return the Square Mile alone). When nothing matches, a warning suggests the closest district names. This also applies to <code>ukh_ppd_summary()</code> and <code>ukh_ppd_years()</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="monthly-series-no-longer-go-stale-in-the-cache-0-2-0">Monthly series no longer go stale in the cache<a class="anchor" aria-label="anchor" href="#monthly-series-no-longer-go-stale-in-the-cache-0-2-0"></a></h3>
-<p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, <code><a href="../reference/ukh_transactions.html">ukh_transactions()</a></code> and <code><a href="../reference/ukh_pipr.html">ukh_pipr()</a></code> reused a cached download indefinitely, so a user who had called them once never saw a later monthly release unless they passed <code>refresh = TRUE</code>. A cached copy is now fetched again once it is more than 7 days old; set <code>options(ukhousing.cache_max_age = &lt;days&gt;)</code> to change this. Price Paid bulk downloads are unchanged and still only re-fetched on request.</p>
+<p><code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, <code>ukh_transactions()</code> and <code><a href="../reference/ukh_pipr.html">ukh_pipr()</a></code> reused a cached download indefinitely, so a user who had called them once never saw a later monthly release unless they passed <code>refresh = TRUE</code>. A cached copy is now fetched again once it is more than 7 days old; set <code>options(ukhousing.cache_max_age = &lt;days&gt;)</code> to change this. Price Paid bulk downloads are unchanged and still only re-fetched on request.</p>
 </div>
 </div>
     <div class="section level2">
@@ -153,41 +195,41 @@
 <li>
 <code><a href="../reference/ukh_hpi_compare.html">ukh_hpi_compare()</a></code> fetches one measure across multiple regions in a wide data frame.</li>
 <li>
-<code><a href="../reference/ukh_transactions.html">ukh_transactions()</a></code> returns monthly transaction volumes for a region (extracts the <code>sales_volume</code> series from <code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, noting the ~5-month lag).</li>
+<code>ukh_transactions()</code> returns monthly transaction volumes for a region (extracts the <code>sales_volume</code> series from <code><a href="../reference/ukh_hpi.html">ukh_hpi()</a></code>, noting the ~5-month lag).</li>
 <li>
 <code><a href="../reference/ukh_ppd.html">ukh_ppd()</a></code> fetches individual property transactions from Price Paid Data, filtered by local authority, postcode, property type, tenure, new-build status, and date range.</li>
 <li>
-<code><a href="../reference/ukh_ppd_bulk.html">ukh_ppd_bulk()</a></code> downloads yearly or complete Price Paid CSVs, with automatic fallback to split part files for larger years.</li>
+<code>ukh_ppd_bulk()</code> downloads yearly or complete Price Paid CSVs, with automatic fallback to split part files for larger years.</li>
 <li>
-<code><a href="../reference/ukh_ppd_summary.html">ukh_ppd_summary()</a></code> returns aggregated statistics (counts, median and mean prices) by month, property type, or local authority.</li>
+<code>ukh_ppd_summary()</code> returns aggregated statistics (counts, median and mean prices) by month, property type, or local authority.</li>
 <li>
-<code><a href="../reference/ukh_ppd_years.html">ukh_ppd_years()</a></code> fetches PPD across multiple years in one call and row-binds.</li>
+<code>ukh_ppd_years()</code> fetches PPD across multiple years in one call and row-binds.</li>
 <li>
-<code><a href="../reference/ukh_ppd_transaction.html">ukh_ppd_transaction()</a></code> looks up a single transaction by its GUID via the Land Registry linked-data REST API.</li>
+<code>ukh_ppd_transaction()</code> looks up a single transaction by its GUID via the Land Registry linked-data REST API.</li>
 <li>
 <code><a href="../reference/ukh_ppd_address.html">ukh_ppd_address()</a></code> looks up transactions by postcode via the address lookup endpoint, avoiding the full yearly download.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="energy-performance-certificates-mhclg-0-1-0">Energy Performance Certificates (MHCLG)<a class="anchor" aria-label="anchor" href="#energy-performance-certificates-mhclg-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_set_key()</a></code> stores EPC API credentials for the session.</li>
+<code>ukh_epc_set_key()</code> stores EPC API credentials for the session.</li>
 <li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_search()</a></code> queries certificates with filters (postcode, local authority, property type, energy rating, built form, date range). Pagination handled automatically via <code>search-after</code> tokens. Supports <code>type = "domestic"</code> (default), <code>"non-domestic"</code>, and <code>"display"</code>.</li>
+<code>ukh_epc_search()</code> queries certificates with filters (postcode, local authority, property type, energy rating, built form, date range). Pagination handled automatically via <code>search-after</code> tokens. Supports <code>type = "domestic"</code> (default), <code>"non-domestic"</code>, and <code>"display"</code>.</li>
 <li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_certificate()</a></code> fetches a single certificate with all 90+ fields plus improvement recommendations.</li>
+<code>ukh_epc_certificate()</code> fetches a single certificate with all 90+ fields plus improvement recommendations.</li>
 <li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_summary()</a></code> returns the distribution of energy ratings (A-G) for a local authority.</li>
+<code>ukh_epc_summary()</code> returns the distribution of energy ratings (A-G) for a local authority.</li>
 <li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_bulk()</a></code> downloads and extracts the per-LA bulk ZIP.</li>
+<code>ukh_epc_bulk()</code> downloads and extracts the per-LA bulk ZIP.</li>
 <li>
-<code><a href="../reference/ukhousing-defunct.html">ukh_epc_recommendations_summary()</a></code> aggregates improvement recommendations across a local authority.</li>
+<code>ukh_epc_recommendations_summary()</code> aggregates improvement recommendations across a local authority.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="planning-data-digital-land-0-1-0">Planning data (Digital Land)<a class="anchor" aria-label="anchor" href="#planning-data-digital-land-0-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/ukh_planning.html">ukh_planning()</a></code> queries planning.data.gov.uk for brownfield land, planning applications, local plans, conservation areas, listed buildings, and more. Supports <code>format = "sf"</code> to return simple features for GeoJSON-capable datasets (requires the <code>sf</code> package, declared in Suggests).</li>
 <li>
-<code><a href="../reference/ukh_planning_datasets.html">ukh_planning_datasets()</a></code> lists all 100+ available datasets.</li>
+<code>ukh_planning_datasets()</code> lists all 100+ available datasets.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="ons-0-1-0">ONS<a class="anchor" aria-label="anchor" href="#ons-0-1-0"></a></h3>
@@ -197,7 +239,7 @@
 <div class="section level3">
 <h3 id="advanced-0-1-0">Advanced<a class="anchor" aria-label="anchor" href="#advanced-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ukh_sparql.html">ukh_sparql()</a></code> runs an arbitrary SPARQL query against the Land Registry endpoint (HPI + PPD) or the Open Data Communities endpoint (300+ MHCLG housing-market datasets).</li>
+<code>ukh_sparql()</code> runs an arbitrary SPARQL query against the Land Registry endpoint (HPI + PPD) or the Open Data Communities endpoint (300+ MHCLG housing-market datasets).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="helpers-0-1-0">Helpers<a class="anchor" aria-label="anchor" href="#helpers-0-1-0"></a></h3>
@@ -206,7 +248,7 @@
 <li>
 <code><a href="../reference/ukh_clear_cache.html">ukh_clear_cache()</a></code> empties the local download cache.</li>
 <li>
-<code><a href="../reference/ukh_cache_info.html">ukh_cache_info()</a></code> reports what is cached and how much space it uses.</li>
+<code>ukh_cache_info()</code> reports what is cached and how much space it uses.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
