@@ -2,7 +2,7 @@
 % Please edit documentation in R/ppd.R
 \name{ukh_ppd}
 \alias{ukh_ppd}
-\title{Price Paid Data: homes sold in a year}
+\title{Price Paid Data: sales in a year}
 \source{
 HM Land Registry, Price Paid Data.
 \url{https://www.gov.uk/guidance/about-the-price-paid-data}
@@ -31,7 +31,7 @@ a district (\code{"E1"}) or an area (\code{"E"}). \code{"E1"} finds E1 and E1W, 
 \item{property_type}{\code{"detached"}, \code{"semi"}, \code{"terraced"}, \code{"flat"} or
 \code{"other"}.}
 
-\item{category}{\code{"A"} for single homes sold at full value; \code{"B"} for the rest:
+\item{category}{\code{"A"} for a single home sold for value; \code{"B"} for the rest:
 repossessions, buy-to-let purchases that can be identified by a mortgage, sales
 to companies and other bodies, and every property of type "other". Both by
 default. Category B has been recorded only since October 2013. The House Price
@@ -50,14 +50,18 @@ deed), \code{postcode}, \code{property_type} (D, S, T, F or O), \code{new_build}
 B) and \code{record_status}. If nothing matches, a warning and no rows.
 }
 \description{
-The homes sold in England and Wales in one year, from HM Land Registry's Price
+The property sales of one year in England and Wales, from HM Land Registry's Price
 Paid Data. Choose a council, a postcode or a type of property, or leave these out
 for every sale. The data start in 1995.
 }
 \details{
+Most sales are of homes. Land, shops and other property have the type \code{"other"}.
+The data leave out Right to Buy sales at a discount, gifts, compulsory purchases
+and leases of seven years or less.
+
 The first call for a year downloads the whole of England and Wales for that
-year: 110 to 240 MB, 0.6 to 1.3 million sales, and about 1 GB of memory while R
-reads it. Later calls read the saved copy, which takes about 10 seconds. For one
+year: 110 to 240 MB, 0.6 to 1.4 million sales, and up to about 1 GB of memory while
+R reads it. Later calls read the saved copy, which takes about 10 seconds. For one
 postcode, \code{\link[=ukh_ppd_address]{ukh_ppd_address()}} needs no download.
 
 The latest two months are incomplete, because sales reach the data only when
@@ -87,12 +91,12 @@ Hills) and Gloucester (Stroud) the figure is 13 to 14 per cent.
 }
 
 \section{Using the data}{
-Land Registry asks anyone who publishes Price Paid Data to add: "Contains HM Land
+If you use or publish Price Paid Data, Land Registry requires: "Contains HM Land
 Registry data © Crown copyright and database right 2021. This data is licensed
 under the Open Government Licence v3.0."
 
-That licence does not cover the address columns, from \code{postcode} and \code{paon} to
-\code{county}, which rest on Royal Mail and Ordnance Survey data. They may be used for
+That licence does not cover the address columns (\code{postcode}, and \code{paon} to
+\code{county}), which rest on Royal Mail and Ordnance Survey data. They may be used for
 personal or non-commercial purposes, and to show residential property prices. For
 anything else,
 \href{https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads}{Royal Mail's permission}

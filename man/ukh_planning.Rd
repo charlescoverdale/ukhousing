@@ -4,7 +4,8 @@
 \alias{ukh_planning}
 \title{Planning records for England}
 \source{
-Ministry of Housing, Communities and Local Government, Planning Data.
+Ministry of Housing, Communities and Local Government, Planning Data. If you
+publish the records, the page of each dataset gives the credit to print.
 \url{https://www.planning.data.gov.uk/}
 }
 \usage{
@@ -13,8 +14,9 @@ ukh_planning(dataset, la = NULL, limit = 1000)
 \arguments{
 \item{dataset}{Name of the dataset, such as \code{"conservation-area"},
 \code{"brownfield-land"}, \code{"listed-building"}, \code{"article-4-direction-area"},
-\code{"tree-preservation-zone"} or \code{"flood-risk-zone"}. All the names are at
-\url{https://www.planning.data.gov.uk/dataset/}.}
+\code{"tree-preservation-zone"} or \code{"flood-risk-zone"}. They are listed at
+\url{https://www.planning.data.gov.uk/dataset/}. Follow a link: the name is the last
+part of the address.}
 
 \item{la}{One planning authority: the name (\code{"Westminster"}, \code{"Kent"},
 \code{"Peak District"}) or GSS code (\code{"E09000033"}) of a council, county or national
@@ -39,9 +41,10 @@ from councils and national bodies: conservation areas, brownfield land, listed
 buildings, tree preservation zones, flood risk zones and others.
 }
 \details{
-Coverage varies. Some datasets are complete for England; others hold only the
-councils that have supplied them so far, and about half are still empty. No
-records for a council does not mean that it has none.
+Coverage varies. Many datasets hold only the councils that have supplied them so
+far, and the site warns that its data may not cover all of England. No records for
+a council does not mean that it has none. The conservation areas also contain some
+duplicates, which the site says it is working on.
 
 For a map, the \pkg{sf} package reads the shapes. Use \code{geometry} for areas and
 \code{point} for datasets that hold points only, such as \code{"brownfield-land"}:

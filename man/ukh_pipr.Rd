@@ -34,12 +34,14 @@ Figures that the ONS does not publish are \code{NA}.
 }
 \description{
 Average rents, the rent index and the change in rents each month since January
-2015, from the Office for National Statistics' Price Index of Private Rents.
+2015, from the Office for National Statistics' Price Index of Private Rents. The ONS
+calls these official statistics in development.
 }
 \section{Areas}{
 The UK, Great Britain, the four countries, the English regions, and local areas.
-In England and Wales these are councils. In Scotland (18) and Northern Ireland
-(8) they are rental market areas, which are groups of councils. The ONS gives
+In England and Wales these are councils: all but the City of London and the Isles
+of Scilly, which have no figures. In Scotland (18) and Northern Ireland (8) they
+are rental market areas, which do not always match councils. The ONS gives
 Northern Ireland's rental market areas no code, so \code{gss_code} is \code{NA} for them:
 pick them by \code{region}.
 }

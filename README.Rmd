@@ -14,10 +14,9 @@ options(width = 100)
 library(ukhousing)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
 
-# How many of the planning datasets have anything in them.
+# The site's page of datasets lists the ones that have records.
 planning <- jsonlite::fromJSON("https://www.planning.data.gov.uk/dataset.json")$datasets
-empty <- mean(planning$`entity-count` == 0)
-stopifnot(empty > 0.45, empty < 0.55)
+planning <- planning[planning$`entity-count` > 0, ]
 
 somerset <- ukh_ppd(2022, la = "Somerset")
 stopifnot(length(setdiff(somerset$district, "SOMERSET")) == 4)
@@ -33,16 +32,16 @@ Download UK house prices, individual property sales, private rents and planning 
 
 ## The UK has world-class housing data. It is also a mess.
 
-The UK publishes some of the richest housing data anywhere in the world. Almost every home sold in England and Wales since 1995 is on the public record, with its price and address. House prices go back to 1968. Rents, conservation areas and listed buildings are free as well, and none of it needs a password.
+The UK publishes some of the richest housing data anywhere in the world. Most homes sold in England and Wales since 1995 are on the public record, with their price and address. House prices go back to 1968. Rents, conservation areas and listed buildings are free as well, and none of it needs a password.
 
 The catch is that the data are scattered across publishers, each with its own format and quirks:
 
 - **HM Land Registry's Price Paid Data** come as large CSV files with no header row, 110 to 240 MB for each year
 - **The UK House Price Index** gives the last 12 months unless told otherwise
 - **ONS private rents** come as a workbook at an address that changes each month
-- **planning.data.gov.uk** lists `r nrow(planning)` datasets, and about half of them are still empty
+- **planning.data.gov.uk** has `r nrow(planning)` datasets, and warns that they may not cover all of England yet
 
-Then councils themselves keep changing. Somerset became one council in April 2023, and sales registered before that are filed under four districts that no longer exist. Search the 2022 file for "SOMERSET" and you find `r fmt(sum(somerset$district == "SOMERSET"))` sales. There were `r fmt(nrow(somerset))`.
+Then councils themselves keep changing. Somerset became one council in April 2023, and sales registered before that are filed under districts that no longer exist. Look for "SOMERSET" in the district column of the 2022 file and you find `r fmt(sum(somerset$district == "SOMERSET"))` sales. With the four districts it replaced there were `r fmt(nrow(somerset))`.
 
 `ukhousing` puts all of this behind a few functions. It finds the current file, saves it, adds the sales of abolished districts to today's councils, and returns a data frame.
 
@@ -111,7 +110,7 @@ An average hides what was sold. Price Paid Data lists single sales, so you can s
 
 ```{r}
 # D detached, S semi-detached, T terraced, F flat. Category A leaves out
-# repossessions, sales to companies and most buy-to-lets.
+# repossessions, sales to companies and buy-to-lets known from their mortgage.
 manchester <- ukh_ppd(2024, la = "Manchester", category = "A")
 sunderland <- ukh_ppd(2024, la = "Sunderland", category = "A")
 
@@ -152,7 +151,7 @@ The last column is the rise in rents over five years. It is largest in `r sub(",
 
 ### 4. Where is building restricted?
 
-Planning rules are data too. In a conservation area, for example, demolishing a building [generally needs planning permission](https://www.planningportal.co.uk/permission/responsibilities/other-permissions-you-may-require/conservation-areas). The shapes come as text that the [sf](https://CRAN.R-project.org/package=sf) package turns into a map:
+Planning rules are data too. In a conservation area, for example, demolishing a building of 115 cubic metres or more [generally needs planning permission](https://www.planningportal.co.uk/permission/responsibilities/other-permissions-you-may-require/conservation-areas). The shapes come as text that the [sf](https://CRAN.R-project.org/package=sf) package turns into a map:
 
 ```{r planning, fig.width = 8, fig.height = 5.6, dpi = 150, fig.cap = "", fig.alt = "Map of the conservation areas in Westminster"}
 areas <- ukh_planning("conservation-area", la = "Westminster")
@@ -215,9 +214,9 @@ Coverage varies a lot between councils, so an empty answer does not mean that a 
 
 - **Saved files.** Downloads are kept in `tools::R_user_dir("ukhousing", "cache")`. Once a copy is a week old, the next call checks for a new release. `refresh = TRUE` checks now, `options(ukhousing.cache_max_age = 30)` waits longer, and `options(ukhousing.cache_dir = "path")` saves elsewhere
 - **When a site is down,** you get the saved copy and a warning with its date
-- **The latest months change.** Sales take from two weeks to two months to be registered, so the last two months of single sales are incomplete, and the latest index figures are revised
+- **The latest months change.** Sales usually take two weeks to two months to be registered, so the last two months of single sales are incomplete, and the latest index figures are revised
 - **An average price is not the mean price paid.** The House Price Index allows for the mix of homes sold. `ukh_ppd()` gives the prices themselves
-- **Several years of sales:** `do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))`. Reading a year takes about 1 GB of memory
+- **Several years of sales:** `do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))`. Reading a year takes up to about 1 GB of memory
 - **Planning records** stop at 10,000 for each call, which is the service's limit. A warning says when there are more, and where to download them all
 
 ## Academic references
@@ -233,7 +232,7 @@ Coverage varies a lot between councils, so an empty answer does not mean that a 
 | [boe](https://github.com/charlescoverdale/boe) | Mortgage rates and approvals from the Bank of England |
 | [hmrc](https://github.com/charlescoverdale/hmrc) | Stamp duty receipts and property transactions from HM Revenue and Customs |
 | [obr](https://github.com/charlescoverdale/obr) | Official forecasts for the economy and public finances |
-| [inflateR](https://github.com/charlescoverdale/inflateR) | House prices in real terms |
+| [inflateR](https://github.com/charlescoverdale/inflateR) | Adjustment for inflation, to put house prices in real terms |
 | [sf](https://CRAN.R-project.org/package=sf) | Maps of the planning records |
 
 ## Licence
@@ -241,6 +240,8 @@ Coverage varies a lot between councils, so an empty answer does not mean that a 
 The package is under the MIT licence. The sources publish under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/), and each function's help page names its source. The addresses in Price Paid Data are an exception: they include Royal Mail and Ordnance Survey data, which may be used for personal or non-commercial purposes and to show residential property prices, but not otherwise without permission. See `?ukh_ppd`.
 
 Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0.
+
+The map of conservation areas: © Historic England `r format(Sys.Date(), "%Y")`. Contains Ordnance Survey data © Crown copyright and database right `r format(Sys.Date(), "%Y")`. The Historic England GIS Data contained in this material was obtained on `r trimws(format(Sys.Date(), "%e %B %Y"))`. The most publicly available up to date Historic England GIS Data can be obtained from [HistoricEngland.org.uk](https://historicengland.org.uk/).
 
 Please report problems at [GitHub Issues](https://github.com/charlescoverdale/ukhousing/issues).
 

@@ -64,12 +64,12 @@ A data frame with one row per month, in date order:
 - `date`: First day of the month.
 - `region`: Land Registry's short name for the area.
 - `hpi`: House price index, January 2023 = 100.
-- `avg_price`: Average price, GBP. It is adjusted for the mix of homes sold, so it is not the mean of the prices paid.
+- `avg_price`: Average price, GBP. It is a geometric mean, adjusted for the mix of homes sold, so it is not the mean of the prices paid.
 - `pct_change_monthly, pct_change_annual`: Change in the price, per cent.
 - `sales_volume`: Number of sales.
 - `avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat`: Average price by type of property, GBP.
 - `avg_price_cash, avg_price_mortgage, avg_price_new_build, avg_price_existing, avg_price_first_time_buyer, avg_price_former_owner`: Average price by type of buyer and by age of the property, GBP.
-- `frequency`: `"monthly"` or `"quarterly"`.
+- `frequency`: `"monthly"` or `"quarterly"`, as Land Registry labels it.
 
 A period with no data gives a warning and no rows.
 
@@ -132,7 +132,7 @@ options(op)
 
 **Private rents**
 
-Average rents, the rent index and the change in rents each month since January 2015, from the Office for National Statistics' Price Index of Private Rents.
+Average rents, the rent index and the change in rents each month since January 2015, from the Office for National Statistics' Price Index of Private Rents. The ONS calls these official statistics in development.
 
 **Usage**
 
@@ -186,7 +186,7 @@ ukh_planning(dataset, la = NULL, limit = 1000)
 
 **Arguments**
 
-- `dataset`: Name of the dataset, such as `"conservation-area"`, `"brownfield-land"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"` or `"flood-risk-zone"`. All the names are at https://www.planning.data.gov.uk/dataset/.
+- `dataset`: Name of the dataset, such as `"conservation-area"`, `"brownfield-land"`, `"listed-building"`, `"article-4-direction-area"`, `"tree-preservation-zone"` or `"flood-risk-zone"`. They are listed at https://www.planning.data.gov.uk/dataset/. Follow a link: the name is the last part of the address.
 - `la`: One planning authority: the name (`"Westminster"`, `"Kent"`, `"Peak District"`) or GSS code (`"E09000033"`) of a council, county or national park. It means the authority that supplied the record, not the place: the records of a county council do not include those of its districts, and records from national bodies, such as listed buildings, are not under any council.
 - `limit`: The most records to return: 1,000 by default, and no more than the 10,000 that the service allows. A warning says when there are more.
 
@@ -209,9 +209,9 @@ options(op)
 
 ## `ukh_ppd()`
 
-**Price Paid Data: homes sold in a year**
+**Price Paid Data: sales in a year**
 
-The homes sold in England and Wales in one year, from HM Land Registry's Price Paid Data. Choose a council, a postcode or a type of property, or leave these out for every sale. The data start in 1995.
+The property sales of one year in England and Wales, from HM Land Registry's Price Paid Data. Choose a council, a postcode or a type of property, or leave these out for every sale. The data start in 1995.
 
 **Usage**
 
@@ -232,7 +232,7 @@ ukh_ppd(
 - `la`: Councils: names (`"Westminster"`, `"Somerset"`), GSS codes (`"E06000066"`) or names of old districts (`"Mendip"`). For a county or for London, leave it out and use the `county` column.
 - `postcode`: Postcodes, in full (`"E1 6AN"`) or in part: a sector (`"E1 6"`), a district (`"E1"`) or an area (`"E"`). `"E1"` finds E1 and E1W, not E10 to E18.
 - `property_type`: `"detached"`, `"semi"`, `"terraced"`, `"flat"` or `"other"`.
-- `category`: `"A"` for single homes sold at full value; `"B"` for the rest: repossessions, buy-to-let purchases that can be identified by a mortgage, sales to companies and other bodies, and every property of type "other". Both by default. Category B has been recorded only since October 2013. The House Price Index counts about the same sales as category A: 755,379 in 2024, against 764,804 in category A and 932,974 in both.
+- `category`: `"A"` for a single home sold for value; `"B"` for the rest: repossessions, buy-to-let purchases that can be identified by a mortgage, sales to companies and other bodies, and every property of type "other". Both by default. Category B has been recorded only since October 2013. The House Price Index counts about the same sales as category A: 755,379 in 2024, against 764,804 in category A and 932,974 in both.
 - `refresh`: `TRUE` to download again. Otherwise a saved copy is used for a week, or for `getOption("ukhousing.cache_max_age")` days if you set that.
 
 **Returns**

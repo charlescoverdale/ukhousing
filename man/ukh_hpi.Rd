@@ -28,8 +28,8 @@ A data frame with one row per month, in date order:
 \item{date}{First day of the month.}
 \item{region}{Land Registry's short name for the area.}
 \item{hpi}{House price index, January 2023 = 100.}
-\item{avg_price}{Average price, GBP. It is adjusted for the mix of homes
-sold, so it is not the mean of the prices paid.}
+\item{avg_price}{Average price, GBP. It is a geometric mean, adjusted for the
+mix of homes sold, so it is not the mean of the prices paid.}
 \item{pct_change_monthly, pct_change_annual}{Change in the price, per cent.}
 \item{sales_volume}{Number of sales.}
 \item{avg_price_detached, avg_price_semi, avg_price_terraced, avg_price_flat}{
@@ -37,7 +37,7 @@ Average price by type of property, GBP.}
 \item{avg_price_cash, avg_price_mortgage, avg_price_new_build, avg_price_existing,
 avg_price_first_time_buyer, avg_price_former_owner}{Average price by type of
 buyer and by age of the property, GBP.}
-\item{frequency}{\code{"monthly"} or \code{"quarterly"}.}
+\item{frequency}{\code{"monthly"} or \code{"quarterly"}, as Land Registry labels it.}
 }
 A period with no data gives a warning and no rows.
 }
@@ -52,6 +52,8 @@ for one area, from the UK House Price Index.
    England, Wales \tab April 1968 \tab January 1995 \cr
    Scotland \tab April 1968 \tab January 2004 \cr
    Northern Ireland \tab April 1968 \tab January 2005 \cr
+   Great Britain \tab January 2004 \tab January 2004 \cr
+   England and Wales together \tab January 1995 \tab January 1995 \cr
    English regions \tab April 1968, but April 1992 for the North East, South East and East of England, and January 1995 for the North West \tab January 1995 \cr
    Counties and councils, England and Wales \tab January 1995 \tab January 1995 \cr
    Councils, Scotland \tab January 2004 \tab January 2004 \cr
@@ -67,15 +69,18 @@ first-time buyers in Scotland; there are none for the UK or Northern Ireland.
 
 \section{Reading the figures}{
 \itemize{
+\item Nothing is adjusted for the season or for inflation.
 \item Some prices are quarterly, and the same figure is repeated in each of the
-three months: Northern Ireland, the UK before 2002, England, Wales and the
-English regions before 1995, and Scotland before 2004. \code{frequency} says
-which. Northern Ireland's number of sales in a month is a third of the
-quarter's.
+three months: Northern Ireland before 2002 and from 2005, the UK and Scotland
+before 2002, and England, Wales and the English regions before 1995.
+Northern Ireland's number of sales in a month is a third of the quarter's.
+\item \code{frequency} is Land Registry's own label. It also says "quarterly" for two
+series with a new figure every month: Scotland in 2002 and 2003, and England
+and Wales together from 1995 to 2001.
 \item Prices for areas smaller than a region are averages of three months.
-\item The latest two months have no number of sales or new-build price. Land
-Registry holds them back because many sales are not yet registered. The latest
-prices are revised for the same reason.
+\item The latest two months have no number of sales, and no price for new or existing
+homes. Land Registry holds them back because many sales are not yet registered.
+Prices are revised for a year for the same reason.
 }
 }
 

@@ -1,7 +1,7 @@
 # Build the table of Price Paid district names stored in R/sysdata.rda.
 #
 # Every Price Paid record keeps the name its district had when the sale was
-# registered. Somerset's sales before 2022 are under Mendip, Sedgemoor, South
+# registered. Somerset's sales registered before April 2023 are under Mendip, Sedgemoor, South
 # Somerset, Taunton Deane, West Somerset, and Somerset West and Taunton. This
 # table maps every district name to the council that covers the area now, so that
 # ukh_ppd(la = "Somerset") can find them.

@@ -4,9 +4,10 @@
 #' from councils and national bodies: conservation areas, brownfield land, listed
 #' buildings, tree preservation zones, flood risk zones and others.
 #'
-#' Coverage varies. Some datasets are complete for England; others hold only the
-#' councils that have supplied them so far, and about half are still empty. No
-#' records for a council does not mean that it has none.
+#' Coverage varies. Many datasets hold only the councils that have supplied them so
+#' far, and the site warns that its data may not cover all of England. No records for
+#' a council does not mean that it has none. The conservation areas also contain some
+#' duplicates, which the site says it is working on.
 #'
 #' For a map, the \pkg{sf} package reads the shapes. Use `geometry` for areas and
 #' `point` for datasets that hold points only, such as `"brownfield-land"`:
@@ -14,8 +15,9 @@
 #'
 #' @param dataset Name of the dataset, such as `"conservation-area"`,
 #'   `"brownfield-land"`, `"listed-building"`, `"article-4-direction-area"`,
-#'   `"tree-preservation-zone"` or `"flood-risk-zone"`. All the names are at
-#'   <https://www.planning.data.gov.uk/dataset/>.
+#'   `"tree-preservation-zone"` or `"flood-risk-zone"`. They are listed at
+#'   <https://www.planning.data.gov.uk/dataset/>. Follow a link: the name is the last
+#'   part of the address.
 #' @param la One planning authority: the name (`"Westminster"`, `"Kent"`,
 #'   `"Peak District"`) or GSS code (`"E09000033"`) of a council, county or national
 #'   park. It means the authority that supplied the record, not the place: the
@@ -31,7 +33,8 @@
 #'   `quality`. The others depend on the dataset. If there is nothing, a warning and
 #'   no rows.
 #'
-#' @source Ministry of Housing, Communities and Local Government, Planning Data.
+#' @source Ministry of Housing, Communities and Local Government, Planning Data. If you
+#'   publish the records, the page of each dataset gives the credit to print.
 #'   \url{https://www.planning.data.gov.uk/}
 #'
 #' @export
@@ -78,7 +81,7 @@ ukh_planning <- function(dataset, la = NULL, limit = 1000) {
     total <- paste(if (isTRUE(page$count_is_capped)) "more than", format(page$count, big.mark = ","))
     all <- paste0("https://files.planning.data.gov.uk/dataset/", dataset, ".csv")
     cli_warn(c("These are the first {format(n, big.mark = ',')} of {trimws(total)} {.val {dataset}} records{from}.",
-               "i" = "Raise {.arg limit} (up to 10,000), choose one council with {.arg la}, or download them all from {.url {all}}."))
+               "i" = "Raise {.arg limit} (up to 10,000), choose one council with {.arg la} if councils supply them, or download them all from {.url {all}}."))
   }
   .planning_table(items)
 }

@@ -58,7 +58,7 @@ These faults are in version 0.2.1:
   them. For an old district alone, ask for it by name.
 
 * `ukh_ppd(postcode = "E1")` also returned E10 to E18: 7,378 sales in 2024, of which
-  787 are in E1. A full postcode without its space (`"SW1A1AA"`) found nothing.
+  787 are in E1 (E1W included). A full postcode without its space (`"SW1A1AA"`) found nothing.
 
 * `ukh_ppd(la = )` found nothing for councils whose official name differs from Land
   Registry's ("Bristol, City of", "St. Helens", "Telford and Wrekin", "Rhondda Cynon

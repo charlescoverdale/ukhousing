@@ -22,10 +22,10 @@ planning records from their official sources into R.
 ## The UK has world-class housing data. It is also a mess.
 
 The UK publishes some of the richest housing data anywhere in the world.
-Almost every home sold in England and Wales since 1995 is on the public
-record, with its price and address. House prices go back to 1968. Rents,
-conservation areas and listed buildings are free as well, and none of it
-needs a password.
+Most homes sold in England and Wales since 1995 are on the public
+record, with their price and address. House prices go back to 1968.
+Rents, conservation areas and listed buildings are free as well, and
+none of it needs a password.
 
 The catch is that the data are scattered across publishers, each with
 its own format and quirks:
@@ -36,13 +36,14 @@ its own format and quirks:
   otherwise
 - **ONS private rents** come as a workbook at an address that changes
   each month
-- **planning.data.gov.uk** lists 227 datasets, and about half of them
-  are still empty
+- **planning.data.gov.uk** has 113 datasets, and warns that they may not
+  cover all of England yet
 
 Then councils themselves keep changing. Somerset became one council in
-April 2023, and sales registered before that are filed under four
-districts that no longer exist. Search the 2022 file for “SOMERSET” and
-you find 2,848 sales. There were 11,745.
+April 2023, and sales registered before that are filed under districts
+that no longer exist. Look for “SOMERSET” in the district column of the
+2022 file and you find 2,848 sales. With the four districts it replaced
+there were 11,745.
 
 `ukhousing` puts all of this behind a few functions. It finds the
 current file, saves it, adds the sales of abolished districts to today’s
@@ -121,7 +122,7 @@ you can split them by type of home:
 
 ``` r
 # D detached, S semi-detached, T terraced, F flat. Category A leaves out
-# repossessions, sales to companies and most buy-to-lets.
+# repossessions, sales to companies and buy-to-lets known from their mortgage.
 manchester <- ukh_ppd(2024, la = "Manchester", category = "A")
 sunderland <- ukh_ppd(2024, la = "Sunderland", category = "A")
 
@@ -165,7 +166,8 @@ Manchester, at 44.2 per cent.
 ### 4. Where is building restricted?
 
 Planning rules are data too. In a conservation area, for example,
-demolishing a building [generally needs planning
+demolishing a building of 115 cubic metres or more [generally needs
+planning
 permission](https://www.planningportal.co.uk/permission/responsibilities/other-permissions-you-may-require/conservation-areas).
 The shapes come as text that the
 [sf](https://CRAN.R-project.org/package=sf) package turns into a map:
@@ -240,15 +242,15 @@ that a place has no such areas.
   `options(ukhousing.cache_dir = "path")` saves elsewhere
 - **When a site is down,** you get the saved copy and a warning with its
   date
-- **The latest months change.** Sales take from two weeks to two months
-  to be registered, so the last two months of single sales are
+- **The latest months change.** Sales usually take two weeks to two
+  months to be registered, so the last two months of single sales are
   incomplete, and the latest index figures are revised
 - **An average price is not the mean price paid.** The House Price Index
   allows for the mix of homes sold. `ukh_ppd()` gives the prices
   themselves
 - **Several years of sales:**
   `do.call(rbind, lapply(2021:2024, ukh_ppd, la = "Leeds"))`. Reading a
-  year takes about 1 GB of memory
+  year takes up to about 1 GB of memory
 - **Planning records** stop at 10,000 for each call, which is the
   service’s limit. A warning says when there are more, and where to
   download them all
@@ -277,7 +279,7 @@ that a place has no such areas.
 | [boe](https://github.com/charlescoverdale/boe) | Mortgage rates and approvals from the Bank of England |
 | [hmrc](https://github.com/charlescoverdale/hmrc) | Stamp duty receipts and property transactions from HM Revenue and Customs |
 | [obr](https://github.com/charlescoverdale/obr) | Official forecasts for the economy and public finances |
-| [inflateR](https://github.com/charlescoverdale/inflateR) | House prices in real terms |
+| [inflateR](https://github.com/charlescoverdale/inflateR) | Adjustment for inflation, to put house prices in real terms |
 | [sf](https://CRAN.R-project.org/package=sf) | Maps of the planning records |
 
 ## Licence
@@ -293,6 +295,13 @@ See `?ukh_ppd`.
 
 Contains HM Land Registry data © Crown copyright and database right
 2021. This data is licensed under the Open Government Licence v3.0.
+
+The map of conservation areas: © Historic England 2026. Contains
+Ordnance Survey data © Crown copyright and database right 2026. The
+Historic England GIS Data contained in this material was obtained on 28
+December 2026. The most publicly available up to date Historic England
+GIS Data can be obtained from
+[HistoricEngland.org.uk](https://historicengland.org.uk/).
 
 Please report problems at [GitHub
 Issues](https://github.com/charlescoverdale/ukhousing/issues).
