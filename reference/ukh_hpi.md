@@ -125,9 +125,9 @@ for the UK or Northern Ireland.
 
 - Numbers of sales are too low for much longer, and grow with each
   release. England had 45,479 sales for August 2025 when that figure
-  first came out, and 69,968 a year later. For March 2025 the first
-  release to show August had four fifths of the sales counted by now. So
-  do not compare `sales_volume` in recent months with a year earlier.
+  first came out, and 69,968 a year later. The same two releases had
+  99,423 and 120,728 for March 2025. So do not compare `sales_volume` in
+  recent months with a year earlier.
 
 ## Examples
 
