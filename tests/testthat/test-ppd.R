@@ -86,6 +86,16 @@ test_that("a year not published yet is explained, and a file with new columns is
   expect_error(quietly(ukh_ppd(2024)), "Could not read the Price Paid file")
 })
 
+test_that("this year and the last come with a message that sales are missing", {
+  serve(function(req) reply_file("pp-2024.csv"))
+  this_year <- as.integer(format(Sys.Date(), "%Y"))
+  expect_message(ukh_ppd(this_year), "are not in the data yet")
+  expect_message(ukh_ppd(this_year - 1), "are not in the data yet")
+  said <- character(0)
+  withCallingHandlers(ukh_ppd(2021), message = function(m) said <<- c(said, conditionMessage(m)))
+  expect_false(any(grepl("not in the data yet", said)))
+})
+
 # Two sales as Land Registry's service returns them, the first of them twice.
 sale <- function(...) {
   x <- list(

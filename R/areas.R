@@ -60,6 +60,10 @@ ukh_regions <- function(tier = "all") {
   far <- utils::adist(key, keys)[1, ] / pmax(nchar(key), nchar(keys))
   ok <- far <= 0.34 | (nzchar(key) & grepl(key, keys, fixed = TRUE))
   near <- utils::head(unique(names[ok][order(far[ok])]), 5)
+  # Everyday names that are spelt nothing like the official one.
+  usual <- c("uk" = "United Kingdom", "gb" = "Great Britain", "britain" = "Great Britain",
+             "greater london" = "London", "hull" = "City of Kingston upon Hull")[key]
+  if (usual %in% names) near <- unname(usual)
   cli_abort(c(
     "{.arg {arg}}: there is nothing called {.val {x}}.",
     "i" = if (length(near)) "Did you mean {.or {.val {near}}}?",

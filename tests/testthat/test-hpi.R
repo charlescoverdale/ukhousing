@@ -72,6 +72,11 @@ test_that("every area is found by name, code and short name, and a wrong one get
   asked <- serve()
   expect_error(ukh_hpi("Westminister"), "City of Westminster")
   expect_error(ukh_hpi("Mendip"), "now part of Somerset")
+  # Everyday names
+  expect_error(ukh_hpi("UK"), 'Did you mean "United Kingdom"', fixed = TRUE)
+  expect_error(ukh_hpi("GB"), 'Did you mean "Great Britain"', fixed = TRUE)
+  expect_error(ukh_hpi("Greater London"), 'Did you mean "London"', fixed = TRUE)
+  expect_error(ukh_hpi("Hull"), 'Did you mean "City of Kingston upon Hull"', fixed = TRUE)
   for (x in list(1, "", NA_character_, c("Leeds", "York"))) expect_error(ukh_hpi(x), "`region` must be")
   expect_length(asked(), 0)
 })

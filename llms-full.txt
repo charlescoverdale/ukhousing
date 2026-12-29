@@ -132,7 +132,7 @@ options(op)
 
 **Private rents**
 
-Average rents, the rent index and the change in rents each month since January 2015, from the Office for National Statistics' Price Index of Private Rents. The ONS calls these official statistics in development.
+Average rents, the rent index and the change in rents each month since January 2015, from the Office for National Statistics' Price Index of Private Rents. These have been official statistics since 20 May 2026. Before that the ONS called them official statistics in development, as the cover of its workbook still did in December 2026.
 
 **Usage**
 
@@ -232,7 +232,7 @@ ukh_ppd(
 - `la`: Councils: names (`"Westminster"`, `"Somerset"`), GSS codes (`"E06000066"`) or names of old districts (`"Mendip"`). For a county or for London, leave it out and use the `county` column.
 - `postcode`: Postcodes, in full (`"E1 6AN"`) or in part: a sector (`"E1 6"`), a district (`"E1"`) or an area (`"E"`). `"E1"` finds E1 and E1W, not E10 to E18.
 - `property_type`: `"detached"`, `"semi"`, `"terraced"`, `"flat"` or `"other"`.
-- `category`: `"A"` for a single home sold for value; `"B"` for the rest: repossessions, buy-to-let purchases that can be identified by a mortgage, sales to companies and other bodies, and every property of type "other". Both by default. Category B has been recorded only since October 2013. The House Price Index counts about the same sales as category A: 755,379 in 2024, against 764,804 in category A and 932,974 in both.
+- `category`: `"A"` for a single home sold for value; `"B"` for the rest: repossessions, buy-to-let purchases that can be identified by a mortgage, sales to companies and other bodies, and every property of type "other". Both by default. Category B has been recorded only since October 2013, so use `category = "A"` to compare years before and after that. The House Price Index counts about the same sales as category A: 755,379 in 2024, against 764,804 in category A and 932,974 in both.
 - `refresh`: `TRUE` to download again. Otherwise a saved copy is used for a week, or for `getOption("ukhousing.cache_max_age")` days if you set that.
 
 **Returns**

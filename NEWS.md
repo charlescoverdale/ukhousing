@@ -65,6 +65,17 @@ These faults are in version 0.2.1:
   Taf"), or for a GSS code. All English and Welsh councils are now found by either.
   A name that is not a council is an error, with suggestions, before the download.
 
+* `ukh_ppd()` and `ukh_hpi()` now say how incomplete recent numbers of sales are. The
+  help spoke of the latest two months. In fact about a third of a month's sales are
+  still missing four months on, and nearly all sales of new homes. `ukh_ppd()` gives a
+  message for this year and the last.
+
+* The help of `ukh_pipr()` said that private rents were official statistics in
+  development. They have been official statistics since 20 May 2026.
+
+* `"UK"`, `"GB"`, `"Greater London"` and `"Hull"` are still not names in the index, but
+  the error now suggests the right one.
+
 * `ukh_planning()` did not say when there were more records than it returned: 500 of
   382,404 listed buildings, for example. A warning now gives the total, or "more than
   10,000", and says how to get the rest.

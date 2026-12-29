@@ -13,9 +13,15 @@
 #' R reads it. Later calls read the saved copy, which takes about 10 seconds. For one
 #' postcode, [ukh_ppd_address()] needs no download.
 #'
-#' The latest two months are incomplete, because sales reach the data only when
-#' they are registered, usually 2 weeks to 2 months later. Late registrations are
-#' added to the file for the year of the sale.
+#' # Recent sales are missing
+#'
+#' A sale reaches the data only when it is registered, and that can take a year or
+#' more. In December 2026 the file had 49,798 sales for August 2026, against 86,157 for
+#' August 2025. Most of that gap is sales that were not registered yet, not a fall in
+#' the market. New homes take longest: 316 for February 2026, against 5,044 a year
+#' earlier. So do not compare numbers of sales in the last year or so with earlier ones.
+#' Late sales are added to the file for the year of the sale. A message reminds you when
+#' you ask for this year or the last.
 #'
 #' # Councils and old districts
 #'
@@ -64,7 +70,8 @@
 #' @param category `"A"` for a single home sold for value; `"B"` for the rest:
 #'   repossessions, buy-to-let purchases that can be identified by a mortgage, sales
 #'   to companies and other bodies, and every property of type "other". Both by
-#'   default. Category B has been recorded only since October 2013. The House Price
+#'   default. Category B has been recorded only since October 2013, so use
+#'   `category = "A"` to compare years before and after that. The House Price
 #'   Index counts about the same sales as category A: 755,379 in 2024, against
 #'   764,804 in category A and 932,974 in both.
 #' @inheritParams ukh_hpi
@@ -116,6 +123,9 @@ ukh_ppd <- function(year = as.integer(format(Sys.Date(), "%Y")), la = NULL, post
   }
   old <- intersect(old, d$district)
   if (length(old)) cli_inform(c("i" = "Includes sales recorded under {length(old)} old district{?s}: {.val {old}}."))
+  if (year >= this_year - 1) {
+    cli_inform(c("i" = "Many sales of {year} are not in the data yet, above all those of new homes: see {.help ukh_ppd}."))
+  }
   d
 }
 

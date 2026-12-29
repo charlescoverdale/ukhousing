@@ -1,8 +1,10 @@
 #' Private rents
 #'
 #' Average rents, the rent index and the change in rents each month since January
-#' 2015, from the Office for National Statistics' Price Index of Private Rents. The ONS
-#' calls these official statistics in development.
+#' 2015, from the Office for National Statistics' Price Index of Private Rents. These
+#' have been official statistics since 20 May 2026. Before that the ONS called them
+#' official statistics in development, as the cover of its workbook still did in
+#' December 2026.
 #'
 #' # Areas
 #'

@@ -34,7 +34,8 @@ a district (\code{"E1"}) or an area (\code{"E"}). \code{"E1"} finds E1 and E1W, 
 \item{category}{\code{"A"} for a single home sold for value; \code{"B"} for the rest:
 repossessions, buy-to-let purchases that can be identified by a mortgage, sales
 to companies and other bodies, and every property of type "other". Both by
-default. Category B has been recorded only since October 2013. The House Price
+default. Category B has been recorded only since October 2013, so use
+\code{category = "A"} to compare years before and after that. The House Price
 Index counts about the same sales as category A: 755,379 in 2024, against
 764,804 in category A and 932,974 in both.}
 
@@ -63,11 +64,17 @@ The first call for a year downloads the whole of England and Wales for that
 year: 110 to 240 MB, 0.6 to 1.4 million sales, and up to about 1 GB of memory while
 R reads it. Later calls read the saved copy, which takes about 10 seconds. For one
 postcode, \code{\link[=ukh_ppd_address]{ukh_ppd_address()}} needs no download.
-
-The latest two months are incomplete, because sales reach the data only when
-they are registered, usually 2 weeks to 2 months later. Late registrations are
-added to the file for the year of the sale.
 }
+\section{Recent sales are missing}{
+A sale reaches the data only when it is registered, and that can take a year or
+more. In December 2026 the file had 49,798 sales for August 2026, against 86,157 for
+August 2025. Most of that gap is sales that were not registered yet, not a fall in
+the market. New homes take longest: 316 for February 2026, against 5,044 a year
+earlier. So do not compare numbers of sales in the last year or so with earlier ones.
+Late sales are added to the file for the year of the sale. A message reminds you when
+you ask for this year or the last.
+}
+
 \section{Councils and old districts}{
 A sale keeps the name its district had when it was registered. Sales in Somerset
 registered until 2023 are under Mendip, Sedgemoor and other districts that no
