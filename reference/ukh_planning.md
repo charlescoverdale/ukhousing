@@ -76,13 +76,12 @@ try({
 })
 #> ℹ Downloading the list of organisations on planning.data.gov.uk.
 #> ℹ Records supplied by City of Westminster.
-#>                      name designation.date
-#> 1           Regent's Park       1968-12-31
-#> 2              Maida Vale       1996-01-01
-#> 3      Queens Park Estate       1991-01-01
-#> 4 Fisherton Street Estate       1990-11-20
-#> 5            Lisson Grove       1990-11-20
-#> 6           Harley Street       1990-05-14
+#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
+#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
+#> Error : Could not download "conservation-area" from planning.data.gov.uk.
+#> ✖ No answer from www.planning.data.gov.uk: Timeout was reached
+#>   [www.planning.data.gov.uk]:
+#> ℹ Check your internet connection, or try again later.
 options(op)
 # }
 ```
