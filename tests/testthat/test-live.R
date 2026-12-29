@@ -9,7 +9,7 @@ near <- function(x, y) expect_lt(abs(x / y - 1), 0.02)
 # Land Registry's linked data service sometimes refuses GitHub's machines, which says
 # nothing about the package.
 land_registry <- function(x) {
-  tryCatch(q(x), error = function(e) {
+  tryCatch(quietly(x), error = function(e) {
     skip_if(Sys.getenv("CI") == "true" && grepl("HTTP error 403", conditionMessage(e)), "Refused by Land Registry")
     stop(e)
   })
@@ -41,7 +41,7 @@ test_that("Price Paid Data: one postcode", {
 test_that("Price Paid Data: a year", {
   live()
   withr::local_options(ukhousing.cache_dir = withr::local_tempdir())
-  d <- q(ukh_ppd(as.integer(format(Sys.Date() - 90, "%Y"))))
+  d <- quietly(ukh_ppd(as.integer(format(Sys.Date() - 90, "%Y"))))
   recent(d$date, 100)
   # If this fails, councils have been reorganised: run the scripts named above.
   sales <- table(d$district)
@@ -51,7 +51,7 @@ test_that("Price Paid Data: a year", {
 test_that("private rents", {
   live()
   withr::local_options(ukhousing.cache_dir = withr::local_tempdir())
-  d <- q(ukh_pipr())
+  d <- quietly(ukh_pipr())
   near(d$rental_price_gbp[d$region == "Leeds" & d$date == as.Date("2023-01-01")], 990)
   recent(d$date, 100)
 })
@@ -59,7 +59,7 @@ test_that("private rents", {
 test_that("planning records", {
   live()
   withr::local_options(ukhousing.cache_dir = withr::local_tempdir())
-  d <- q(ukh_planning("conservation-area", la = "Westminster"))
+  d <- quietly(ukh_planning("conservation-area", la = "Westminster"))
   expect_gt(nrow(d), 40)
   expect_true("Regent's Park" %in% d$name)
 })

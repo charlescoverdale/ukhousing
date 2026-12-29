@@ -32,7 +32,7 @@ serve <- function(answer = web, env = parent.frame()) {
 }
 
 # The call without its messages.
-q <- function(x) suppressMessages(x)
+quietly <- function(x) suppressMessages(x)
 
 # Nothing is saved in the user's own folder, whatever a test does.
 options(ukhousing.cache_dir = tempfile("ukhousing"))

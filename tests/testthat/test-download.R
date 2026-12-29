@@ -7,7 +7,7 @@ page <- function(req) reply("<!DOCTYPE html><html>We have moved</html>")
 test_that("with no saved copy, a failure is one clear error and nothing is saved", {
   fails <- function(answer, message) {
     serve(answer)
-    expect_error(q(ukh_hpi("Leeds")), message)
+    expect_error(quietly(ukh_hpi("Leeds")), message)
     expect_length(list.files(getOption("ukhousing.cache_dir")), 0)
   }
   fails(down, "No answer from landregistry.data.gov.uk: Could not resolve host")
@@ -15,18 +15,18 @@ test_that("with no saved copy, a failure is one clear error and nothing is saved
   fails(page, "a web page")
   fails(function(req) reply(), "an empty reply")
   serve(down)
-  expect_error(q(ukh_ppd(2024)), "No answer from price-paid-data")
-  expect_error(q(ukh_ppd_address("E1 6AN")), "No answer from")
-  expect_error(q(ukh_pipr()), "No answer from www.ons.gov.uk")
-  expect_error(q(ukh_planning("tree", la = "Leeds")), "No answer from www.planning.data.gov.uk")
+  expect_error(quietly(ukh_ppd(2024)), "No answer from price-paid-data")
+  expect_error(quietly(ukh_ppd_address("E1 6AN")), "No answer from")
+  expect_error(quietly(ukh_pipr()), "No answer from www.ons.gov.uk")
+  expect_error(quietly(ukh_planning("tree", la = "Leeds")), "No answer from www.planning.data.gov.uk")
 })
 
 test_that("an old copy is checked, and used with a warning when there is no new one", {
   asked <- serve()
-  a <- q(ukh_hpi("Leeds"))
+  a <- quietly(ukh_hpi("Leeds"))
   path <- list.files(getOption("ukhousing.cache_dir"), full.names = TRUE)
   expect_equal(basename(path), "hpi_all_leeds.csv")
-  q(ukh_hpi("Leeds"))
+  quietly(ukh_hpi("Leeds"))
   expect_length(asked(), 1)
 
   old <- as.POSIXct("2026-12-06 09:05:00", tz = "UTC")
@@ -36,16 +36,16 @@ test_that("an old copy is checked, and used with a warning when there is no new 
     since <<- req$headers[["If-Modified-Since"]]
     reply(status = 304)
   })
-  expect_equal(q(ukh_hpi("Leeds")), a)
+  expect_equal(quietly(ukh_hpi("Leeds")), a)
   expect_equal(as.character(since), "Sun, 06 Dec 2026 09:05:00 GMT")
   expect_true(difftime(Sys.time(), file.mtime(path), units = "mins") < 5)  # checked today
 
   for (answer in list(down, page)) {
     Sys.setFileTime(path, old)
     httr2::local_mocked_responses(answer)
-    expect_warning(b <- q(ukh_hpi("Leeds")), "saved on 2026-12-06")
+    expect_warning(b <- quietly(ukh_hpi("Leeds")), "saved on 2026-12-06")
     expect_equal(b, a)
-    expect_error(q(ukh_hpi("Leeds", refresh = TRUE)), "Leave out `refresh`")
+    expect_error(quietly(ukh_hpi("Leeds", refresh = TRUE)), "Leave out `refresh`")
   }
   expect_error(ukh_hpi("Leeds", refresh = NA), "`refresh` must be")
   withr::local_options(ukhousing.cache_max_age = "a week")
@@ -67,6 +67,6 @@ test_that("clearing the saved files leaves the user's own alone", {
   dir <- tools::R_user_dir("ukhousing", "cache")
   dir.create(dir, recursive = TRUE)
   file.create(file.path(dir, "file_from_an_old_version.rds"))
-  q(ukh_clear_cache())
+  quietly(ukh_clear_cache())
   expect_length(list.files(dir), 0)
 })

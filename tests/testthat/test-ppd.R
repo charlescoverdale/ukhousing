@@ -2,21 +2,21 @@
 
 test_that("filters agree with a count of the file", {
   serve()
-  d <- q(ukh_ppd(2024))
+  d <- quietly(ukh_ppd(2024))
   expect_equal(dim(d), c(241, 16))
   expect_equal(vapply(d[c("price", "date", "district")], function(v) class(v)[1], ""),
                c(price = "numeric", date = "Date", district = "character"))
   expect_equal(sum(is.na(d$postcode)), 3)
-  n <- function(...) nrow(q(ukh_ppd(2024, ...)))
+  n <- function(...) nrow(quietly(ukh_ppd(2024, ...)))
   expect_equal(n(category = "A"), 128)
   expect_equal(n(property_type = "detached"), 44)
-  expect_equal(sort(q(ukh_ppd(2024, la = "Westminster", category = "A"))$price),
+  expect_equal(sort(quietly(ukh_ppd(2024, la = "Westminster", category = "A"))$price),
                c(6e5, 12e5, 27e5, 315e4, 375e4, 41e5, 525e4, 12e6))
 })
 
 test_that("a postcode district does not run into its neighbours", {
   serve()
-  pc <- function(x) q(ukh_ppd(2024, postcode = x))$postcode
+  pc <- function(x) quietly(ukh_ppd(2024, postcode = x))$postcode
   expect_setequal(pc("E1"), c("E1 4AA", "E1 3AA", "E1 1AA", "E1 5AA", grep("^E1W ", pc("E"), value = TRUE)))
   expect_length(pc("E1"), 10)
   expect_length(pc("E1W"), 5)
@@ -35,12 +35,12 @@ test_that("a council includes the districts it replaced, and says so", {
   expect_message(somerset <- ukh_ppd(2021, la = "Somerset"), "4 old districts.*MENDIP")
   expect_equal(c(table(somerset$district)),
                c(MENDIP = 6, SEDGEMOOR = 5, "SOMERSET WEST AND TAUNTON" = 2, "SOUTH SOMERSET" = 6))
-  expect_equal(q(ukh_ppd(2021, la = "E06000066")), somerset)
+  expect_equal(quietly(ukh_ppd(2021, la = "E06000066")), somerset)
   # An old name is that district alone, and North Somerset is another council.
-  expect_equal(unique(q(ukh_ppd(2021, la = "Mendip"))$district), "MENDIP")
-  expect_equal(unique(q(ukh_ppd(2021, la = "North Somerset"))$district), "NORTH SOMERSET")
-  expect_warning(none <- q(ukh_ppd(2024, la = "Mendip")), "before it was replaced")
-  expect_equal(none, q(ukh_ppd(2024))[0, ])
+  expect_equal(unique(quietly(ukh_ppd(2021, la = "Mendip"))$district), "MENDIP")
+  expect_equal(unique(quietly(ukh_ppd(2021, la = "North Somerset"))$district), "NORTH SOMERSET")
+  expect_warning(none <- quietly(ukh_ppd(2024, la = "Mendip")), "before it was replaced")
+  expect_equal(none, quietly(ukh_ppd(2024))[0, ])
 })
 
 test_that("every council is found by its name, its code and Land Registry's name for it", {
@@ -80,10 +80,10 @@ test_that("arguments are checked before anything is downloaded", {
 test_that("a year not published yet is explained, and a file with new columns is refused", {
   serve()
   this_year <- as.integer(format(Sys.Date(), "%Y"))
-  expect_error(q(ukh_ppd(this_year)), "may not be published yet")
+  expect_error(quietly(ukh_ppd(this_year)), "may not be published yet")
   file <- readLines(fixture("pp-2024.csv"))
   serve(function(req) reply(paste(sub("^(\"[^\"]*\",\"[^\"]*\",)", "\\1\"new\",", file), collapse = "\n")))
-  expect_error(q(ukh_ppd(2024)), "Could not read the Price Paid file")
+  expect_error(quietly(ukh_ppd(2024)), "Could not read the Price Paid file")
 })
 
 # Two sales as Land Registry's service returns them, the first of them twice.
@@ -121,7 +121,7 @@ test_that("the sales at a postcode have the columns and codes of the yearly file
   none <- ukh_ppd_address("SW1A 1AA")
   expect_equal(none, d[0, ])
   serve()
-  expect_equal(vapply(none, typeof, ""), vapply(q(ukh_ppd(2024)), typeof, ""))
+  expect_equal(vapply(none, typeof, ""), vapply(quietly(ukh_ppd(2024)), typeof, ""))
   for (x in list("SW1A", "", 1, c("E1 6AN", "E1 7AA"), "E1 6AN\" }")) expect_error(ukh_ppd_address(x), "`postcode` must be")
   serve(function(req) reply_json(list(head = list(vars = "x"))))
   expect_error(ukh_ppd_address("E1 6AN"), "not a table of sales")

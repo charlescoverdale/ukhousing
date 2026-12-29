@@ -3,7 +3,7 @@
 
 test_that("the whole series comes back, and each column is the one it says it is", {
   asked <- serve()
-  leeds <- q(ukh_hpi("Leeds"))
+  leeds <- quietly(ukh_hpi("Leeds"))
   expect_equal(unlist(leeds[leeds$date == as.Date("2026-08-01"), 3:17]), c(
     hpi = 107.8, avg_price = 246848, pct_change_monthly = 0.3, pct_change_annual = 2.6,
     sales_volume = 616, avg_price_detached = 455289, avg_price_semi = 270057,
@@ -11,7 +11,7 @@ test_that("the whole series comes back, and each column is the one it says it is
     avg_price_mortgage = 250651, avg_price_new_build = 377645, avg_price_existing = 243343,
     avg_price_first_time_buyer = 215052, avg_price_former_owner = 299115
   ))
-  uk <- q(ukh_hpi("K02000001"))
+  uk <- quietly(ukh_hpi("K02000001"))
   expect_equal(range(uk$date), as.Date(c("1968-04-01", "2026-10-01")))
   expect_equal(uk$avg_price[1], 3311)
   expect_equal(uk$frequency[uk$date %in% as.Date(c("2001-12-01", "2002-01-01"))], c("quarterly", "monthly"))
@@ -21,7 +21,7 @@ test_that("the whole series comes back, and each column is the one it says it is
 
 test_that("from and to are dates, months or years, and one download serves them all", {
   asked <- serve()
-  dates <- function(...) format(q(ukh_hpi("Leeds", ...))$date, "%Y-%m")
+  dates <- function(...) format(quietly(ukh_hpi("Leeds", ...))$date, "%Y-%m")
   expect_equal(dates(to = 1995), c("1995-01", "1995-02"))
   expect_equal(dates(from = "2026-08-15", to = "2026-09-10"), c("2026-08", "2026-09"))
   expect_equal(dates(from = as.Date("2026-09-30")), c("2026-09", "2026-10"))
@@ -31,16 +31,16 @@ test_that("from and to are dates, months or years, and one download serves them 
     expect_error(ukh_hpi("Leeds", from = x), "`from` must be a date")
   }
   expect_error(ukh_hpi("Leeds", from = 2025, to = 2024), "after")
-  expect_warning(none <- q(ukh_hpi("Leeds", to = 1980)), "nothing for")
-  expect_equal(none, q(ukh_hpi("Leeds"))[0, ])
+  expect_warning(none <- quietly(ukh_hpi("Leeds", to = 1980)), "nothing for")
+  expect_equal(none, quietly(ukh_hpi("Leeds"))[0, ])
 })
 
 test_that("areas are compared on any measure", {
   serve()
-  x <- q(ukh_hpi_compare(c("Leeds", "United Kingdom", "E08000035"), from = "2026-08"))
+  x <- quietly(ukh_hpi_compare(c("Leeds", "United Kingdom", "E08000035"), from = "2026-08"))
   expect_named(x, c("date", "leeds", "united-kingdom"))
   expect_equal(c(x$leeds[1], x[["united-kingdom"]][1]), c(246848, 274460))
-  v <- q(ukh_hpi_compare(c("Leeds", "United Kingdom"), "sales_volume"))
+  v <- quietly(ukh_hpi_compare(c("Leeds", "United Kingdom"), "sales_volume"))
   expect_true(is.na(v$leeds[1]))
   expect_equal(v[["united-kingdom"]][v$date == as.Date("2005-01-01")], 65834)
   expect_error(ukh_hpi_compare("Leeds", "price"), "`measure` must be one of")
@@ -79,9 +79,9 @@ test_that("every area is found by name, code and short name, and a wrong one get
 test_that("a file laid out in a new way is an error, not missing values", {
   file <- readLines(fixture("hpi_leeds.csv"))
   serve(function(req) reply(paste(sub("Terraced", "Terrace", file), collapse = "\n")))
-  expect_error(q(ukh_hpi("Leeds")), "no longer has the column Average price Terraced houses")
+  expect_error(quietly(ukh_hpi("Leeds")), "no longer has the column Average price Terraced houses")
   serve(function(req) reply(paste(sub(",1995-02,", ",02/1995,", file), collapse = "\n")))
-  expect_error(q(ukh_hpi("Leeds")), "no months")
+  expect_error(quietly(ukh_hpi("Leeds")), "no months")
   serve(function(req) reply(paste0(file[1], "\n")))
-  expect_error(q(ukh_hpi("Leeds")), "no months")
+  expect_error(quietly(ukh_hpi("Leeds")), "no months")
 })

@@ -66,7 +66,7 @@ test_that("counties and parks are found, and other places are refused", {
   })
   expect_message(ukh_planning("tree", la = "Kent"), "Kent County Council")
   expect_match(asked()[2], "organisation_entity=[0-9]+")
-  org <- function(x) q(.planning_org(x))$name
+  org <- function(x) quietly(.planning_org(x))$name
   expect_equal(org("Dorset"), "Dorset Council")
   expect_equal(org("Northumberland"), "Northumberland County Council")
   expect_equal(org("Peak District"), "Peak District National Park Authority")
