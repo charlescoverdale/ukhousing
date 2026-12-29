@@ -12,41 +12,38 @@ downloads](https://cranlogs.r-pkg.org/badges/ukhousing)](https://cran.r-project.
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/ukhousing)](https://CRAN.R-project.org/package=ukhousing)
 [![R-CMD-check](https://github.com/charlescoverdale/ukhousing/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ukhousing/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
+**This package is experimental.** It reads files whose addresses and
+layouts change, so a function can stop working until the package is
+updated.
+
 Download UK house prices, individual property sales, private rents and
 planning records from their official sources into R.
 
-## The UK has world-class housing data. It is also a mess.
+## About the data
 
-Most homes sold in England and Wales since 1995 are on the public
-record, with their price and address. House prices go back to 1968.
-Rents, conservation areas and listed buildings are free as well, and
-none of it needs a password.
+The UK publishes a lot of data on housing for free. HM Land Registry has
+the price and address of most homes sold in England and Wales since
+1995. The UK House Price Index goes back to 1968. The Office for
+National Statistics publishes private rents, and planning.data.gov.uk
+holds records such as conservation areas and listed buildings.
 
-The catch is that the data are scattered across publishers, each with
-its own format and quirks:
+`ukhousing` has a small set of functions for reading them. It handles
+these steps:
 
-- **HM Land Registry’s Price Paid Data** come as large CSV files with no
-  header row, 110 to 240 MB for each year
-- **The UK House Price Index** gives the last 12 months unless told
-  otherwise
-- **ONS private rents** come as a workbook at an address that changes
-  each month
-- **planning.data.gov.uk** has 113 datasets, and warns that they may not
-  cover all of England yet
+- The files of sales have no column names, and are 110 to 240 MB for
+  each year
+- The address of the rents workbook changes every month
+- Some councils have been merged. For a council that was created
+  recently, the package adds the sales of the districts it replaced
 
-Then councils themselves keep changing. Cumberland became a council in
-April 2023, and sales registered before that are filed under three
-districts that no longer exist, in a county called Cumbria. Look for
-“CUMBERLAND” in the 2022 file and you find 1,222 sales. With the
-districts it replaced there were 5,688.
-
-`ukhousing` puts all of this behind a few functions. It finds the
-current file, saves it, adds the sales of abolished districts to today’s
-councils, and returns a data frame.
+planning.data.gov.uk warns that its datasets may not cover all of
+England yet.
 
 ## How is this different from what already exists?
 
@@ -69,9 +66,11 @@ cumberland <- ukh_ppd(2022, la = "Cumberland")
 also reads Land Registry data. It asks Land Registry’s query service for
 the price index, for sales by postcode, and for the number of
 applications to the register, which `ukhousing` does not have. It left
-CRAN in March 2026 and is available from GitHub. `ukhousing` reads the
-whole file of sales for a year, so you can take a council, a type of
-home or the entire country, and adds rents and planning.
+CRAN in March 2026 and is available from GitHub.
+
+We built `ukhousing` to put sales, rents and planning in one place. It
+reads the whole file of sales for a year, so you can take a council, a
+type of home or the entire country.
 
 ## Installation
 
@@ -98,17 +97,12 @@ library(ukhousing)
 
 areas <- c("London", "Bristol", "Manchester", "Sunderland")
 prices <- ukh_hpi_compare(areas, from = 1995)
-
-colours <- c("#1f4e79", "#c0504d", "#4f7942", "#7f6084")
-par(mar = c(2.5, 4, 2.5, 6), las = 1, bty = "l")
-matplot(prices$date, prices[-1] / 1000, type = "l", lty = 1, lwd = 2, col = colours,
-        ylim = c(0, 600), yaxs = "i", xaxt = "n", xlab = "", ylab = "GBP thousand")
-axis.Date(1, prices$date)
-mtext(areas, side = 4, at = unlist(tail(prices[-1], 1)) / 1000, line = 0.3, col = colours)
-title("Average house price, not adjusted for inflation", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-prices-1.png" alt="Line chart of the average house price in London, Bristol, Manchester and Sunderland since 1995"  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/ukhousing/blob/main/README.Rmd).</sub>
 
 In January 1995 the average home in London cost 2.3 times as much as one
 in Sunderland. By October 2026 it cost 3.6 times as much.
