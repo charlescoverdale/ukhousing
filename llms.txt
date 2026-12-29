@@ -232,9 +232,12 @@ that a place has no such areas.
   `options(ukhousing.cache_dir = "path")` saves elsewhere
 - **When a site is down,** you get the saved copy and a warning with its
   date
-- **The latest months change.** Sales usually take two weeks to two
-  months to be registered, so the last two months of single sales are
-  incomplete, and the latest index figures are revised
+- **Recent numbers of sales are far too low.** A sale is in the data
+  only once it is registered. Four months on, when a month’s number
+  first comes out, about a third of its sales are still missing. Eight
+  months on it is about a fifth. New homes take longer still. So don’t
+  compare the last year with the one before. Recent prices are revised
+  for the same reason
 - **An average price is not the mean price paid.** The House Price Index
   allows for the mix of homes sold.
   [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
@@ -290,7 +293,7 @@ Contains HM Land Registry data © Crown copyright and database right
 
 The map of conservation areas: © Historic England 2026. Contains
 Ordnance Survey data © Crown copyright and database right 2026. The
-Historic England GIS Data contained in this material was obtained on 28
+Historic England GIS Data contained in this material was obtained on 29
 December 2026. The most publicly available up to date Historic England
 GIS Data can be obtained from
 [HistoricEngland.org.uk](https://historicengland.org.uk/).

@@ -123,6 +123,12 @@ for the UK or Northern Ireland.
   existing homes. Land Registry holds them back because many sales are
   not yet registered. Prices are revised for a year for the same reason.
 
+- Numbers of sales are too low for much longer, and grow with each
+  release. England had 45,479 sales for August 2025 when that figure
+  first came out, and 69,968 a year later. For March 2025 the first
+  release to show August had four fifths of the sales counted by now. So
+  do not compare `sales_volume` in recent months with a year earlier.
+
 ## Examples
 
 ``` r

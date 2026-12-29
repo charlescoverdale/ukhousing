@@ -81,6 +81,23 @@ These faults are in version 0.2.1:
   English and Welsh councils are now found by either. A name that is not
   a council is an error, with suggestions, before the download.
 
+- [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+  and
+  [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
+  now say how incomplete recent numbers of sales are. The help spoke of
+  the latest two months. In fact about a third of a month’s sales are
+  still missing four months on, and nearly all sales of new homes.
+  [`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+  gives a message for this year and the last.
+
+- The help of
+  [`ukh_pipr()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_pipr.md)
+  said that private rents were official statistics in development. They
+  have been official statistics since 20 May 2026.
+
+- `"UK"`, `"GB"`, `"Greater London"` and `"Hull"` are still not names in
+  the index, but the error now suggests the right one.
+
 - [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
   did not say when there were more records than it returned: 500 of
   382,404 listed buildings, for example. A warning now gives the total,
