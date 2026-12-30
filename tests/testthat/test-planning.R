@@ -27,7 +27,7 @@ test_that("records are fetched in pages, and a warning says when there are more"
   expect_warning(d <- ukh_planning("tree", limit = Inf), "first 10,000 of more than 10,000")
   expect_equal(nrow(d), 10000)
   serve(planning(0))
-  expect_warning(none <- ukh_planning("tree"), "no .*tree.* records")
+  expect_warning(none <- ukh_planning("tree"), "no current .*tree.* records")
   expect_equal(none, d[0, names(none)])
   for (x in list(0, "5", NA, 1:2)) expect_error(ukh_planning("tree", limit = x), "`limit` must be")
 })

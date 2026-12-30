@@ -78,8 +78,10 @@ ukh_planning <- function(dataset, la = NULL, limit = 1000) {
 
   n <- length(items)
   if (n == 0) {
-    cli_warn(c("planning.data.gov.uk has no {.val {dataset}} records{from}.",
-               "i" = "Many datasets are incomplete, so there may be some that it does not hold."))
+    all <- paste0("https://files.planning.data.gov.uk/dataset/", dataset, ".csv")
+    cli_warn(c("planning.data.gov.uk has no current {.val {dataset}} records{from}.",
+               "i" = "Many datasets are incomplete, so there may be some that it does not hold.",
+               "i" = "Any that have ended are in {.url {all}}."))
   } else if (page$count > n || isTRUE(page$count_is_capped)) {
     total <- paste(if (isTRUE(page$count_is_capped)) "more than", format(page$count, big.mark = ","))
     all <- paste0("https://files.planning.data.gov.uk/dataset/", dataset, ".csv")
