@@ -92,7 +92,9 @@ no rows.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Coverage varies. Many datasets hold only the councils that have supplied them so
 far, and the site warns that its data may not cover all of England. No records for
-a council does not mean that it has none. The conservation areas also contain some
+a council does not mean that it has none. Records that have ended, such as sites
+taken off a brownfield register, are left out. The file on the page of each dataset
+has them too. The conservation areas also contain some
 duplicates, which the site says it is working on.</p>
 <p>For a map, the <span class="pkg">sf</span> package reads the shapes. Use <code>geometry</code> for areas and
 <code>point</code> for datasets that hold points only, such as <code>"brownfield-land"</code>:
@@ -110,12 +112,13 @@ so leave those out first: <code>d &lt;- d[which(d$geometry != ""), ]</code>.</p>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Downloading the list of organisations on planning.data.gov.uk.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Records supplied by City of Westminster.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Waiting 2s for retry backoff <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Error : Could not download "conservation-area" from planning.data.gov.uk.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BB0000;">✖</span> No answer from www.planning.data.gov.uk: Timeout was reached</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   [www.planning.data.gov.uk]:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Check your internet connection, or try again later.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      name designation.date</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           Regent's Park       1968-12-31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2              Maida Vale       1996-01-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      Queens Park Estate       1991-01-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Fisherton Street Estate       1990-11-20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5            Lisson Grove       1990-11-20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           Harley Street       1990-05-14</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

@@ -55,7 +55,9 @@ nothing, a warning and no rows.
 
 Coverage varies. Many datasets hold only the councils that have supplied
 them so far, and the site warns that its data may not cover all of
-England. No records for a council does not mean that it has none. The
+England. No records for a council does not mean that it has none.
+Records that have ended, such as sites taken off a brownfield register,
+are left out. The file on the page of each dataset has them too. The
 conservation areas also contain some duplicates, which the site says it
 is working on.
 
@@ -76,12 +78,13 @@ try({
 })
 #> ℹ Downloading the list of organisations on planning.data.gov.uk.
 #> ℹ Records supplied by City of Westminster.
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■                 
-#> Waiting 2s for retry backoff ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  
-#> Error : Could not download "conservation-area" from planning.data.gov.uk.
-#> ✖ No answer from www.planning.data.gov.uk: Timeout was reached
-#>   [www.planning.data.gov.uk]:
-#> ℹ Check your internet connection, or try again later.
+#>                      name designation.date
+#> 1           Regent's Park       1968-12-31
+#> 2              Maida Vale       1996-01-01
+#> 3      Queens Park Estate       1991-01-01
+#> 4 Fisherton Street Estate       1990-11-20
+#> 5            Lisson Grove       1990-11-20
+#> 6           Harley Street       1990-05-14
 options(op)
 # }
 ```

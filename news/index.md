@@ -58,6 +58,11 @@ These faults are in version 0.2.1:
 
 ### Corrections: results change
 
+- [`ukh_planning()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_planning.md)
+  leaves out records that have ended. It mixed them with those in force:
+  of 317 brownfield sites for Buckinghamshire, 117 had come off the
+  register. If you counted or mapped its rows, do it again.
+
 - [`ukh_hpi()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi.md)
   and
   [`ukh_hpi_compare()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_hpi_compare.md)
