@@ -24,6 +24,6 @@ own, only files with the names that ukhousing gives them are deleted.
 ``` r
 op <- options(ukhousing.cache_dir = file.path(tempdir(), "ukhousing"))
 ukh_clear_cache()
-#> Deleted 0 saved files from /tmp/RtmpKCu5t7/ukhousing.
+#> Deleted 0 saved files from /tmp/RtmpFe9CC3/ukhousing.
 options(op)
 ```
