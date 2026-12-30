@@ -43,7 +43,9 @@ buildings, tree preservation zones, flood risk zones and others.
 \details{
 Coverage varies. Many datasets hold only the councils that have supplied them so
 far, and the site warns that its data may not cover all of England. No records for
-a council does not mean that it has none. The conservation areas also contain some
+a council does not mean that it has none. Records that have ended, such as sites
+taken off a brownfield register, are left out. The file on the page of each dataset
+has them too. The conservation areas also contain some
 duplicates, which the site says it is working on.
 
 For a map, the \pkg{sf} package reads the shapes. Use \code{geometry} for areas and

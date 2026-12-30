@@ -48,6 +48,10 @@ These faults are in version 0.2.1:
 
 ## Corrections: results change
 
+* `ukh_planning()` leaves out records that have ended. It mixed them with those in force:
+  of 317 brownfield sites for Buckinghamshire, 117 had come off the register. If you
+  counted or mapped its rows, do it again.
+
 * `ukh_hpi()` and `ukh_hpi_compare()` returned only the last 12 months when called
   without `from`, and nothing for a `to` before that. They now return the whole
   series: from 1968 for the UK, 1995 for most councils.

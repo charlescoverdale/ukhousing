@@ -6,7 +6,9 @@
 #'
 #' Coverage varies. Many datasets hold only the councils that have supplied them so
 #' far, and the site warns that its data may not cover all of England. No records for
-#' a council does not mean that it has none. The conservation areas also contain some
+#' a council does not mean that it has none. Records that have ended, such as sites
+#' taken off a brownfield register, are left out. The file on the page of each dataset
+#' has them too. The conservation areas also contain some
 #' duplicates, which the site says it is working on.
 #'
 #' For a map, the \pkg{sf} package reads the shapes. Use `geometry` for areas and
@@ -54,7 +56,7 @@ ukh_planning <- function(dataset, la = NULL, limit = 1000) {
     cli_abort("{.arg limit} must be a number from 1 to 10,000.", call = NULL)
   }
   limit <- min(floor(limit), 10000)
-  query <- list(dataset = dataset)
+  query <- list(dataset = dataset, period = "current")
   from <- ""
   if (!is.null(la)) {
     org <- .planning_org(la)
@@ -82,7 +84,7 @@ ukh_planning <- function(dataset, la = NULL, limit = 1000) {
     total <- paste(if (isTRUE(page$count_is_capped)) "more than", format(page$count, big.mark = ","))
     all <- paste0("https://files.planning.data.gov.uk/dataset/", dataset, ".csv")
     cli_warn(c("These are the first {format(n, big.mark = ',')} of {trimws(total)} {.val {dataset}} records{from}.",
-               "i" = "Raise {.arg limit} (up to 10,000), choose one council with {.arg la} if councils supply them, or download them all from {.url {all}}."))
+               "i" = "Raise {.arg limit} (up to 10,000), choose one council with {.arg la} if councils supply them, or download them all, with those that have ended, from {.url {all}}."))
   }
   .planning_table(items)
 }

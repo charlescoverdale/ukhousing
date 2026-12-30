@@ -15,6 +15,8 @@ test_that("records are fetched in pages, and a warning says when there are more"
   asked <- serve(planning(1200))
   expect_warning(d <- ukh_planning("tree"), "first 1,000 of 1,200")
   expect_length(asked(), 2)
+  # Without this the service also sends the records that have ended
+  expect_match(asked(), "period=current", fixed = TRUE)
   expect_equal(d$name, paste("Site", 1:1000))
   expect_equal(d$entity[1], "7010000000")
   expect_equal(d$notes[500:501], c(NA, "late;record"))
