@@ -75,14 +75,15 @@ type of home or the entire country.
 ## Installation
 
 ``` r
-install.packages("ukhousing")
-
-# Or install the development version from GitHub
+# The version this page describes
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/ukhousing")
+
+# The version on CRAN
+install.packages("ukhousing")
 ```
 
-This page describes the development version. The [change
+The examples on this page need the version on GitHub. The [change
 log](https://charlescoverdale.github.io/ukhousing/news/) lists what
 differs from the version on CRAN.
 
