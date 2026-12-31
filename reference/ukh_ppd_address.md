@@ -41,8 +41,8 @@ try({
   sales <- ukh_ppd_address("E1 6AN")
   sales[c("date", "price", "paon", "street", "category")]
 })
-#>         date   price                          paon            street category
-#> 1 2017-01-12   55000 GROUND FLOOR AND BASEMENT, 14 BRUSHFIELD STREET        B
-#> 2 2020-12-04 1850000                            12 BRUSHFIELD STREET        B
+#> Error : Could not download the sales at E1 6AN.
+#> ✖ landregistry.data.gov.uk answered with HTTP error 403.
+#> ℹ Address: <https://landregistry.data.gov.uk/landregistry/query>
 # }
 ```

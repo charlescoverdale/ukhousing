@@ -55,15 +55,11 @@ try({
   prices <- ukh_hpi_compare(c("London", "Manchester", "Sunderland"), from = 2015)
   head(prices)
 })
-#> ℹ Downloading the UK House Price Index for "manchester".
-#> ℹ Downloading the UK House Price Index for "sunderland".
-#>         date london manchester sunderland
-#> 1 2015-01-01 431270     128873      99619
-#> 2 2015-02-01 433331     128736     101304
-#> 3 2015-03-01 433259     128771     101178
-#> 4 2015-04-01 439403     128869     101138
-#> 5 2015-05-01 445154     131114     100413
-#> 6 2015-06-01 449070     131653     102707
+#> ℹ Downloading the UK House Price Index for "london".
+#> Error : Could not download the UK House Price Index for "london".
+#> ✖ landregistry.data.gov.uk answered with HTTP error 403.
+#> ℹ Address:
+#>   <https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?location=http%3A%2F%2Flandregistry.data.gov.uk%2Fid%2Fregion%2Flondon&lang=en&from=1968-01-01&to=2026-12-31>
 options(op)
 # }
 ```

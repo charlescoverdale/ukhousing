@@ -2,6 +2,14 @@
 
 ## ukhousing (development version)
 
+### The City of London
+
+`"London, City of"` and `"London City"` gave the London region. They are
+now the City of London, as `"City of London"` was. The counts of sales
+in the help of
+[`ukh_ppd()`](https://charlescoverdale.github.io/ukhousing/reference/ukh_ppd.md)
+are from the file of 30 December 2026.
+
 ### Cut to eight functions
 
 The package had 31 functions. It now does four things: house prices,

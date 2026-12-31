@@ -121,10 +121,10 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>Manchester <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">manchester</span><span class="op">$</span><span class="va">price</span>, <span class="va">manchester</span><span class="op">$</span><span class="va">property_type</span>, <span class="va">median</span><span class="op">)</span>,</span>
 <span>      Sunderland <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">sunderland</span><span class="op">$</span><span class="va">price</span>, <span class="va">sunderland</span><span class="op">$</span><span class="va">property_type</span>, <span class="va">median</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"D"</span>, <span class="st">"S"</span>, <span class="st">"T"</span>, <span class="st">"F"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                 D      S      T      F</span></span>
-<span><span class="co">#&gt; Manchester 408500 282000 230000 250000</span></span>
-<span><span class="co">#&gt; Sunderland 278000 157500 118000  73625</span></span></code></pre></div>
-<p>These are medians, in pounds. A typical flat in Manchester cost more than a typical semi-detached house in Sunderland: GBP 250,000 against GBP 157,500.</p>
+<span><span class="co">#&gt;                   D      S      T      F</span></span>
+<span><span class="co">#&gt; Manchester 408500.0 282000 230000 250000</span></span>
+<span><span class="co">#&gt; Sunderland 278226.5 157500 118000  73625</span></span></code></pre></div>
+<p>These are medians, in pounds, from the file as it was on 31 December 2026. Late sales can still change them a little. A typical flat in Manchester cost more than a typical semi-detached house in Sunderland: GBP 250,000 against GBP 157,500.</p>
 <p>The first call for a year downloads its file. After that a year takes seconds. For one postcode, <code>ukh_ppd_address("E1 6AN")</code> finds the sales since 1995 without that download.</p>
 </div>
 <div class="section level3">
@@ -160,10 +160,7 @@
 <span><span class="co">#&gt; [4] "Fisherton Street Estate" "Lisson Grove"            "Harley Street"</span></span>
 <span></span>
 <span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu">st_as_sf</span><span class="op">(</span><span class="va">areas</span>, wkt <span class="op">=</span> <span class="st">"geometry"</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span></span>
-<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu">st_transform</span><span class="op">(</span><span class="va">shapes</span>, <span class="fl">27700</span><span class="op">)</span>  <span class="co"># the British National Grid, in metres</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">2.5</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu">st_geometry</span><span class="op">(</span><span class="va">shapes</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#1f4e7966"</span>, border <span class="op">=</span> <span class="st">"#1f4e79"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Conservation areas in Westminster"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">shapes</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu">st_transform</span><span class="op">(</span><span class="va">shapes</span>, <span class="fl">27700</span><span class="op">)</span>  <span class="co"># the British National Grid, in metres</span></span></code></pre></div>
 <p><img src="reference/figures/README-planning-1.png" alt="Map of the conservation areas in Westminster"></p>
 <p>Westminster’s 56 conservation areas cover 17.0 square kilometres. Hilber and Vermeulen (2016) find that house prices in England respond more strongly to local earnings where planning is more restrictive.</p>
 <p>Coverage varies a lot between councils, so an empty answer does not mean that a place has no such areas.</p>
@@ -368,7 +365,7 @@
 </h2>
 <p>The package is under the MIT licence. The sources publish under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" class="external-link">Open Government Licence v3.0</a>, and each function’s help page names its source. The addresses in Price Paid Data are an exception: they include Royal Mail and Ordnance Survey data, which may be used for personal or non-commercial purposes and to show residential property prices, but not otherwise without permission. See <code><a href="reference/ukh_ppd.html">?ukh_ppd</a></code>.</p>
 <p>Contains HM Land Registry data © Crown copyright and database right 2021. This data is licensed under the Open Government Licence v3.0.</p>
-<p>The map of conservation areas: © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The Historic England GIS Data contained in this material was obtained on 29 December 2026. The most publicly available up to date Historic England GIS Data can be obtained from <a href="https://historicengland.org.uk/" class="external-link">HistoricEngland.org.uk</a>.</p>
+<p>The map of conservation areas: © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The Historic England GIS Data contained in this material was obtained on 31 December 2026. The most publicly available up to date Historic England GIS Data can be obtained from <a href="https://historicengland.org.uk/" class="external-link">HistoricEngland.org.uk</a>.</p>
 <p>Please report problems at <a href="https://github.com/charlescoverdale/ukhousing/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">

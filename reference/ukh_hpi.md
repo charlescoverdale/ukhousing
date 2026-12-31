@@ -139,13 +139,10 @@ try({
   tail(london[c("date", "avg_price", "sales_volume")])
 })
 #> ℹ Downloading the UK House Price Index for "london".
-#>           date avg_price sales_volume
-#> 125 2026-05-01    549606         5291
-#> 126 2026-06-01    553980         5527
-#> 127 2026-07-01    552902         6195
-#> 128 2026-08-01    553650         4711
-#> 129 2026-09-01    545815           NA
-#> 130 2026-10-01    536220           NA
+#> Error : Could not download the UK House Price Index for "london".
+#> ✖ landregistry.data.gov.uk answered with HTTP error 403.
+#> ℹ Address:
+#>   <https://landregistry.data.gov.uk/app/ukhpi/download/new.csv?location=http%3A%2F%2Flandregistry.data.gov.uk%2Fid%2Fregion%2Flondon&lang=en&from=1968-01-01&to=2026-12-31>
 options(op)
 # }
 ```
