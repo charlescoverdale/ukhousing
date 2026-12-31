@@ -141,7 +141,7 @@ semi <- median(sunderland$price[sunderland$property_type == "S"])
 stopifnot(flat > semi)
 ```
 
-These are medians, in pounds. A typical flat in Manchester cost more than a typical semi-detached house in Sunderland: GBP `r fmt(flat)` against GBP `r fmt(semi)`.
+These are medians, in pounds, from the file as it was on `r trimws(format(Sys.Date(), "%e %B %Y"))`. Late sales can still change them a little. A typical flat in Manchester cost more than a typical semi-detached house in Sunderland: GBP `r fmt(flat)` against GBP `r fmt(semi)`.
 
 The first call for a year downloads its file. After that a year takes seconds. For one postcode, `ukh_ppd_address("E1 6AN")` finds the sales since 1995 without that download.
 
@@ -186,7 +186,7 @@ local({
     coord_sf(datum = NA) +
     words(paste("Westminster has", nrow(shapes), "conservation areas"),
           "Areas where new building and demolition are controlled to protect the character of the place",
-          "planning.data.gov.uk") +
+          "planning.data.gov.uk", width = 62) +
     theme_readme("none") + theme(axis.text = element_blank())
 })
 ```

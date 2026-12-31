@@ -121,14 +121,15 @@ sunderland <- ukh_ppd(2024, la = "Sunderland", category = "A")
 
 rbind(Manchester = tapply(manchester$price, manchester$property_type, median),
       Sunderland = tapply(sunderland$price, sunderland$property_type, median))[, c("D", "S", "T", "F")]
-#>                 D      S      T      F
-#> Manchester 408500 282000 230000 250000
-#> Sunderland 278000 157500 118000  73625
+#>                   D      S      T      F
+#> Manchester 408500.0 282000 230000 250000
+#> Sunderland 278226.5 157500 118000  73625
 ```
 
-These are medians, in pounds. A typical flat in Manchester cost more
-than a typical semi-detached house in Sunderland: GBP 250,000 against
-GBP 157,500.
+These are medians, in pounds, from the file as it was on 31 December
+2026. Late sales can still change them a little. A typical flat in
+Manchester cost more than a typical semi-detached house in Sunderland:
+GBP 250,000 against GBP 157,500.
 
 The first call for a year downloads its file. After that a year takes
 seconds. For one postcode, `ukh_ppd_address("E1 6AN")` finds the sales
@@ -175,9 +176,6 @@ head(areas$name)
 
 shapes <- sf::st_as_sf(areas, wkt = "geometry", crs = 4326)
 shapes <- sf::st_transform(shapes, 27700)  # the British National Grid, in metres
-par(mar = c(0.5, 0.5, 2.5, 0.5))
-plot(sf::st_geometry(shapes), col = "#1f4e7966", border = "#1f4e79")
-title("Conservation areas in Westminster", adj = 0, font.main = 1)
 ```
 
 <img src="man/figures/README-planning-1.png" alt="Map of the conservation areas in Westminster"  />
@@ -294,7 +292,7 @@ Contains HM Land Registry data © Crown copyright and database right
 
 The map of conservation areas: © Historic England 2026. Contains
 Ordnance Survey data © Crown copyright and database right 2026. The
-Historic England GIS Data contained in this material was obtained on 29
+Historic England GIS Data contained in this material was obtained on 31
 December 2026. The most publicly available up to date Historic England
 GIS Data can be obtained from
 [HistoricEngland.org.uk](https://historicengland.org.uk/).

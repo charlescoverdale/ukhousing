@@ -65,7 +65,9 @@ test_that("every area is found by name, code and short name, and a wrong one get
   expect_equal(slug("e09000033"), "city-of-westminster")
   expect_equal(slug("Bristol, City of"), "city-of-bristol")
   expect_equal(slug("London"), "london")
-  expect_equal(slug("City of London"), "city-of-london")
+  for (x in c("City of London", "London, City of", "London City", "City of London Corporation")) {
+    expect_equal(slug(x), "city-of-london")
+  }
   expect_equal(slug("E08000019"), "sheffield")  # its code until 2025
   expect_equal(nrow(ukh_regions("region")), 9)
   expect_error(ukh_regions("ward"), "`tier` must be one of")

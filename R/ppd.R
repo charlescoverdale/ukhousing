@@ -16,12 +16,12 @@
 #' # Recent sales are missing
 #'
 #' A sale reaches the data only when it is registered, and that can take a year or
-#' more. In December 2026 the file had 49,798 sales for August 2026, against 86,157 for
+#' more. On 30 December 2026 the file had 52,022 sales for August 2026, against 86,343 for
 #' August 2025. Most of that gap is sales that were not registered yet, not a fall in
-#' the market. New homes take longest: 316 for February 2026, against 5,044 a year
-#' earlier. So do not compare numbers of sales in the last year or so with earlier ones.
-#' Late sales are added to the file for the year of the sale. A message reminds you when
-#' you ask for this year or the last.
+#' the market. New homes take longest: 2,597 for February 2026, against 5,087 a year
+#' earlier. Both grow with each monthly file. So do not compare numbers of sales in
+#' the last year or so with earlier ones. Late sales are added to the file for the
+#' year of the sale. A message reminds you when you ask for this year or the last.
 #'
 #' # Councils and old districts
 #'

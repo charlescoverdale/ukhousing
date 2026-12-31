@@ -30,15 +30,17 @@ ukh_regions <- function(tier = "all") {
 
 # Names are compared without case, punctuation and words such as "City of" and
 # "Borough Council", so "Bristol", "Bristol, City of", "city-of-bristol" and
-# "Bristol City Council" are the same place. "City of London" keeps its first
-# words: "London" is the region.
+# "Bristol City Council" are the same place. "City of London", "London, City of" and
+# "London City" keep the word: "London" is the region.
 .area_key <- function(x) {
   k <- gsub("&", " and ", tolower(x), fixed = TRUE)
   k <- trimws(gsub("[^a-z0-9]+", " ", gsub("['\u2019]", "", k)))
   k <- sub("^(council of )?(the )?((london|royal) borough of |borough of |city of (?!london)|county of |county )?",
            "", k, perl = TRUE)
-  sub(paste0(" (corporation|authority|(city|county) of|city|",
-             "((metropolitan |royal |county )?(borough|district)|city|county|town)? ?council)$"), "", k)
+  out <- sub(paste0(" (corporation|authority|(city|county) of|city|",
+                    "((metropolitan |royal |county )?(borough|district)|city|county|town)? ?council)$"), "", k)
+  out[out %in% "london" & grepl("^london city", k)] <- "city of london"
+  out
 }
 
 # The row of `hpi_regions` for an area given by its name, GSS code or short name.
