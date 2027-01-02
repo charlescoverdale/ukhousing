@@ -35,7 +35,7 @@ months <- c("1968-04", "1968-05", "1994-11", "1994-12", "1995-01", "1995-02",
             "2001-12", "2002-01", "2003-12", "2004-01", "2004-12", "2005-01",
             "2011-12", "2012-01", "2023-01", format(seq(as.Date("2025-06-01"), by = "month",
                                                        length.out = 17), "%Y-%m"))
-for (s in c("united-kingdom", "leeds")) {
+for (s in c("united-kingdom", "leeds", "northern-ireland")) {
   x <- readLines(src(file.path("hpi", paste0(s, ".csv"))), encoding = "UTF-8")
   period <- vapply(strsplit(gsub('"', "", x), ",", fixed = TRUE), `[`, "", 4L)
   write_lines(x[c(TRUE, period[-1] %in% months)], paste0("hpi_", s, ".csv"))

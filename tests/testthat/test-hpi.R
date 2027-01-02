@@ -19,6 +19,20 @@ test_that("the whole series comes back, and each column is the one it says it is
   expect_match(asked()[1], "from=1968-01-01&to=20")
 })
 
+test_that("a quarter that is not out yet is not the one before under later dates", {
+  # Land Registry's summary for October 2026 has GBP 207,272 as "Quarter 3 - 2026",
+  # and its file has it for October too.
+  file <- utils::read.csv(fixture("hpi_northern-ireland.csv"), check.names = FALSE)
+  expect_equal(tail(file[["Period"]], 1), "2026-10")
+  expect_equal(tail(file[["Average price All property types"]], 4), rep(207272, 4))
+  serve()
+  ni <- quietly(ukh_hpi("Northern Ireland"))
+  expect_equal(tail(ni[c("date", "avg_price")], 1), data.frame(date = as.Date("2026-09-01"), avg_price = 207272), ignore_attr = TRUE)
+  expect_equal(nrow(ni), nrow(file) - 1L)
+  both <- quietly(ukh_hpi_compare(c("United Kingdom", "Northern Ireland"), from = "2026-09"))
+  expect_equal(is.na(both[["northern-ireland"]]), c(FALSE, TRUE))
+})
+
 test_that("from and to are dates, months or years, and one download serves them all", {
   asked <- serve()
   dates <- function(...) format(quietly(ukh_hpi("Leeds", ...))$date, "%Y-%m")

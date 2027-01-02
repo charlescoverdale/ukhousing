@@ -30,6 +30,11 @@
 #'   three months: Northern Ireland before 2002 and from 2005, the UK and Scotland
 #'   before 2002, and England, Wales and the English regions before 1995.
 #'   Northern Ireland's number of sales in a month is a third of the quarter's.
+#' * Where prices are quarterly, `pct_change_monthly` is the change on the quarter before,
+#'   repeated in the three months. So don't set it beside a country with monthly prices.
+#' * Northern Ireland's series ends with the last quarter that is out. Land Registry's
+#'   file goes on for a month or two with the same figures under later dates, which are
+#'   left out here.
 #' * `frequency` is Land Registry's own label. It also says "quarterly" for two
 #'   series with a new figure every month: Scotland in 2002 and 2003, and England
 #'   and Wales together from 1995 to 2001.
@@ -150,7 +155,12 @@ ukh_hpi <- function(region, from = NULL, to = NULL, refresh = FALSE) {
   out <- data.frame(date = date, region = slug,
                     stats::setNames(lapply(numbers, as.numeric), names(.hpi_columns)),
                     frequency = raw[["Reporting period"]])
-  out[order(out$date), ]
+  out <- out[order(out$date), ]
+  # Until a quarter is out, the file repeats the one before it under the new months.
+  quarter <- paste(format(out$date, "%Y"), quarters(out$date))
+  newest <- quarter == quarter[nrow(out)]
+  if (out$frequency[nrow(out)] == "quarterly" && sum(newest) < 3) out <- out[!newest, ]
+  out
 }
 
 #' Compare house prices across areas

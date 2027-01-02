@@ -62,6 +62,11 @@ These faults are in version 0.2.1:
   without `from`, and nothing for a `to` before that. They now return the whole
   series: from 1968 for the UK, 1995 for most councils.
 
+* `ukh_hpi()` and `ukh_hpi_compare()` leave out the months of a quarter that Northern
+  Ireland has no figures for yet. Land Registry's file gives the quarter before under those
+  dates: GBP 207,272 for October 2026 is the price for July to September. The same goes for
+  Northern Ireland's councils.
+
 * `ukh_ppd(la = )` missed sales recorded under districts that have since been
   replaced. Somerset in 2022 came to 2,848 sales and is 11,745. A council now
   includes the districts it replaced, in every year since 1995, and a message names
@@ -105,7 +110,8 @@ These faults are in version 0.2.1:
   week old. With no saved copy, one clear error says what happened.
 
 * `ukh_hpi()` has a new column, `frequency`. In Northern Ireland and in the early years
-  of other series, the figures for each month repeat a quarterly one.
+  of other series, the figures for each month repeat a quarterly one, and
+  `pct_change_monthly` is the change on the quarter before. The help now says so.
 
 * `from` and `to` in `ukh_hpi()` and `ukh_hpi_compare()` can be days, months or years.
   Anything else is an error: `"01/02/2024"` was read as a day in the year 1.

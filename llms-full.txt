@@ -242,12 +242,14 @@ A data frame with a row for each sale and the columns of Land Registry's file: `
 **Example**
 
 ```r
+if (interactive()) withAutoprint({ # examplesIf
 # Flats sold in Westminster in 2024
 flats <- ukh_ppd(2024, la = "Westminster", property_type = "flat", category = "A")
 median(flats$price)
 
 # Several years: join the results
 somerset <- do.call(rbind, lapply(2021:2022, ukh_ppd, la = "Somerset"))
+}) # examplesIf
 ```
 
 ---

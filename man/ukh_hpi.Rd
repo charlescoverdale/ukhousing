@@ -74,6 +74,11 @@ first-time buyers in Scotland; there are none for the UK or Northern Ireland.
 three months: Northern Ireland before 2002 and from 2005, the UK and Scotland
 before 2002, and England, Wales and the English regions before 1995.
 Northern Ireland's number of sales in a month is a third of the quarter's.
+\item Where prices are quarterly, \code{pct_change_monthly} is the change on the quarter before,
+repeated in the three months. So don't set it beside a country with monthly prices.
+\item Northern Ireland's series ends with the last quarter that is out. Land Registry's
+file goes on for a month or two with the same figures under later dates, which are
+left out here.
 \item \code{frequency} is Land Registry's own label. It also says "quarterly" for two
 series with a new figure every month: Scotland in 2002 and 2003, and England
 and Wales together from 1995 to 2001.
